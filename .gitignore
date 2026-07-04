@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+.next/
+*.tsbuildinfo
+
+# Environment — never commit real values
+.env*
+!.env.example
+
+# Misc
+.DS_Store
+*.log
+coverage/

@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body { margin:0; background:#F4F5F7; }
+    * { box-sizing: border-box; }
+    ::selection { background: #CFE0FF; }
+  </style>
+</helmet>
+
+<div style="font-family:'Public Sans',sans-serif; color:#12141C; background:#F4F5F7;">
+
+  <!-- ================= COVER / VISION ================= -->
+  <section data-screen-label="01 · Vision" style="min-height:100vh; padding:96px 8vw 80px; background:#0B0E14; color:#F6F7F9; position:relative; overflow:hidden;">
+    <div style="position:absolute; inset:0; background:radial-gradient(circle at 82% 12%, rgba(94,234,212,0.10), transparent 45%), radial-gradient(circle at 10% 90%, rgba(124,92,255,0.12), transparent 40%);"></div>
+    <div style="position:relative; max-width:1180px; margin:0 auto;">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:56px;">
+        <div style="width:30px; height:30px; border-radius:8px; background:linear-gradient(135deg,#1AB894,#7C5CFF); display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:14px; color:#0B0E14;">Ω</div>
+        <span style="font-family:'IBM Plex Mono',monospace; font-size:14px; letter-spacing:0.08em; color:#9AA1B2;">AI OPERATIONS HUB</span>
+      </div>
+
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:0.12em; color:#5EEAD4; margin-bottom:20px;">PRODUCT VISION BOARD</div>
+      <h1 style="font-size:clamp(40px,5.4vw,72px); line-height:1.04; font-weight:700; letter-spacing:-0.02em; margin:0 0 28px; max-width:920px;">One platform. Every industry. Configured, not customized.</h1>
+      <p style="font-size:20px; line-height:1.55; color:#B7BCC9; max-width:660px; margin:0 0 56px;">A multi-tenant, AI-native operations platform that reshapes itself per company — same core, different modules, different menu, same trust bar as Microsoft 365 or ServiceNow.</p>
+
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.08); border-radius:16px; overflow:hidden;">
+        <sc-for list="{{ pillars }}" as="p" hint-placeholder-count="4">
+          <div style="background:#0F1420; padding:28px 24px;">
+            <div style="font-size:22px; margin-bottom:14px;">{{ p.icon }}</div>
+            <div style="font-weight:700; font-size:16px; margin-bottom:8px;">{{ p.title }}</div>
+            <div style="font-size:14px; line-height:1.5; color:#9AA1B2;">{{ p.desc }}</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display:flex; gap:40px; margin-top:64px; flex-wrap:wrap;">
+        <sc-for list="{{ stats }}" as="s" hint-placeholder-count="4">
+          <div>
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:32px; font-weight:600; color:#F6F7F9;">{{ s.value }}</div>
+            <div style="font-size:13px; color:#767C8C; margin-top:4px;">{{ s.label }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= INFORMATION ARCHITECTURE ================= -->
+  <section data-screen-label="02 · Information Architecture" style="padding:96px 8vw; max-width:1280px; margin:0 auto;">
+    <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:0.1em; color:#0E7C66; margin-bottom:12px;">02 — INFORMATION ARCHITECTURE</div>
+    <h2 style="font-size:38px; font-weight:700; letter-spacing:-0.01em; margin:0 0 12px;">Core Platform vs. Business Modules</h2>
+    <p style="font-size:17px; color:#5A6072; max-width:680px; margin:0 0 48px;">Every tenant gets the full Core Platform. Business Modules are contracted and activated per company — the platform assembles itself around whichever modules are on.</p>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:32px;">
+      <div style="background:#fff; border:1px solid #E4E6EC; border-radius:20px; padding:32px;">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
+          <div style="width:8px; height:8px; border-radius:50%; background:#0E7C66;"></div>
+          <div style="font-weight:700; font-size:17px;">Core Platform</div>
+          <div style="margin-left:auto; font-size:11px; font-family:'IBM Plex Mono',monospace; color:#0E7C66; background:#E7F5F0; padding:4px 8px; border-radius:6px;">ALWAYS ON</div>
+        </div>
+        <sc-for list="{{ coreItems }}" as="c" hint-placeholder-count="12">
+          <div style="display:flex; align-items:center; gap:12px; padding:11px 0; border-top:1px solid #F0F1F4;">
+            <span style="font-size:16px;">{{ c.icon }}</span>
+            <span style="font-size:14.5px; font-weight:500;">{{ c.name }}</span>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="background:#fff; border:1px solid #E4E6EC; border-radius:20px; padding:32px;">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
+          <div style="width:8px; height:8px; border-radius:50%; background:#7C5CFF;"></div>
+          <div style="font-weight:700; font-size:17px;">Business Modules</div>
+          <div style="margin-left:auto; font-size:11px; font-family:'IBM Plex Mono',monospace; color:#7C5CFF; background:#F1EDFF; padding:4px 8px; border-radius:6px;">ACTIVATABLE</div>
+        </div>
+        <sc-for list="{{ moduleItems }}" as="m" hint-placeholder-count="14">
+          <div style="display:flex; align-items:center; gap:12px; padding:11px 0; border-top:1px solid #F0F1F4;">
+            <span style="font-size:16px;">{{ m.icon }}</span>
+            <span style="font-size:14.5px; font-weight:500;">{{ m.name }}</span>
+            <span style="margin-left:auto; font-size:11.5px; color:#9AA1B2; font-family:'IBM Plex Mono',monospace;">{{ m.tag }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SITEMAP ================= -->
+  <section data-screen-label="03 · Sitemap" style="padding:0 8vw 96px; max-width:1280px; margin:0 auto;">
+    <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:0.1em; color:#0E7C66; margin-bottom:12px;">03 — SITEMAP</div>
+    <h2 style="font-size:38px; font-weight:700; letter-spacing:-0.01em; margin:0 0 40px;">Full sitemap</h2>
+
+    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:24px;">
+      <sc-for list="{{ sitemap }}" as="branch" hint-placeholder-count="4">
+        <div style="background:#fff; border:1px solid #E4E6EC; border-radius:16px; padding:22px;">
+          <div style="font-weight:700; font-size:15px; margin-bottom:14px; display:flex; align-items:center; gap:8px;"><span>{{ branch.icon }}</span>{{ branch.title }}</div>
+          <sc-for list="{{ branch.children }}" as="leaf" hint-placeholder-count="5">
+            <div style="font-size:13.5px; color:#4A4F5C; padding:6px 0 6px 14px; border-left:2px solid #EDEEF2; margin-bottom:2px;">{{ leaf }}</div>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- ================= DYNAMIC MENU ================= -->
+  <section data-screen-label="04 · Dynamic Menu" style="padding:96px 8vw; background:#fff; border-top:1px solid #E4E6EC; border-bottom:1px solid #E4E6EC;">
+    <div style="max-width:1280px; margin:0 auto;">
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:0.1em; color:#0E7C66; margin-bottom:12px;">04 — DYNAMIC MENU</div>
+      <h2 style="font-size:38px; font-weight:700; letter-spacing:-0.01em; margin:0 0 12px;">One menu engine, reshaped per tenant</h2>
+      <p style="font-size:17px; color:#5A6072; max-width:680px; margin:0 0 48px;">Menu = f(industry, active modules, role, permissions). Three tenants below run the same codebase.</p>
+
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:28px;">
+        <sc-for list="{{ tenantMenus }}" as="t" hint-placeholder-count="3">
+          <div style="border-radius:18px; overflow:hidden; border:1px solid #1C2233; background:#0B0E14; box-shadow:0 20px 40px -20px rgba(0,0,0,0.3);">
+            <div style="padding:16px 18px; border-bottom:1px solid #1C2233; display:flex; align-items:center; gap:10px;">
+              <div style="width:26px; height:26px; border-radius:7px; background:{{ t.color }}; display:flex; align-items:center; justify-content:center; font-size:13px;">{{ t.icon }}</div>
+              <div>
+                <div style="font-size:13px; font-weight:600; color:#F6F7F9;">{{ t.name }}</div>
+                <div style="font-size:10.5px; color:#767C8C;">{{ t.industry }}</div>
+              </div>
+            </div>
+            <div style="padding:14px 10px;">
+              <sc-for list="{{ t.items }}" as="i" hint-placeholder-count="8">
+                <div style="display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:8px; margin-bottom:2px; background:{{ i.active }}; color:{{ i.color }};">
+                  <span style="font-size:14px; width:16px; text-align:center;">{{ i.icon }}</span>
+                  <span style="font-size:13px; font-weight:500;">{{ i.label }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DASHBOARD ================= -->
+  <section data-screen-label="05 · Dashboard" style="padding:96px 8vw; max-width:1440px; margin:0 auto;">
+    <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:0.1em; color:#0E7C66; margin-bottom:12px;">05 — DASHBOARD</div>
+    <h2 style="font-size:38px; font-weight:700; letter-spacing:-0.01em; margin:0 0 12px;">Primary Dashboard</h2>
+    <p style="font-size:17px; color:#5A6072; max-width:680px; margin:0 0 40px;">IT Services tenant shown. Sidebar + topbar (global search, org switcher, notifications, AI) + KPI row + activity + AI panel.</p>
+
+    <div style="display:grid; grid-template-columns:240px 1fr 300px; border:1px solid #E4E6EC; border-radius:20px; overflow:hidden; background:#fff; box-shadow:0 30px 60px -30px rgba(20,24,38,0.25);">
+      <!-- sidebar -->
+      <div style="background:#0B0E14; padding:20px 14px; color:#F6F7F9;">
+        <div style="display:flex; align-items:center; gap:8px; padding:0 8px 20px;">
+          <div style="width:22px; height:22px; border-radius:6px; background:linear-gradient(135deg,#1AB894,#7C5CFF);"></div>
+          <span style="font-size:13px; font-weight:600;">Acme IT Services</span>
+        </div>
+        <div style="font-size:10.5px; color:#5B6172; letter-spacing:0.08em; padding:0 8px 8px;">WORKSPACE</div>
+        <div style="display:flex; align-items:center; justify-content:space-between; background:#161B27; border-radius:9px; padding:9px 10px; margin-bottom:20px;">
+          <span style="font-size:12.5px;">🏢 Acme Corp</span>
+          <span style="font-size:11px; color:#767C8C;">⌄</span>
+        </div>
+        <sc-for list="{{ dashboardNav }}" as="n" hint-placeholder-count="8">
+          <div style="display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:8px; margin-bottom:2px; background:{{ n.active }}; color:{{ n.color }};">
+            <span style="font-size:14px; width:16px; text-align:center;">{{ n.icon }}</span>
+            <span style="font-size:13px; font-weight:500;">{{ n.label }}</span>
+          </div>
+        </sc-for>
+      </div>
+
+      <!-- main -->
+      <div style="border-right:1px solid #E4E6EC;">
+        <div style="display:flex; align-items:center; gap:14px; padding:14px 24px; border-bottom:1px solid #E4E6EC;">
+          <div style="flex:1; background:#F4F5F7; border-radius:9px; padding:9px 14px; font-size:13px; color:#9AA1B2;">🔍  Search tickets, clients, docs…  <span style="float:right; font-family:'IBM Plex Mono',monospace; font-size:11px;">⌘K</span></div>
+          <div style="font-size:15px;">🔔</div>
+          <div style="font-size:15px;">✨</div>
+          <div style="width:28px; height:28px; border-radius:50%; background:#7C5CFF; color:#fff; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center;">JM</div>
+        </div>
+        <div style="padding:24px;">
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px;">
+            <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+              <div style="border:1px solid #E4E6EC; border-radius:14px; padding:18px;">
+                <div style="font-size:12px; color:#767C8C; margin-bottom:8px;">{{ k.label }}</div>
+                <div style="font-family:'IBM Plex Mono',monospace; font-size:24px; font-weight:600;">{{ k.value }}</div>
+                <div style="font-size:12px; color:{{ k.trendColor }}; margin-top:6px;">{{ k.trend }}</div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="border:1px solid #E4E6EC; border-radius:14px; padding:20px; margin-bottom:16px;">
+            <div style="font-size:14px; font-weight:700; margin-bottom:14px;">Recent activity</div>
+            <sc-for list="{{ activity }}" as="a" hint-placeholder-count="4">
+              <div style="display:flex; gap:12px; padding:9px 0; border-top:1px solid #F0F1F4;">
+                <span>{{ a.icon }}</span>
+                <span style="font-size:13.5px; flex:1;">{{ a.text }}</span>
+                <span style="font-size:12px; color:#9AA1B2;">{{ a.time }}</span>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="border:1px solid #E4E6EC; border-radius:14px; padding:20px;">
+            <div style="font-size:14px; font-weight:700; margin-bottom:14px;">Active automations</div>
+            <sc-for list="{{ automations }}" as="au" hint-placeholder-count="3">
+              <div style="display:flex; align-items:center; gap:12px; padding:9px 0; border-top:1px solid #F0F1F4;">
+                <div style="width:7px; height:7px; border-radius:50%; background:#1AB894;"></div>
+                <span style="font-size:13.5px; flex:1;">{{ au.name }}</span>
+                <span style="font-size:12px; color:#9AA1B2; font-family:'IBM Plex Mono',monospace;">{{ au.runs }} runs</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <!-- right rail: AI -->
+      <div style="padding:20px; background:#FAFAFB;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
+          <span style="font-size:15px;">✨</span>
+          <span style="font-size:13.5px; font-weight:700;">AI Insights</span>
+        </div>
+        <sc-for list="{{ insights }}" as="ins" hint-placeholder-count="3">
+          <div style="background:#fff; border:1px solid #E4E6EC; border-radius:12px; padding:14px; margin-bottom:10px;">
+            <div style="font-size:13px; font-weight:600; margin-bottom:6px;">{{ ins.title }}</div>
+            <div style="font-size:12.5px; color:#5A6072; line-height:1.5;">{{ ins.body }}</div>
+          </div>
+        </sc-for>
+        <div style="font-size:12px; font-weight:700; color:#767C8C; margin:20px 0 10px; letter-spacing:0.05em;">AI COST THIS MONTH</div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:22px; font-weight:600;">$412.60</div>
+        <div style="height:6px; background:#EDEEF2; border-radius:4px; margin-top:10px; overflow:hidden;"><div style="width:41%; height:100%; background:#0E7C66;"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= AI COPILOT ================= -->
+  <section data-screen-label="06 · AI Copilot" style="padding:96px 8vw; background:#0B0E14; color:#F6F7F9;">
+    <div style="max-width:1280px; margin:0 auto;">
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:0.1em; color:#5EEAD4; margin-bottom:12px;">06 — AI COPILOT</div>
+      <h2 style="font-size:38px; font-weight:700; letter-spacing:-0.01em; margin:0 0 12px;">AI is the surface, not a widget</h2>
+      <p style="font-size:17px; color:#B7BCC9; max-width:680px; margin:0 0 40px;">Copilot lives as a persistent right-hand panel across every module — grounded on the tenant's own data, actions are one click from an answer.</p>
+
+      <div style="display:grid; grid-template-columns:1fr 380px; gap:0; border:1px solid #1C2233; border-radius:20px; overflow:hidden;">
+        <div style="padding:28px; background:#0F1420;">
+          <div style="font-size:12px; color:#767C8C; margin-bottom:16px;">TICKET #4821 — Server timeout, Acme Retail</div>
+          <div style="height:1px; background:#1C2233; margin-bottom:20px;"></div>
+          <div style="font-size:13px; color:#767C8C;">Ticket detail area (module content continues here)</div>
+        </div>
+        <div style="background:#12162280; border-left:1px solid #1C2233; padding:22px; display:flex; flex-direction:column; height:520px;">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:18px;">
+            <span>✨</span><span style="font-weight:700; font-size:14px;">Copilot</span>
+            <span style="margin-left:auto; font-size:10.5px; color:#5EEAD4; background:rgba(94,234,212,0.1); padding:3px 8px; border-radius:6px;">GROUNDED</span>
+          </div>
+          <div style="flex:1; display:flex; flex-direction:column; gap:12px; overflow:hidden;">
+            <sc-for list="{{ copilotThread }}" as="m" hint-placeholder-count="4">
+              <div style="align-self:{{ m.align }}; max-width:88%; background:{{ m.bg }}; color:{{ m.color }}; border-radius:12px; padding:11px 14px; font-size:13px; line-height:1.5;">{{ m.text }}</div>
+            </sc-for>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin:14px 0;">
+            <sc-for list="{{ copilotSuggestions }}" as="s" hint-placeholder-count="3">
+              <div style="font-size:11.5px; border:1px solid #2A3145; border-radius:20px; padding:6px 12px; color:#B7BCC9;">{{ s }}</div>
+            </sc-for>
+          </div>
+          <div style="border:1px solid #2A3145; border-radius:12px; padding:11px 14px; font-size:13px; color:#5B6172;">Ask Copilot anything…</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WORKFLOW BUILDER ================= -->
+  <section data-screen-label="07 · Workflow Builder" style="padding:96px 8vw; max-width:1440px; margin:0 auto;">
+    <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:0.1em; color:#0E7C66; margin-bottom:12px;">07 — WORKFLOW BUILDER</div>
+    <h2 style="font-size:38px; font-weight:700; letter-spacing:-0.01em; margin:0 0 12px;">Visual, drag &amp; drop automation</h2>
+    <p style="font-size:17px; color:#5A6072; max-width:680px; margin:0 0 40px;">Email intake → OCR → classification → ticket creation → assignment → response → notification.</p>
+
+    <div style="border:1px solid #E4E6EC; border-radius:20px; background:#fff; box-shadow:0 30px 60px -30px rgba(20,24,38,0.2); overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:14px; padding:14px 22px; border-bottom:1px solid #E4E6EC;">
+        <span style="font-size:13.5px; font-weight:700;">Incoming Support Email</span>
+        <span style="margin-left:auto; font-size:11.5px; color:#0E7C66; background:#E7F5F0; padding:4px 10px; border-radius:6px;">● Active</span>
+        <div style="font-size:12px; color:#9AA1B2; border:1px solid #E4E6EC; border-radius:8px; padding:6px 12px;">Run history</div>
+        <div style="font-size:12px; color:#fff; background:#0E7C66; border-radius:8px; padding:6px 12px;">Publish</div>
+      </div>
+      <div style="padding:36px 22px; background:radial-gradient(#EDEEF2 1px, transparent 1px); background-size:18px 18px; display:flex; align-items:center; gap:0; overflow-x:auto;">
+        <sc-for list="{{ workflowSteps }}" as="w" hint-placeholder-count="7">
+          <div style="display:flex; align-items:center; flex-shrink:0;">
+            <div style="width:150px; background:#fff; border:1.5px solid {{ w.border }}; border-radius:14px; padding:14px; box-shadow:0 8px 16px -8px rgba(20,24,38,0.15);">
+              <div style="font-size:17px; margin-bottom:8px;">{{ w.icon }}</div>
+              <div style="font-size:12.5px; font-weight:700; margin-bottom:2px;">{{ w.title }}</div>
+              <div style="font-size:11px; color:#9AA1B2;">{{ w.subtitle }}</div>
+            </div>
+            <div style="width:36px; height:2px; background:#D8DAE2; flex-shrink:0;"></div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= AGENT BUILDER ================= -->
+  <section data-screen-label="08 · Agent Builder" style="padding:96px 8vw; background:#fff; border-top:1px solid #E4E6EC; border-bottom:1px solid #E4E6EC;">
+    <div style="max-width:1280px; margin:0 auto;">
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:0.1em; color:#0E7C66; margin-bottom:12px;">08 — AGENT BUILDER</div>
+      <h2 style="font-size:38px; font-weight:700; letter-spacing:-0.01em; margin:0 0 12px;">Compose an AI Agent</h2>
+      <p style="font-size:17px; color:#5A6072; max-width:680px; margin:0 0 40px;">Identity, tools, knowledge, prompts, permissions, channels, testing and analytics as one configuration surface.</p>
+
+      <div style="display:grid; grid-template-columns:220px 1fr; border:1px solid #E4E6EC; border-radius:20px; overflow:hidden;">
+        <div style="background:#FAFAFB; padding:18px 12px; border-right:1px solid #E4E6EC;">
+          <sc-for list="{{ agentTabs }}" as="t" hint-placeholder-count="8">
+            <div style="padding:10px 12px; border-radius:9px; font-size:13px; font-weight:{{ t.weight }}; color:{{ t.color }}; background:{{ t.bg }}; margin-bottom:2px;">{{ t.label }}</div>
+          </sc-for>
+        </div>
+        <div style="padding:28px;">
+          <div style="font-size:15px; font-weight:700; margin-bottom:20px;">Identity</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+            <div>
+              <div style="font-size:12px; color:#767C8C; margin-bottom:6px;">Agent name</div>
+              <div style="border:1px solid #E4E6EC; border-radius:9px; padding:10px 12px; font-size:13.5px;">Legal Contract Reviewer</div>
+            </div>
+            <div>
+              <div style="font-size:12px; color:#767C8C; margin-bottom:6px;">Specialty</div>
+              <div style="border:1px solid #E4E6EC; border-radius:9px; padding:10px 12px; font-size:13.5px;">Contract risk &amp; clause extraction</div>
+            </div>
+          </div>
+          <div style="margin-bottom:16px;">
+            <div style="font-size:12px; color:#767C8C; margin-bottom:6px;">Objective</div>
+            <div style="border:1px solid #E4E6EC; border-radius:9px; padding:10px 12px; font-size:13.5px; color:#5A6072;">Review incoming contracts, flag non-standard clauses, and draft redline suggestions before legal counsel review.</div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div>
+              <div style="font-size:12px; color:#767C8C; margin-bottom:8px;">Model</div>
+              <div style="display:flex; gap:8px;">
+                <div style="border:1.5px solid #0E7C66; color:#0E7C66; border-radius:8px; padding:7px 12px; font-size:12.5px; font-weight:600;">Claude Opus</div>
+                <div style="border:1px solid #E4E6EC; border-radius:8px; padding:7px 12px; font-size:12.5px; color:#9AA1B2;">GPT-4.1</div>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:12px; color:#767C8C; margin-bottom:8px;">Tools enabled</div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <sc-for list="{{ agentTools }}" as="tool" hint-placeholder-count="4">
+                  <div style="font-size:11.5px; border:1px solid #E4E6EC; border-radius:20px; padding:5px 11px; color:#4A4F5C;">{{ tool }}</div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MARKETPLACE ================= -->
+  <section data-screen-label="09 · Marketplace" style="padding:96px 8vw; max-width:1440px; margin:0 auto;">
+    <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:0.1em; color:#0E7C66; margin-bottom:12px;">09 — MARKETPLACE</div>
+    <h2 style="font-size:38px; font-weight:700; letter-spacing:-0.01em; margin:0 0 12px;">Module Marketplace</h2>
+    <p style="font-size:17px; color:#5A6072; max-width:680px; margin:0 0 40px;">Admins activate modules on demand — no re-deployment, no separate product.</p>
+
+    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:20px;">
+      <sc-for list="{{ marketplaceModules }}" as="m" hint-placeholder-count="8">
+        <div style="border:1px solid #E4E6EC; border-radius:16px; padding:22px; background:#fff;">
+          <div style="width:38px; height:38px; border-radius:10px; background:{{ m.bg }}; display:flex; align-items:center; justify-content:center; font-size:18px; margin-bottom:14px;">{{ m.icon }}</div>
+          <div style="font-size:14.5px; font-weight:700; margin-bottom:6px;">{{ m.name }}</div>
+          <div style="font-size:12.5px; color:#767C8C; line-height:1.5; margin-bottom:16px;">{{ m.desc }}</div>
+          <div style="font-size:12px; font-weight:600; color:{{ m.statusColor }}; border:1px solid {{ m.statusBorder }}; border-radius:20px; padding:6px 12px; display:inline-block;">{{ m.status }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- ================= SETTINGS / ADMIN ================= -->
+  <section data-screen-label="10 · Settings & Admin" style="padding:96px 8vw; background:#fff; border-top:1px solid #E4E6EC;">
+    <div style="max-width:1280px; margin:0 auto;">
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:0.1em; color:#0E7C66; margin-bottom:12px;">10 — SETTINGS &amp; ADMINISTRATION</div>
+      <h2 style="font-size:38px; font-weight:700; letter-spacing:-0.01em; margin:0 0 40px;">Administration</h2>
+
+      <div style="display:grid; grid-template-columns:220px 1fr; border:1px solid #E4E6EC; border-radius:20px; overflow:hidden;">
+        <div style="background:#FAFAFB; padding:18px 12px; border-right:1px solid #E4E6EC;">
+          <sc-for list="{{ settingsNav }}" as="s" hint-placeholder-count="10">
+            <div style="padding:10px 12px; border-radius:9px; font-size:13px; font-weight:{{ s.weight }}; color:{{ s.color }}; background:{{ s.bg }}; margin-bottom:2px;">{{ s.label }}</div>
+          </sc-for>
+        </div>
+        <div style="padding:28px;">
+          <div style="font-size:15px; font-weight:700; margin-bottom:6px;">Roles &amp; Permissions</div>
+          <div style="font-size:13px; color:#767C8C; margin-bottom:22px;">Granular RBAC across modules, records, and AI actions.</div>
+          <div style="border:1px solid #E4E6EC; border-radius:12px; overflow:hidden;">
+            <div style="display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; background:#FAFAFB; padding:10px 16px; font-size:11.5px; font-weight:700; color:#767C8C;">
+              <div>ROLE</div><div>MODULES</div><div>AI ACTIONS</div><div>USERS</div>
+            </div>
+            <sc-for list="{{ roles }}" as="r" hint-placeholder-count="4">
+              <div style="display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; padding:13px 16px; font-size:13px; border-top:1px solid #F0F1F4; align-items:center;">
+                <div style="font-weight:600;">{{ r.name }}</div>
+                <div style="color:#5A6072;">{{ r.modules }}</div>
+                <div style="color:#5A6072;">{{ r.ai }}</div>
+                <div style="color:#5A6072;">{{ r.users }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESPONSIVE ================= -->
+  <section data-screen-label="11 · Responsive" style="padding:96px 8vw; max-width:1280px; margin:0 auto;">
+    <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:0.1em; color:#0E7C66; margin-bottom:12px;">11 — RESPONSIVE</div>
+    <h2 style="font-size:38px; font-weight:700; letter-spacing:-0.01em; margin:0 0 12px;">Mobile — collapsed nav, same hierarchy</h2>
+    <p style="font-size:17px; color:#5A6072; max-width:680px; margin:0 0 40px;">Sidebar collapses to a bottom bar + drawer; AI Copilot becomes a floating action.</p>
+
+    <div style="display:flex; gap:40px; align-items:flex-start;">
+      <div style="width:300px; border:8px solid #0B0E14; border-radius:36px; overflow:hidden; box-shadow:0 30px 60px -30px rgba(20,24,38,0.35);">
+        <div style="background:#fff;">
+          <div style="display:flex; align-items:center; gap:8px; padding:14px 16px; border-bottom:1px solid #E4E6EC;">
+            <div style="width:20px; height:20px; border-radius:5px; background:linear-gradient(135deg,#1AB894,#7C5CFF);"></div>
+            <span style="font-size:12.5px; font-weight:600;">Acme IT Services</span>
+            <span style="margin-left:auto; font-size:14px;">✨</span>
+            <span style="font-size:14px;">🔔</span>
+          </div>
+          <div style="padding:16px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px;">
+              <sc-for list="{{ mobileKpis }}" as="k" hint-placeholder-count="2">
+                <div style="border:1px solid #E4E6EC; border-radius:12px; padding:12px;">
+                  <div style="font-size:11px; color:#767C8C;">{{ k.label }}</div>
+                  <div style="font-family:'IBM Plex Mono',monospace; font-size:18px; font-weight:600; margin-top:4px;">{{ k.value }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="border:1px solid #E4E6EC; border-radius:12px; padding:14px;">
+              <div style="font-size:12.5px; font-weight:700; margin-bottom:10px;">Recent activity</div>
+              <sc-for list="{{ activity }}" as="a" hint-placeholder-count="3">
+                <div style="display:flex; gap:8px; padding:7px 0; border-top:1px solid #F0F1F4; font-size:12px;">
+                  <span>{{ a.icon }}</span><span style="flex:1;">{{ a.text }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-around; padding:12px 0; border-top:1px solid #E4E6EC;">
+            <sc-for list="{{ mobileTabs }}" as="mt" hint-placeholder-count="5">
+              <div style="display:flex; flex-direction:column; align-items:center; gap:3px; font-size:9.5px; color:{{ mt.color }};"><span style="font-size:16px;">{{ mt.icon }}</span>{{ mt.label }}</div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div style="flex:1; padding-top:20px;">
+        <div style="font-size:14px; font-weight:700; margin-bottom:14px;">Breakpoint strategy</div>
+        <sc-for list="{{ breakpoints }}" as="b" hint-placeholder-count="3">
+          <div style="border-top:1px solid #E4E6EC; padding:14px 0;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+              <span style="font-weight:600; font-size:13.5px;">{{ b.name }}</span>
+              <span style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:#9AA1B2;">{{ b.range }}</span>
+            </div>
+            <div style="font-size:13px; color:#5A6072;">{{ b.note }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DESIGN SYSTEM ================= -->
+  <section data-screen-label="12 · Design System" style="padding:96px 8vw; background:#fff; border-top:1px solid #E4E6EC;">
+    <div style="max-width:1280px; margin:0 auto;">
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:0.1em; color:#0E7C66; margin-bottom:12px;">12 — DESIGN SYSTEM</div>
+      <h2 style="font-size:38px; font-weight:700; letter-spacing:-0.01em; margin:0 0 40px;">Foundations</h2>
+
+      <div style="font-size:13px; font-weight:700; color:#767C8C; margin-bottom:14px;">COLOR</div>
+      <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:12px; margin-bottom:48px;">
+        <sc-for list="{{ colors }}" as="c" hint-placeholder-count="7">
+          <div>
+            <div style="height:64px; border-radius:10px; background:{{ c.hex }}; border:1px solid rgba(0,0,0,0.06); margin-bottom:8px;"></div>
+            <div style="font-size:12px; font-weight:600;">{{ c.name }}</div>
+            <div style="font-size:11px; color:#9AA1B2; font-family:'IBM Plex Mono',monospace;">{{ c.hex }}</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:48px; margin-bottom:48px;">
+        <div>
+          <div style="font-size:13px; font-weight:700; color:#767C8C; margin-bottom:14px;">TYPE SCALE — Public Sans / IBM Plex Mono</div>
+          <div style="font-size:34px; font-weight:700; margin-bottom:10px;">Display 34/700</div>
+          <div style="font-size:22px; font-weight:700; margin-bottom:10px;">Heading 22/700</div>
+          <div style="font-size:16px; font-weight:600; margin-bottom:10px;">Subhead 16/600</div>
+          <div style="font-size:14px; font-weight:400; color:#4A4F5C; margin-bottom:10px;">Body 14/400 — sets the tone for tables, forms, and long-form UI copy.</div>
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#5A6072;">Mono 13 — metrics, IDs, code</div>
+        </div>
+        <div>
+          <div style="font-size:13px; font-weight:700; color:#767C8C; margin-bottom:14px;">SPACING — 4px base grid</div>
+          <div style="display:flex; align-items:flex-end; gap:10px;">
+            <sc-for list="{{ spacing }}" as="sp" hint-placeholder-count="6">
+              <div style="text-align:center;">
+                <div style="width:24px; height:{{ sp.h }}px; background:#0E7C66; border-radius:4px; margin-bottom:6px;"></div>
+                <div style="font-size:10.5px; color:#9AA1B2;">{{ sp.label }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:13px; font-weight:700; color:#767C8C; margin-bottom:14px;">COMPONENTS</div>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:24px;">
+        <div style="border:1px solid #E4E6EC; border-radius:14px; padding:20px;">
+          <div style="font-size:11.5px; color:#9AA1B2; margin-bottom:14px;">Buttons</div>
+          <div style="display:flex; flex-direction:column; gap:8px; align-items:flex-start;">
+            <div style="background:#0E7C66; color:#fff; font-size:13px; font-weight:600; padding:9px 16px; border-radius:9px;">Primary</div>
+            <div style="border:1px solid #D8DAE2; font-size:13px; font-weight:600; padding:9px 16px; border-radius:9px;">Secondary</div>
+            <div style="color:#0E7C66; font-size:13px; font-weight:600; padding:9px 4px;">Ghost</div>
+          </div>
+        </div>
+        <div style="border:1px solid #E4E6EC; border-radius:14px; padding:20px;">
+          <div style="font-size:11.5px; color:#9AA1B2; margin-bottom:14px;">Badges</div>
+          <div style="display:flex; flex-direction:column; gap:8px; align-items:flex-start;">
+            <div style="font-size:11.5px; font-weight:600; color:#0E7C66; background:#E7F5F0; padding:4px 10px; border-radius:20px;">Active</div>
+            <div style="font-size:11.5px; font-weight:600; color:#7C5CFF; background:#F1EDFF; padding:4px 10px; border-radius:20px;">AI</div>
+            <div style="font-size:11.5px; font-weight:600; color:#B45309; background:#FEF3E2; padding:4px 10px; border-radius:20px;">Pending</div>
+          </div>
+        </div>
+        <div style="border:1px solid #E4E6EC; border-radius:14px; padding:20px;">
+          <div style="font-size:11.5px; color:#9AA1B2; margin-bottom:14px;">Form field</div>
+          <div style="font-size:11px; color:#767C8C; margin-bottom:6px;">Label</div>
+          <div style="border:1px solid #D8DAE2; border-radius:8px; padding:9px 11px; font-size:13px; color:#9AA1B2;">Placeholder</div>
+        </div>
+        <div style="border:1px solid #E4E6EC; border-radius:14px; padding:20px;">
+          <div style="font-size:11.5px; color:#9AA1B2; margin-bottom:14px;">Card</div>
+          <div style="border:1px solid #E4E6EC; border-radius:10px; padding:12px;">
+            <div style="font-size:12.5px; font-weight:700; margin-bottom:4px;">Card title</div>
+            <div style="font-size:11.5px; color:#767C8C;">Supporting copy line</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= UX RECOMMENDATIONS ================= -->
+  <section data-screen-label="13 · UX Recommendations" style="padding:96px 8vw 140px; max-width:960px; margin:0 auto;">
+    <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:0.1em; color:#0E7C66; margin-bottom:12px;">13 — UX RECOMMENDATIONS</div>
+    <h2 style="font-size:38px; font-weight:700; letter-spacing:-0.01em; margin:0 0 40px;">Enterprise UX principles for the next 10 years</h2>
+    <sc-for list="{{ recommendations }}" as="rec" hint-placeholder-count="6">
+      <div style="display:flex; gap:20px; padding:22px 0; border-top:1px solid #E4E6EC;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#0E7C66; width:28px; flex-shrink:0; padding-top:2px;">{{ rec.num }}</div>
+        <div>
+          <div style="font-size:16px; font-weight:700; margin-bottom:6px;">{{ rec.title }}</div>
+          <div style="font-size:14.5px; color:#5A6072; line-height:1.6;">{{ rec.body }}</div>
+        </div>
+      </div>
+    </sc-for>
+  </section>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const active = (on) => on ? '#171C29' : 'transparent';
+    const color = (on) => on ? '#F6F7F9' : '#9AA1B2';
+
+    return {
+      pillars: [
+        { icon:'🧩', title:'Modular by design', desc:'Only the modules a company activates render — nothing else exists in their UI.' },
+        { icon:'🏢', title:'Multi-tenant, always', desc:'Org switching, isolated data, and shared core infrastructure from day one.' },
+        { icon:'✨', title:'AI-native, not bolted on', desc:'Copilot, search, and automation sit inside every workflow, not a side panel nobody opens.' },
+        { icon:'🔐', title:'Enterprise trust', desc:'RBAC, audit logs, and SSO are core platform features, not add-ons.' },
+      ],
+      stats: [
+        { value:'14+', label:'Industries supported' },
+        { value:'20+', label:'Business modules' },
+        { value:'1', label:'Codebase' },
+        { value:'∞', label:'Configurations' },
+      ],
+      coreItems: [
+        { icon:'🏠', name:'Dashboard' },
+        { icon:'🗂️', name:'Workspace Selector' },
+        { icon:'🏢', name:'Organization Switcher' },
+        { icon:'👤', name:'User Profile' },
+        { icon:'🔔', name:'Notifications' },
+        { icon:'🔍', name:'Global Search' },
+        { icon:'✨', name:'AI Assistant' },
+        { icon:'⚙️', name:'Settings' },
+        { icon:'🛡️', name:'Administration' },
+        { icon:'📋', name:'Audit Logs' },
+        { icon:'🔌', name:'Integrations' },
+        { icon:'🛒', name:'Marketplace' },
+      ],
+      moduleItems: [
+        { icon:'📇', name:'CRM', tag:'sales' },
+        { icon:'📦', name:'ERP', tag:'ops' },
+        { icon:'🧑\u200d💼', name:'HR', tag:'people' },
+        { icon:'🎫', name:'ITSM', tag:'it' },
+        { icon:'🏨', name:'Hotel Operations', tag:'hospitality' },
+        { icon:'🚚', name:'Logistics', tag:'supply' },
+        { icon:'📁', name:'Projects', tag:'work' },
+        { icon:'🧾', name:'Procurement', tag:'ops' },
+        { icon:'💰', name:'Finance', tag:'ops' },
+        { icon:'📚', name:'Knowledge Base', tag:'ai' },
+        { icon:'📊', name:'Analytics', tag:'ai' },
+        { icon:'📄', name:'Documents', tag:'ai' },
+        { icon:'🤖', name:'AI Agents', tag:'ai' },
+        { icon:'🔁', name:'Workflow Automation', tag:'ai' },
+      ],
+      sitemap: [
+        { icon:'🏠', title:'Core Platform', children:['Dashboard','Global Search','AI Assistant','Notifications','User Profile'] },
+        { icon:'🧩', title:'Modules (contracted)', children:['CRM','ERP','ITSM','HR','Hotel','Logistics','Projects','Finance'] },
+        { icon:'🤖', title:'AI Layer', children:['AI Copilot','Agent Builder','Workflow Builder','Knowledge Hub','Document Intelligence'] },
+        { icon:'⚙️', title:'Administration', children:['Users & Roles','Billing','Integrations','API Keys','Branding','Security','Audit Logs'] },
+      ],
+      tenantMenus: [
+        { name:'Grand Palm Hotel', industry:'Hospitality', color:'#0E7C66', icon:'🏨',
+          items:[
+            {icon:'🏠',label:'Dashboard',active:active(1),color:color(1)},
+            {icon:'🛎️',label:'Reservations',active:active(0),color:color(0)},
+            {icon:'🛏️',label:'Rooms',active:active(0),color:color(0)},
+            {icon:'🧹',label:'Housekeeping',active:active(0),color:color(0)},
+            {icon:'🍽️',label:'Room Service',active:active(0),color:color(0)},
+            {icon:'👥',label:'Guests',active:active(0),color:color(0)},
+            {icon:'✨',label:'AI',active:active(0),color:color(0)},
+            {icon:'⚙️',label:'Administration',active:active(0),color:color(0)},
+          ]},
+        { name:'Acme IT Services', industry:'IT / MSP', color:'#7C5CFF', icon:'💻',
+          items:[
+            {icon:'🏠',label:'Dashboard',active:active(1),color:color(1)},
+            {icon:'🎫',label:'Tickets',active:active(0),color:color(0)},
+            {icon:'🖥️',label:'Assets',active:active(0),color:color(0)},
+            {icon:'📇',label:'Clients',active:active(0),color:color(0)},
+            {icon:'📚',label:'Knowledge',active:active(0),color:color(0)},
+            {icon:'✨',label:'AI',active:active(0),color:color(0)},
+            {icon:'🔌',label:'Integrations',active:active(0),color:color(0)},
+            {icon:'⚙️',label:'Administration',active:active(0),color:color(0)},
+          ]},
+        { name:'Reed & Co. Legal', industry:'Law Firm', color:'#B45309', icon:'⚖️',
+          items:[
+            {icon:'🏠',label:'Dashboard',active:active(1),color:color(1)},
+            {icon:'📁',label:'Case Files',active:active(0),color:color(0)},
+            {icon:'📇',label:'Clients',active:active(0),color:color(0)},
+            {icon:'📜',label:'Contracts',active:active(0),color:color(0)},
+            {icon:'📄',label:'Documents',active:active(0),color:color(0)},
+            {icon:'✨',label:'Legal AI',active:active(0),color:color(0)},
+            {icon:'💳',label:'Billing',active:active(0),color:color(0)},
+            {icon:'⚙️',label:'Administration',active:active(0),color:color(0)},
+          ]},
+      ],
+      dashboardNav: [
+        {icon:'🏠',label:'Dashboard',active:active(1),color:color(1)},
+        {icon:'🎫',label:'Tickets',active:active(0),color:color(0)},
+        {icon:'🖥️',label:'Assets',active:active(0),color:color(0)},
+        {icon:'📇',label:'Clients',active:active(0),color:color(0)},
+        {icon:'📚',label:'Knowledge',active:active(0),color:color(0)},
+        {icon:'🔁',label:'Automations',active:active(0),color:color(0)},
+        {icon:'🔌',label:'Integrations',active:active(0),color:color(0)},
+        {icon:'⚙️',label:'Administration',active:active(0),color:color(0)},
+      ],
+      kpis: [
+        { label:'Open tickets', value:'128', trend:'▼ 12% vs last wk', trendColor:'#0E7C66' },
+        { label:'Avg. resolution', value:'4.2h', trend:'▼ 0.6h', trendColor:'#0E7C66' },
+        { label:'SLA compliance', value:'97.4%', trend:'▲ 1.1%', trendColor:'#0E7C66' },
+        { label:'AI resolved', value:'41%', trend:'▲ 6% this month', trendColor:'#7C5CFF' },
+      ],
+      activity: [
+        { icon:'🎫', text:'New ticket #4821 from Acme Retail — server timeout', time:'2m' },
+        { icon:'🤖', text:'Agent "Triage Bot" auto-classified 12 tickets', time:'14m' },
+        { icon:'✅', text:'Ticket #4790 resolved by M. Alvarez', time:'41m' },
+        { icon:'🔁', text:'Workflow "Email Intake" ran successfully', time:'1h' },
+      ],
+      automations: [
+        { name:'Email intake → ticket creation', runs:'1,204' },
+        { name:'Invoice OCR → finance sync', runs:'389' },
+        { name:'SLA breach → escalation', runs:'52' },
+      ],
+      insights: [
+        { title:'Ticket volume spike detected', body:'Server-timeout tickets up 34% this week — likely linked to the EU-West outage.' },
+        { title:'Agent recommendation', body:'Consider adding a "Refund Policy" agent — 18 tickets this month needed manual lookup.' },
+      ],
+      copilotThread: [
+        { text:'Summarize this ticket and suggest next steps.', align:'flex-end', bg:'#1AB894', color:'#0B0E14' },
+        { text:'Server timeout on eu-west-2, node 14. Similar to ticket #4790, resolved by restarting the cache layer. I can restart it now or assign to M. Alvarez.', align:'flex-start', bg:'#1C2233', color:'#F6F7F9' },
+        { text:'Restart it and notify the client.', align:'flex-end', bg:'#1AB894', color:'#0B0E14' },
+        { text:'Done. Cache restarted, client notified via email. Ticket auto-resolved.', align:'flex-start', bg:'#1C2233', color:'#F6F7F9' },
+      ],
+      copilotSuggestions: ['Draft client reply','Find similar tickets','Escalate to on-call'],
+      workflowSteps: [
+        { icon:'📧', title:'Email received', subtitle:'Trigger', border:'#D8DAE2' },
+        { icon:'🔎', title:'OCR', subtitle:'Extract text', border:'#D8DAE2' },
+        { icon:'🏷️', title:'Classify', subtitle:'AI model', border:'#7C5CFF' },
+        { icon:'🎫', title:'Create ticket', subtitle:'ITSM module', border:'#D8DAE2' },
+        { icon:'👤', title:'Assign technician', subtitle:'Round robin', border:'#D8DAE2' },
+        { icon:'✉️', title:'Send response', subtitle:'AI drafted', border:'#7C5CFF' },
+        { icon:'🔔', title:'Notify client', subtitle:'Email + SMS', border:'#D8DAE2' },
+      ],
+      agentTabs: [
+        { label:'Identity', weight:700, color:'#12141C', bg:'#EEF0F3' },
+        { label:'Objective', weight:400, color:'#5A6072', bg:'transparent' },
+        { label:'Tools', weight:400, color:'#5A6072', bg:'transparent' },
+        { label:'Documents', weight:400, color:'#5A6072', bg:'transparent' },
+        { label:'Prompts', weight:400, color:'#5A6072', bg:'transparent' },
+        { label:'Permissions', weight:400, color:'#5A6072', bg:'transparent' },
+        { label:'Channels', weight:400, color:'#5A6072', bg:'transparent' },
+        { label:'Testing & Analytics', weight:400, color:'#5A6072', bg:'transparent' },
+      ],
+      agentTools: ['Document Search','Clause Extraction','CRM Lookup','Email Draft'],
+      marketplaceModules: [
+        { icon:'📇', name:'CRM', desc:'Pipelines, contacts, deal tracking.', bg:'#E7F5F0', status:'Active', statusColor:'#0E7C66', statusBorder:'#0E7C66' },
+        { icon:'🎫', name:'ITSM', desc:'Tickets, SLAs, asset management.', bg:'#E7F5F0', status:'Active', statusColor:'#0E7C66', statusBorder:'#0E7C66' },
+        { icon:'🏨', name:'Hotel Ops', desc:'Reservations, housekeeping, room service.', bg:'#F1EDFF', status:'Available', statusColor:'#9AA1B2', statusBorder:'#D8DAE2' },
+        { icon:'🚚', name:'Logistics', desc:'Fleet, routes, shipment tracking.', bg:'#F1EDFF', status:'Available', statusColor:'#9AA1B2', statusBorder:'#D8DAE2' },
+        { icon:'🧑\u200d💼', name:'HR', desc:'Onboarding, PTO, performance.', bg:'#F1EDFF', status:'Available', statusColor:'#9AA1B2', statusBorder:'#D8DAE2' },
+        { icon:'💰', name:'Finance', desc:'Invoicing, expenses, reconciliation.', bg:'#FEF3E2', status:'Trial', statusColor:'#B45309', statusBorder:'#B45309' },
+        { icon:'📚', name:'Knowledge Hub', desc:'Unified search across your docs.', bg:'#E7F5F0', status:'Active', statusColor:'#0E7C66', statusBorder:'#0E7C66' },
+        { icon:'🤖', name:'AI Agents', desc:'Build and deploy custom agents.', bg:'#E7F5F0', status:'Active', statusColor:'#0E7C66', statusBorder:'#0E7C66' },
+      ],
+      settingsNav: [
+        { label:'Company', weight:400, color:'#5A6072', bg:'transparent' },
+        { label:'Users', weight:400, color:'#5A6072', bg:'transparent' },
+        { label:'Roles & Permissions', weight:700, color:'#12141C', bg:'#EEF0F3' },
+        { label:'Billing', weight:400, color:'#5A6072', bg:'transparent' },
+        { label:'Integrations', weight:400, color:'#5A6072', bg:'transparent' },
+        { label:'API Keys', weight:400, color:'#5A6072', bg:'transparent' },
+        { label:'Branding', weight:400, color:'#5A6072', bg:'transparent' },
+        { label:'Security', weight:400, color:'#5A6072', bg:'transparent' },
+        { label:'AI Configuration', weight:400, color:'#5A6072', bg:'transparent' },
+        { label:'Marketplace', weight:400, color:'#5A6072', bg:'transparent' },
+      ],
+      roles: [
+        { name:'Owner', modules:'All', ai:'Full access', users:'2' },
+        { name:'Admin', modules:'All', ai:'Config + use', users:'6' },
+        { name:'Agent / Staff', modules:'Assigned', ai:'Use only', users:'48' },
+        { name:'Client Portal', modules:'Limited', ai:'None', users:'312' },
+      ],
+      mobileKpis: [
+        { label:'Open tickets', value:'128' },
+        { label:'SLA', value:'97.4%' },
+      ],
+      mobileTabs: [
+        { icon:'🏠', label:'Home', color:'#0E7C66' },
+        { icon:'🎫', label:'Tickets', color:'#9AA1B2' },
+        { icon:'✨', label:'AI', color:'#9AA1B2' },
+        { icon:'🔔', label:'Alerts', color:'#9AA1B2' },
+        { icon:'☰', label:'More', color:'#9AA1B2' },
+      ],
+      breakpoints: [
+        { name:'Desktop', range:'≥1280px', note:'Full three-pane layout — sidebar, content, AI rail.' },
+        { name:'Tablet', range:'768–1279px', note:'AI rail collapses into a slide-over triggered from the topbar.' },
+        { name:'Mobile', range:'<768px', note:'Sidebar becomes a bottom tab bar; deep nav lives behind a drawer.' },
+      ],
+      colors: [
+        { name:'Ink', hex:'#0B0E14' },
+        { name:'Slate 600', hex:'#5A6072' },
+        { name:'Slate 300', hex:'#D8DAE2' },
+        { name:'Surface', hex:'#F4F5F7' },
+        { name:'Primary (Ops)', hex:'#0E7C66' },
+        { name:'AI Accent', hex:'#7C5CFF' },
+        { name:'Warning', hex:'#B45309' },
+      ],
+      spacing: [
+        { label:'4', h:8 }, { label:'8', h:16 }, { label:'12', h:24 }, { label:'16', h:32 }, { label:'24', h:48 }, { label:'32', h:64 },
+      ],
+      recommendations: [
+        { num:'01', title:'Configuration over customization', body:'Every tenant difference should be a config flag (industry template, active modules, role), never a code fork. This is what lets one platform serve 14+ industries.' },
+        { num:'02', title:'AI as an ambient layer, not a destination', body:'Copilot should be reachable from anywhere via a persistent affordance and contextual suggestions — not a separate "AI page" users have to remember to visit.' },
+        { num:'03', title:'Progressive disclosure for density', body:'Enterprise users need power; new users need clarity. Default views stay lean; advanced fields, bulk actions, and automation logs sit one click deeper.' },
+        { num:'04', title:'Predictable navigation despite a dynamic menu', body:'Section order and iconography stay stable across industries (Dashboard → primary object → AI → Administration) so muscle memory transfers.' },
+        { num:'05', title:'Trust surfaces are first-class UI', body:'Audit logs, permissions, and AI grounding indicators should be as visually considered as the dashboard — enterprise buyers evaluate trust before features.' },
+        { num:'06', title:'Design for the next module, not just the current one', body:'Every list, card, and table pattern in the design system should assume a module nobody has built yet will reuse it unmodified.' },
+      ],
+    };
+  }
+}
+
+</script>
+</body>
+</html>

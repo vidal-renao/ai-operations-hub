@@ -1,0 +1,21 @@
+{
+  "$schema": "./module.registry.schema.json",
+  "version": 1,
+  "modules": [
+    { "id": "crm",        "name": "CRM",                 "icon": "contact",   "tier": "starter",    "entities": ["crm_contact","crm_account","crm_deal"], "dependsOn": [] },
+    { "id": "erp",        "name": "ERP",                 "icon": "box",       "tier": "growth",     "entities": ["erp_product","erp_order"],              "dependsOn": [] },
+    { "id": "hr",         "name": "HR",                  "icon": "users",     "tier": "growth",     "entities": ["hr_employee","hr_leave"],               "dependsOn": [] },
+    { "id": "itsm",       "name": "ITSM",                "icon": "ticket",    "tier": "starter",    "entities": ["itsm_ticket","itsm_asset","itsm_comment"], "dependsOn": [] },
+    { "id": "hotel",      "name": "Hotel Operations",    "icon": "bed",       "tier": "industry",   "entities": ["hotel_reservation","hotel_room","hotel_housekeeping_task"], "dependsOn": [] },
+    { "id": "logistics",  "name": "Logistics",           "icon": "truck",     "tier": "industry",   "entities": ["log_shipment","log_route"],             "dependsOn": [] },
+    { "id": "projects",   "name": "Projects",            "icon": "kanban",    "tier": "starter",    "entities": ["proj_project","proj_task"],             "dependsOn": [] },
+    { "id": "procurement","name": "Procurement",         "icon": "receipt",   "tier": "growth",     "entities": ["proc_po","proc_vendor"],                "dependsOn": [] },
+    { "id": "finance",    "name": "Finance",             "icon": "wallet",    "tier": "growth",     "entities": ["fin_invoice","fin_expense"],            "dependsOn": [] },
+    { "id": "legal",      "name": "Legal Practice",      "icon": "scale",     "tier": "industry",   "entities": ["legal_case","legal_contract","legal_document"], "dependsOn": ["documents"] },
+    { "id": "knowledge",  "name": "Knowledge Base",      "icon": "book",      "tier": "starter",    "entities": ["knowledge_source"],                     "dependsOn": [] },
+    { "id": "analytics",  "name": "Analytics",           "icon": "chart",     "tier": "growth",     "entities": [],                                       "dependsOn": [] },
+    { "id": "documents",  "name": "Document Intelligence","icon": "file",     "tier": "starter",    "entities": ["document"],                             "dependsOn": [] },
+    { "id": "ai_agents",  "name": "AI Agents",           "icon": "bot",       "tier": "ai",         "entities": ["ai_agent"],                             "dependsOn": [] },
+    { "id": "automation", "name": "Workflow Automation", "icon": "workflow",  "tier": "ai",         "entities": ["workflow","workflow_run"],              "dependsOn": [] }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "./nav.order.schema.json",
+  "version": 1,
+  "note": "Stable global section order so muscle memory transfers across industries. resolveNavigation() sorts every module's nav entries into these buckets, in this order. Unknown -> 'modules' bucket, alphabetical.",
+  "order": [
+    { "bucket": "home",     "label": "Dashboard",      "position": 0 },
+    { "bucket": "modules",  "label": "Operations",     "position": 1 },
+    { "bucket": "ai",        "label": "AI",             "position": 2 },
+    { "bucket": "insights",  "label": "Analytics",      "position": 3 },
+    { "bucket": "admin",     "label": "Administration", "position": 4 }
+  ]
+}

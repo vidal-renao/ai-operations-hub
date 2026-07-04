@@ -1,0 +1,35 @@
+{
+  "$schema": "./rbac.schema.json",
+  "version": 1,
+  "note": "Permission catalog. A role holds a subset of these keys. Nav entries and AI actions declare a required permission. hasPermission(user, key) gates everything.",
+  "permissions": [
+    { "key": "platform.dashboard.view",   "label": "View dashboard" },
+    { "key": "platform.search.use",       "label": "Use global search" },
+    { "key": "platform.admin",            "label": "Administer tenant" },
+    { "key": "platform.billing.manage",   "label": "Manage billing" },
+    { "key": "platform.users.manage",     "label": "Manage users & roles" },
+    { "key": "platform.marketplace.manage","label": "Activate/deactivate modules" },
+    { "key": "platform.audit.view",       "label": "View audit logs" },
+
+    { "key": "ai.copilot.use",            "label": "Use AI Copilot" },
+    { "key": "ai.agents.manage",          "label": "Build & manage AI agents" },
+    { "key": "ai.workflows.manage",       "label": "Build & manage workflows" },
+    { "key": "ai.action.execute",         "label": "Let AI take actions (audited)" },
+
+    { "key": "itsm.ticket.view",          "label": "View tickets" },
+    { "key": "itsm.ticket.manage",        "label": "Create/edit tickets" },
+    { "key": "itsm.asset.manage",         "label": "Manage assets" },
+
+    { "key": "crm.record.view",           "label": "View CRM records" },
+    { "key": "crm.record.manage",         "label": "Manage CRM records" },
+
+    { "key": "docs.view",                 "label": "View documents" },
+    { "key": "docs.manage",               "label": "Upload & manage documents" }
+  ],
+  "presetRoles": [
+    { "name": "Owner",        "permissions": ["*"] },
+    { "name": "Admin",        "permissions": ["platform.*","ai.*","itsm.*","crm.*","docs.*"] },
+    { "name": "Agent",        "permissions": ["platform.dashboard.view","platform.search.use","ai.copilot.use","ai.action.execute","itsm.ticket.view","itsm.ticket.manage","crm.record.view","docs.view"] },
+    { "name": "Client Portal","permissions": ["itsm.ticket.view","docs.view"] }
+  ]
+}

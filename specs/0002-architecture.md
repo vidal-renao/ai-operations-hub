@@ -1,0 +1,76 @@
+# 0002 — Architecture
+
+**Status:** APPROVED · **Owner:** Software Architect · **Last updated:** 2026-07-04
+
+## 0. Deployment stack (DECIDED)
+
+| Concern | Choice | Notes |
+|---|---|---|
+| Hosting (web) | **Vercel** | Next.js app + serverless API routes; preview deploys per PR |
+| Database | **Supabase Postgres 16 + pgvector** | RLS is native here — the platform is built on it |
+| Auth | **Supabase Auth** (email/OIDC/SAML) | replaces WorkOS for v1; JWT carries `sub` |
+| File storage | **Supabase Storage** | replaces S3 for documents |
+| Background jobs | **Supabase Edge Functions + `pg_cron`** for v1; a standalone worker (Railway/Fly) added in M5 when BullMQ arrives | Vercel serverless is unsuitable for long-running workflow/OCR jobs |
+| Source control | **GitHub** | CI via GitHub Actions running `pnpm verify` |
+| Repo strategy | monorepo (pnpm workspaces), Vercel root = `apps/web` | |
+
+## 1. Shape
+
+Modular monolith (monorepo) deployed as a Next.js app on Vercel + a Supabase backend. We do **not** start with microservices — module boundaries are enforced in code (packages + lint rules), and can be extracted later if a module needs independent scaling.
+
+```
+Vercel · apps/web (Next.js) ──┬── tRPC router (internal, typed)
+                              ├── REST /api/v1 (external + integrations, OpenAPI)
+                              └── React (RSC + islands)
+        │
+        ├── packages/modules  → registry, manifests, resolveNavigation()
+        ├── packages/ai       → gateway, embeddings, agent runtime, workflow engine
+        ├── packages/db       → drizzle schema, migrations, RLS policies, repositories
+        ├── packages/ui       → shadcn-based component library (tokens from /design)
+        └── packages/core     → auth, rbac, audit, config loader, i18n
+
+Supabase → Postgres 16 (+pgvector) · Auth · Storage · Edge Functions + pg_cron
+(M5+) standalone worker (Railway/Fly) → BullMQ: workflow runs, OCR/ingestion, embeddings, SLAs
+```
+
+## 2. Multi-tenancy (the core decision)
+
+- **Model:** shared database, shared schema, **Row-Level Security** keyed on `tenant_id`.
+- Every tenant-scoped table has `tenant_id uuid not null` and an RLS policy:
+  `USING (tenant_id = current_setting('app.tenant_id')::uuid)`.
+- The DB layer opens each request in a transaction and runs `SET LOCAL app.tenant_id = $tenantId` **before any query**. There is no code path that queries a tenant table outside such a transaction.
+- **Two connection paths, both safe:** (a) server code goes through Drizzle over the Supabase pooled connection, always inside the `SET LOCAL` tx (this is our primary path — RLS + explicit tenant setting); (b) any use of the Supabase client SDK relies on Supabase Auth JWT + policies keyed on `auth.jwt()`. v1 uses path (a) exclusively for tenant data to keep one enforcement model.
+- CI `rls-check`: introspects `information_schema`, asserts every table tagged `@tenant` has RLS enabled + a policy, and runs a red-team test that tries a cross-tenant read and expects zero rows.
+
+## 3. The module system
+
+- A **module** = a package/folder exposing a `manifest.ts` describing: `id`, `name`, `nav[]` (entries with required permission), `entities[]`, `permissions[]`, `workflows[]`, `agents[]`, `settingsSchema`.
+- `config/module.registry.json` lists installable modules + metadata + pricing tier.
+- `config/industry.templates.json` maps an industry → default active module ids.
+- At runtime, a tenant row stores `activeModules: string[]`. **Everything dynamic derives from this list.**
+- `resolveNavigation(tenant, user)` = flatMap active module manifests' `nav`, filter by permission, order by `config/nav.order.json`.
+
+## 4. AI gateway (`@hub/ai`)
+
+- Provider-agnostic. `complete()`, `stream()`, `embed()`, `extract(schema)` — model chosen per agent config.
+- Every call: injects tenant-scoped retrieval context, tags cost, enforces per-tenant rate limit, writes to `ai_cost_ledger` + `audit_log`.
+- **Agent runtime:** an agent = config (identity, tools, docs, prompts, model, permissions, channels). Tools are typed functions gated by the *agent's* RBAC. Grounding uses pgvector retrieval scoped to `tenant_id` + the agent's allowed knowledge sources.
+- **Workflow engine:** a workflow is a serialized DAG of nodes (`trigger`, `action`, `ai`, `branch`). Runs execute in BullMQ workers, each step logged; visual builder edits the same JSON the engine runs.
+
+## 5. API boundaries
+
+- **Internal:** tRPC, end-to-end typed, used by the web UI. Zod schemas shared.
+- **External:** REST `/api/v1` with OpenAPI spec (generated), API-key + scope auth, used by integrations and the marketplace.
+- Integrations (SharePoint, Confluence, Notion, Drive, OneDrive) implement a common `KnowledgeSource` interface in `@hub/ai`.
+
+## 6. Security & compliance
+
+**Supabase Auth** (email + OIDC/SAML for enterprise SSO). RBAC in `@hub/core` driven by `config/rbac.json` + tenant role assignments. Secrets via Vercel + Supabase env vars (validated by Zod at boot) — never committed. The Supabase **service-role key lives only in server env**, never shipped to the client; the browser only sees the anon key. Immutable audit log. PII never in logs. Data residency: single Supabase region v1, pluggable later.
+
+## 7. Observability
+
+OpenTelemetry traces (tenantId + traceId on every span), structured logs, per-tenant AI cost dashboards, health checks per worker queue.
+
+## 8. Why these choices
+
+Postgres RLS gives strong isolation without per-tenant DBs (scales to 10k tenants). Modular monolith keeps velocity high early while preserving extraction seams. A provider-agnostic AI gateway prevents lock-in and centralizes cost/audit — the two things enterprises actually ask about.

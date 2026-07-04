@@ -1,0 +1,26 @@
+{
+  "name": "@hub/web",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "^15.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@hub/core": "workspace:*",
+    "@hub/db": "workspace:*",
+    "@hub/modules": "workspace:*",
+    "@hub/ai": "workspace:*",
+    "@hub/ui": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/node": "^20.0.0"
+  }
+}

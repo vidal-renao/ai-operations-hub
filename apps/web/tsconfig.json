@@ -1,0 +1,21 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["dom", "dom.iterable", "ES2022"],
+    "jsx": "preserve",
+    "plugins": [{ "name": "next" }],
+    "paths": { "@/*": ["./src/*"] },
+    "outDir": ".next/tsc-out",
+    "rootDir": ".",
+    "incremental": true
+  },
+  "include": ["next-env.d.ts", "src"],
+  "exclude": ["node_modules", ".next"],
+  "references": [
+    { "path": "../../packages/core" },
+    { "path": "../../packages/db" },
+    { "path": "../../packages/modules" },
+    { "path": "../../packages/ai" },
+    { "path": "../../packages/ui" }
+  ]
+}

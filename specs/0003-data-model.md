@@ -1,0 +1,59 @@
+# 0003 — Data Model
+
+**Status:** APPROVED · **Owner:** Software Architect · **Last updated:** 2026-07-04
+
+> Convention: tables tagged `@tenant` carry `tenant_id uuid not null` and are RLS-protected. Platform tables (no tag) are global. All tables: `id uuid pk`, `created_at`, `updated_at`. Soft delete via `deleted_at` where noted.
+
+## Platform (global) tables
+
+- **organization** — a tenant. `id`, `name`, `slug`, `industry` (fk template id), `active_modules text[]`, `plan`, `status`, `region`.
+- **user** — global identity. `id`, `email`, `name`, `avatar_url`, `locale`, `sso_subject`.
+- **membership** `@tenant` — links user↔organization with a role. `user_id`, `tenant_id`, `role_id`, `status`.
+- **role** `@tenant` — `name`, `permissions text[]` (permission keys from `config/rbac.json`).
+- **api_key** `@tenant` — hashed key, `scopes text[]`, `last_used_at`.
+- **audit_log** `@tenant` — append-only. `actor_user_id`, `action`, `entity_type`, `entity_id`, `diff jsonb`, `ip`, `trace_id`. No updates/deletes.
+
+## AI layer
+
+- **ai_agent** `@tenant` — `name`, `specialty`, `objective`, `model`, `system_prompt`, `tools jsonb`, `knowledge_source_ids uuid[]`, `permissions text[]`, `channels jsonb`, `status`.
+- **ai_cost_ledger** `@tenant` — `agent_id`, `model`, `input_tokens`, `output_tokens`, `cost_usd`, `cost_tag`, `trace_id`.
+- **workflow** `@tenant` — `name`, `status`, `graph jsonb` (nodes+edges), `trigger jsonb`.
+- **workflow_run** `@tenant` — `workflow_id`, `status`, `steps jsonb` (per-step log), `started_at`, `finished_at`.
+- **knowledge_source** `@tenant` — `type` (pdf|sharepoint|confluence|notion|gdrive|onedrive|web|faq|db), `config jsonb`, `sync_status`.
+- **document** `@tenant` — `source_id`, `filename`, `mime`, `s3_key`, `doc_type` (classified), `extracted jsonb`, `status`.
+- **embedding** `@tenant` — `owner_type`, `owner_id`, `chunk text`, `vector vector(1536)`. IVFFlat index; queries always filtered by `tenant_id`.
+
+## Example module tables
+
+### ITSM (reference module)
+- **itsm_ticket** `@tenant` — `code`, `subject`, `body`, `status` (open|pending|resolved|closed), `priority`, `sla_due_at`, `assignee_id`, `client_id`, `source` (email|portal|api).
+- **itsm_asset** `@tenant` — `name`, `type`, `client_id`, `attributes jsonb`.
+- **itsm_comment** `@tenant` — `ticket_id`, `author_id`, `body`, `is_ai boolean`.
+
+### CRM
+- **crm_contact**, **crm_account**, **crm_deal** `@tenant` — standard pipeline entities.
+
+### Hotel Ops
+- **hotel_reservation**, **hotel_room**, **hotel_housekeeping_task** `@tenant`.
+
+### Legal
+- **legal_case**, **legal_contract**, **legal_document** `@tenant`.
+
+> Module tables are only created when their migration runs; a tenant not using a module still has the tables (shared schema) but never rows — RLS + empty data keeps it invisible. Table creation is by module, not by tenant.
+
+## RLS policy template (applied to every `@tenant` table)
+
+```sql
+ALTER TABLE itsm_ticket ENABLE ROW LEVEL SECURITY;
+ALTER TABLE itsm_ticket FORCE ROW LEVEL SECURITY;
+
+CREATE POLICY tenant_isolation ON itsm_ticket
+  USING (tenant_id = current_setting('app.tenant_id')::uuid)
+  WITH CHECK (tenant_id = current_setting('app.tenant_id')::uuid);
+```
+
+The `db:migrate` step generates one such policy per tagged table; `rls-check` fails CI if any tagged table is missing `ENABLE` + a policy.
+
+## Relationships (summary)
+
+`organization 1─* membership *─1 user` · `organization 1─* role` · `ai_agent *─* knowledge_source` · `workflow 1─* workflow_run` · `itsm_ticket *─1 crm_contact (client)` · `document *─1 knowledge_source`.

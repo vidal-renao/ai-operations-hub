@@ -1,0 +1,78 @@
+# 0005 — Tasks
+
+**Status:** APPROVED · **Owner:** CTO · **Last updated:** 2026-07-04
+
+> Atomic, checkable. Take the top unchecked task **in the current milestone**. Reference the requirement ID it satisfies. Check off with the commit SHA. Run `pnpm verify` before checking off.
+
+## M0 — Foundations
+- [ ] T-0001 Init pnpm monorepo (`apps/web`, `packages/*`) with TS strict base config.
+- [ ] T-0002 ESLint + Prettier + import-boundary rule (a module package may not import another module's internals).
+- [ ] T-0003 Vitest + example test; `pnpm verify` = `typecheck && lint && test`.
+- [ ] T-0004 Provision Supabase project (Postgres 16 + `vector` extension); wire `DATABASE_URL` / pooled URL; `supabase link`.
+- [ ] T-0005 Drizzle setup + first migration runner; `pnpm db:migrate`.
+- [ ] T-0006 `@hub/core` config loader: load `config/*.json`, validate with Zod, fail boot on invalid. (NFR: config validated)
+- [ ] T-0007 GitHub Actions CI running `pnpm verify` on PR.
+
+## M1 — Tenancy & auth  (NFR-SEC-01/02)
+- [ ] T-0101 Tables: `organization`, `user`, `membership`, `role` (Drizzle).
+- [ ] T-0102 RLS helper: generate `ENABLE/FORCE RLS` + `tenant_isolation` policy for every `@tenant` table.
+- [ ] T-0103 DB request wrapper: open tx + `SET LOCAL app.tenant_id`; forbid tenant queries outside it (lint + runtime guard).
+- [ ] T-0104 `rls-check` script: assert every `@tenant` table has RLS; red-team cross-tenant read returns 0 rows. Add to `pnpm verify`.
+- [ ] T-0105 Auth.js + WorkOS SSO (OIDC/SAML); session carries `userId`.
+- [ ] T-0106 Org switcher UI + `setActiveOrg`; resolves `tenant_id` for the request.  (FR-PLAT-02)
+- [ ] T-0107 Seed script: tenants Hotel / IT / Legal + users + roles.  (Acceptance §1)
+
+## M2 — Module registry & dynamic menu  (FR-PLAT-01/03, FR-NAV-*)
+- [ ] T-0201 `ModuleManifest` type + module loader in `packages/modules`.
+- [ ] T-0202 `config/module.registry.json` + Zod schema.
+- [ ] T-0203 `config/industry.templates.json` (industry → default active modules) + schema.
+- [ ] T-0204 `config/nav.order.json` (stable global section order) + schema.
+- [ ] T-0205 `config/rbac.json` permission catalog + `hasPermission()` in `@hub/core`.
+- [ ] T-0206 `resolveNavigation(tenant, user)` + unit tests (permission filtering, ordering, per-tenant difference).
+- [ ] T-0207 Sidebar UI rendering `resolveNavigation`; no static menu anywhere.  (FR-NAV-01)
+- [ ] T-0208 Marketplace UI: activate/deactivate module → updates `organization.active_modules`; menu updates live.  (FR-NAV-03)
+
+## M3 — ITSM reference module  (FR-ITSM-01)
+- [ ] T-0301 Tables `itsm_ticket`, `itsm_asset`, `itsm_comment` (+RLS via T-0102).
+- [ ] T-0302 ITSM manifest: nav, permissions, entities.
+- [ ] T-0303 `audit()` helper in `@hub/core`; write on every mutation in same tx.  (NFR-SEC-03)
+- [ ] T-0304 Ticket list + filters (tRPC + RSC table).
+- [ ] T-0305 Ticket detail + create/edit (Zod-validated procedures).
+- [ ] T-0306 i18n ES/EN for all ITSM strings; a11y pass on ticket screens.
+
+## M4 — AI gateway + Copilot  (FR-AI-01/04)
+- [ ] T-0401 `@hub/ai` gateway: `complete/stream/embed/extract`, provider adapters (Anthropic, OpenAI).
+- [ ] T-0402 `ai_cost_ledger` + cost tagging + per-tenant rate limit.  (NFR-COST-01)
+- [ ] T-0403 `embedding` table + pgvector index; tenant-scoped retrieval.
+- [ ] T-0404 Copilot panel (persistent, streaming) grounded on tenant retrieval.
+- [ ] T-0405 Copilot ITSM action: summarize + one audited action (draft reply / resolve).  (FR-ITSM-03)
+
+## M5 — Workflow engine + builder  (FR-AI-03)
+- [ ] T-0501 Workflow DAG schema (`workflow.graph jsonb`) + Zod.
+- [ ] T-0502 BullMQ executor with per-step logging into `workflow_run`.
+- [ ] T-0503 Node types: trigger, action, ai, branch, notify.
+- [ ] T-0504 Visual drag-drop builder editing the same JSON.
+- [ ] T-0505 Ship reference workflow Email→OCR→Classify→Create Ticket→Assign→Respond→Notify.  (Acceptance §3)
+
+## M6 — Agent Builder + Document Intelligence  (FR-AI-02/05)
+- [ ] T-0601 `ai_agent` table + agent runtime (tools gated by agent RBAC).
+- [ ] T-0602 Agent Builder UI: identity/objective/tools/docs/prompts/model/permissions/channels tabs.
+- [ ] T-0603 Agent testing panel + analytics (runs, cost, success).
+- [ ] T-0604 `document` + `knowledge_source` tables; upload → S3.
+- [ ] T-0605 OCR + classify + `extract(schema)` pipeline in workers.
+- [ ] T-0606 `KnowledgeSource` interface + PDF & web implementations; others stubbed.
+
+## M7 — Admin / settings / billing / integrations
+- [ ] T-0701 Users & Roles & Permissions admin UI (RBAC editor).
+- [ ] T-0702 Company / branding / security settings.
+- [ ] T-0703 API keys (hashed, scoped) + external REST `/api/v1` + OpenAPI.
+- [ ] T-0704 Billing (Stripe) + plan → module entitlements.
+- [ ] T-0705 Connectors: SharePoint, Confluence, Notion, Drive, OneDrive via `KnowledgeSource`.
+
+## M8 — Responsive / a11y / i18n / hardening
+- [ ] T-0801 Tablet slide-over Copilot; mobile bottom-bar + drawer nav.  (NFR-A11Y-01)
+- [ ] T-0802 WCAG 2.2 AA audit + fixes.
+- [ ] T-0803 Complete ES/EN localization sweep.  (NFR-I18N-01)
+- [ ] T-0804 Load test → NFR-PERF-01 / NFR-SCALE-01; fix hotspots.
+- [ ] T-0805 Observability: OTel traces (tenantId+traceId), per-tenant cost dashboard.
+- [ ] T-0806 Run full v1 acceptance suite (spec §6); all green.
