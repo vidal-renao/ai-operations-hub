@@ -14,7 +14,9 @@ function getSql(): ReturnType<typeof postgres> {
   if (!_sql) {
     const url = process.env['DATABASE_URL'];
     if (!url) throw new Error('DATABASE_URL is required. Set it in .env.local.');
-    _sql = postgres(url, { max: 10, idle_timeout: 30 });
+    // ssl: Supavisor (pooled URL) requires TLS on Linux/Vercel.
+    // rejectUnauthorized false: Supabase pooler uses a self-signed cert.
+    _sql = postgres(url, { max: 10, idle_timeout: 30, ssl: { rejectUnauthorized: false } });
   }
   return _sql;
 }
@@ -61,3 +63,7 @@ export function requireTenantId(): string {
 }
 
 export { getSql };
+
+export function getDb(): HubDb {
+  return drizzle(getSql(), { schema });
+}

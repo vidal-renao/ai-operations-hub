@@ -1,0 +1,112 @@
+import { describe, it, expect } from 'vitest';
+import { resolveNavigation } from '../navigation.js';
+import type { HubConfig } from '@hub/core';
+
+const testConfig: HubConfig = {
+  moduleRegistry: { version: 1, modules: [] },
+  navOrder: {
+    version: 1,
+    order: [
+      { bucket: 'home',     label: 'Dashboard',      position: 0 },
+      { bucket: 'modules',  label: 'Operations',     position: 1 },
+      { bucket: 'ai',       label: 'AI',             position: 2 },
+      { bucket: 'insights', label: 'Analytics',      position: 3 },
+      { bucket: 'admin',    label: 'Administration', position: 4 },
+    ],
+  },
+  rbac: { version: 1, permissions: [], presetRoles: [] },
+  industryTemplates: { version: 1, templates: [] },
+};
+
+describe('resolveNavigation', () => {
+  it('Hotel / IT / Legal produce 3 distinct menus from one build', () => {
+    const hotel = resolveNavigation({
+      activeModules: ['hotel', 'crm', 'finance', 'knowledge', 'ai_agents', 'automation'],
+      userPermissions: ['*'],
+      config: testConfig,
+    });
+    const itsm = resolveNavigation({
+      activeModules: ['itsm', 'crm', 'documents', 'knowledge', 'ai_agents', 'automation'],
+      userPermissions: ['*'],
+      config: testConfig,
+    });
+    const legal = resolveNavigation({
+      activeModules: ['legal', 'crm', 'documents', 'finance', 'knowledge', 'ai_agents'],
+      userPermissions: ['*'],
+      config: testConfig,
+    });
+
+    const hrefs = (s: ReturnType<typeof resolveNavigation>) =>
+      s.flatMap(sec => sec.items.map(i => i.href)).sort();
+
+    expect(hrefs(hotel)).not.toEqual(hrefs(itsm));
+    expect(hrefs(itsm)).not.toEqual(hrefs(legal));
+    expect(hrefs(hotel)).not.toEqual(hrefs(legal));
+  });
+
+  it('hotel has hotel-specific nav, itsm has ticket nav', () => {
+    const hotel = resolveNavigation({ activeModules: ['hotel'], userPermissions: ['*'], config: testConfig });
+    const itsm  = resolveNavigation({ activeModules: ['itsm'],  userPermissions: ['*'], config: testConfig });
+
+    const hotelHrefs = hotel.flatMap(s => s.items.map(i => i.href));
+    const itsmHrefs  = itsm.flatMap(s => s.items.map(i => i.href));
+
+    expect(hotelHrefs.some(h => h.startsWith('/hotel/'))).toBe(true);
+    expect(itsmHrefs.some(h => h.startsWith('/itsm/'))).toBe(true);
+    expect(hotelHrefs.some(h => h.startsWith('/itsm/'))).toBe(false);
+    expect(itsmHrefs.some(h => h.startsWith('/hotel/'))).toBe(false);
+  });
+
+  it('permission filtering hides restricted items', () => {
+    const sections = resolveNavigation({
+      activeModules: ['itsm', 'ai_agents'],
+      userPermissions: ['platform.dashboard.view', 'itsm.ticket.view', 'ai.copilot.use'],
+      config: testConfig,
+    });
+    const hrefs = sections.flatMap(s => s.items.map(i => i.href));
+
+    expect(hrefs).toContain('/itsm/tickets');
+    expect(hrefs).not.toContain('/itsm/assets');    // requires itsm.asset.manage
+    expect(hrefs).not.toContain('/ai/agents');       // requires ai.agents.manage
+    expect(hrefs).toContain('/ai/copilot');
+  });
+
+  it('sections are ordered by nav.order position (home < modules < ai < insights < admin)', () => {
+    const sections = resolveNavigation({
+      activeModules: ['itsm', 'analytics', 'ai_agents'],
+      userPermissions: ['*'],
+      config: testConfig,
+    });
+    const buckets = sections.map(s => s.bucket);
+
+    const idx = (b: string) => buckets.indexOf(b);
+    expect(idx('home')).toBeLessThan(idx('modules'));
+    expect(idx('modules')).toBeLessThan(idx('ai'));
+    expect(idx('ai')).toBeLessThan(idx('insights'));
+    expect(idx('insights')).toBeLessThan(idx('admin'));
+  });
+
+  it('platform nav (Dashboard + Admin) is always present', () => {
+    const sections = resolveNavigation({
+      activeModules: [],
+      userPermissions: ['*'],
+      config: testConfig,
+    });
+    const hrefs = sections.flatMap(s => s.items.map(i => i.href));
+
+    expect(hrefs).toContain('/dashboard');
+    expect(hrefs).toContain('/admin/settings');
+  });
+
+  it('wildcard owner permission grants all entries', () => {
+    const sections = resolveNavigation({
+      activeModules: ['itsm'],
+      userPermissions: ['*'],
+      config: testConfig,
+    });
+    const hrefs = sections.flatMap(s => s.items.map(i => i.href));
+
+    expect(hrefs).toContain('/itsm/tickets');
+    expect(hrefs).toContain('/itsm/assets');
+  });
+});

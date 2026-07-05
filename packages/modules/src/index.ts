@@ -1,2 +1,4 @@
-// T-0201 (M2): ModuleManifest type + module loader — implementation pending.
-export {};
+export type { ModuleManifest, NavEntry, NavItem, NavSection, NavBucket } from './types.js';
+export { resolveNavigation } from './navigation.js';
+export type { NavigationInput } from './navigation.js';
+export { getManifest, getAllManifests } from './registry.js';

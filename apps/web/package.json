@@ -9,18 +9,22 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "next": "^15.3.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
+    "@hub/ai": "workspace:*",
     "@hub/core": "workspace:*",
     "@hub/db": "workspace:*",
     "@hub/modules": "workspace:*",
-    "@hub/ai": "workspace:*",
-    "@hub/ui": "workspace:*"
+    "@hub/ui": "workspace:*",
+    "autoprefixer": "^10.5.2",
+    "lucide-react": "^1.23.0",
+    "next": "^15.3.0",
+    "postcss": "^8.5.16",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwindcss": "^3.4.0"
   },
   "devDependencies": {
+    "@types/node": "^20.0.0",
     "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "@types/node": "^20.0.0"
+    "@types/react-dom": "^19.0.0"
   }
 }
