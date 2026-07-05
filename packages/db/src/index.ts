@@ -1,2 +1,3 @@
-// Public API for @hub/db — re-export once schema and repositories are implemented (M1+)
-export {};
+export * from './schema/index.js';
+export { withTenant, requireTenantId } from './client.js';
+export type { HubDb } from './client.js';

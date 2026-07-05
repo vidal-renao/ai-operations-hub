@@ -1,35 +1,161 @@
-export {};
-
 /**
- * rls-check — verifies every @tenant table has RLS enabled + a policy,
- * then runs a cross-tenant red-team read that must return 0 rows.
+ * rls-check — T-0104 (OQ-001 RESOLVED in Phase C)
  *
- * TODO(OQ-001 / Fase C / T-0104): Remove the skip block below and implement
- * the real check once DATABASE_URL is wired. Convert to process.exit(1) on
- * any failure. See specs/OPEN-QUESTIONS.md OQ-001.
+ * Hard-fail (process.exit 1) when:
+ *   - DATABASE_URL is missing
+ *   - Any @tenant table in hub.* is missing ENABLE or FORCE RLS
+ *   - Any @tenant table is missing the tenant_isolation policy
+ *   - Cross-tenant red-team read returns > 0 rows
+ *
+ * Cross-tenant test: connects as postgres (superuser), then SET LOCAL ROLE authenticated
+ * within a transaction so RLS applies. Reads tenant-A roles while pretending to be
+ * tenant-B. Must return 0 rows.
  */
+// DATABASE_URL loaded via tsx --env-file-if-exists (local) or env secret (CI)
+import postgres from 'postgres';
+
+const SCHEMA = 'hub';
+const TENANT_TABLES = ['role', 'membership'] as const;
 
 const DATABASE_URL = process.env['DATABASE_URL'];
 
 if (!DATABASE_URL) {
-  console.warn('');
-  console.warn('╔══════════════════════════════════════════════════════════════════╗');
-  console.warn('║  ⚠  WARNING: rls-check SKIPPED — DATABASE_URL is not set        ║');
-  console.warn('║                                                                  ║');
-  console.warn('║  This is expected in Phase A (pre-Supabase setup).               ║');
-  console.warn('║  ACTION REQUIRED in Phase C (T-0104):                            ║');
-  console.warn('║    1. Set DATABASE_URL after supabase db push.                   ║');
-  console.warn('║    2. Delete this skip block and implement the real check.        ║');
-  console.warn('║    3. Add DATABASE_URL as a GitHub Actions secret (OQ-002).      ║');
-  console.warn('║  See specs/OPEN-QUESTIONS.md OQ-001 + OQ-002.                   ║');
-  console.warn('╚══════════════════════════════════════════════════════════════════╝');
-  console.warn('');
-  process.exit(0);
+  console.error('');
+  console.error('╔══════════════════════════════════════════════════════════════════╗');
+  console.error('║  ✗  FAIL: rls-check requires DATABASE_URL                       ║');
+  console.error('║                                                                  ║');
+  console.error('║  Phase A graceful skip has been removed (OQ-001 resolved).      ║');
+  console.error('║  Set DATABASE_URL in .env.local for local runs, or add it       ║');
+  console.error('║  as a GitHub Actions secret (OQ-002) for CI.                    ║');
+  console.error('║  See specs/OPEN-QUESTIONS.md — both OQs are now RESOLVED.       ║');
+  console.error('╚══════════════════════════════════════════════════════════════════╝');
+  console.error('');
+  process.exit(1);
 }
 
-// Real implementation: T-0104 (M1 / Phase C)
-// Will introspect information_schema, assert every @tenant table has
-// ENABLE ROW LEVEL SECURITY + a tenant_isolation policy, and run a
-// cross-tenant SELECT that must return 0 rows.
-console.log('rls-check: DATABASE_URL present — real check pending T-0104.');
-process.exit(0);
+const sql = postgres(DATABASE_URL, { max: 1, onnotice: () => {} });
+
+let failed = false;
+
+function fail(msg: string): void {
+  console.error(`  ✗ ${msg}`);
+  failed = true;
+}
+
+function pass(msg: string): void {
+  console.log(`  ✓ ${msg}`);
+}
+
+async function checkSchema(): Promise<void> {
+  console.log('\n[schema check]');
+
+  for (const table of TENANT_TABLES) {
+    const rows = await sql<{ relrowsecurity: boolean; relforcerowsecurity: boolean }[]>`
+      SELECT relrowsecurity, relforcerowsecurity
+      FROM   pg_class c
+      JOIN   pg_namespace n ON n.oid = c.relnamespace
+      WHERE  n.nspname = ${SCHEMA}
+      AND    c.relname = ${table}
+    `;
+
+    if (rows.length === 0) {
+      fail(`hub.${table} — table not found (run migrations first)`);
+      continue;
+    }
+
+    const row = rows[0]!;
+    if (!row.relrowsecurity) {
+      fail(`hub.${table} — ENABLE ROW LEVEL SECURITY is OFF`);
+    } else if (!row.relforcerowsecurity) {
+      fail(`hub.${table} — FORCE ROW LEVEL SECURITY is OFF`);
+    } else {
+      pass(`hub.${table} — ENABLE + FORCE RLS`);
+    }
+
+    const policies = await sql<{ policyname: string }[]>`
+      SELECT policyname
+      FROM   pg_policies
+      WHERE  schemaname = ${SCHEMA}
+      AND    tablename  = ${table}
+      AND    policyname = 'tenant_isolation'
+    `;
+
+    if (policies.length === 0) {
+      fail(`hub.${table} — tenant_isolation policy missing`);
+    } else {
+      pass(`hub.${table} — tenant_isolation policy present`);
+    }
+  }
+}
+
+async function crossTenantRedTeam(): Promise<void> {
+  console.log('\n[cross-tenant red-team]');
+
+  const orgs = await sql<{ id: string }[]>`
+    SELECT id FROM hub.organization ORDER BY created_at LIMIT 2
+  `;
+
+  if (orgs.length < 2) {
+    fail('Need ≥ 2 tenants for cross-tenant test. Run: pnpm db:seed');
+    return;
+  }
+
+  const tenantA = orgs[0]!.id;
+  const tenantB = orgs[1]!.id;
+
+  // Verify tenant A actually has roles (proves seed ran, not an empty-table false-pass)
+  const countRows = await sql<{ count: string }[]>`
+    SELECT count(*)::text AS count FROM hub.role WHERE tenant_id = ${tenantA}
+  `;
+  const countA = countRows[0]?.count ?? '0';
+
+  if (parseInt(countA) === 0) {
+    fail('Tenant A has 0 roles — seed data missing. Run: pnpm db:seed');
+    return;
+  }
+
+  pass(`Tenant A confirmed: ${countA} role(s) exist in hub.role`);
+
+  // Red-team: authenticated role + tenant-B context tries to read tenant-A data.
+  // SET LOCAL ROLE drops superuser privilege → RLS applies.
+  // SET LOCAL app.tenant_id scopes the policy to tenant B.
+  const leaked = await sql.begin(async (tx) => {
+    await tx`SET LOCAL ROLE authenticated`;
+    await tx`SELECT set_config('app.tenant_id', ${tenantB}, true)`;
+    return tx<{ id: string }[]>`
+      SELECT id FROM hub.role WHERE tenant_id = ${tenantA} LIMIT 1
+    `;
+  });
+
+  if (leaked.length > 0) {
+    fail(
+      `CROSS-TENANT LEAK: tenant-B can read ${leaked.length} row(s) from tenant-A! ` +
+        'RLS is not working correctly.',
+    );
+  } else {
+    pass(`Cross-tenant red-team: 0 rows returned from tenant-A in tenant-B context`);
+  }
+}
+
+async function main(): Promise<void> {
+  console.log('rls-check — verifying hub.* @tenant tables\n');
+
+  try {
+    await checkSchema();
+    await crossTenantRedTeam();
+  } finally {
+    await sql.end();
+  }
+
+  if (failed) {
+    console.error('\n✗ rls-check FAILED — fix the issues above before merging\n');
+    process.exit(1);
+  }
+
+  console.log('\n✓ rls-check passed — all @tenant tables isolated correctly\n');
+}
+
+main().catch((err: Error) => {
+  console.error('rls-check crashed:', err.message);
+  process.exit(1);
+});

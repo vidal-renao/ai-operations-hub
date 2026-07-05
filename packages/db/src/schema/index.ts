@@ -1,4 +1,11 @@
-// M1 tables are defined here: organization, user, membership, role (T-0101)
-// M3 tables: itsm_ticket, itsm_asset, itsm_comment (T-0301)
-// All @tenant tables receive RLS via rls:apply (T-0102)
-export {};
+export { hubSchema, organization } from './organization.js';
+export type { Organization, NewOrganization } from './organization.js';
+
+export { user } from './user.js';
+export type { User, NewUser } from './user.js';
+
+export { role } from './role.js';
+export type { Role, NewRole } from './role.js';
+
+export { membership } from './membership.js';
+export type { Membership, NewMembership } from './membership.js';
