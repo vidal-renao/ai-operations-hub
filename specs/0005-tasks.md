@@ -50,11 +50,11 @@
 - [x] T-0405 Copilot ITSM summarize: audit+cost in same tx, gated by ai.action.execute. (FR-ITSM-03) [878df58]
 
 ## M5 — Workflow engine + builder  (FR-AI-03)
-- [ ] T-0501 Workflow DAG schema (`workflow.graph jsonb`) + Zod.
-- [ ] T-0502 BullMQ executor with per-step logging into `workflow_run`.
-- [ ] T-0503 Node types: trigger, action, ai, branch, notify.
-- [ ] T-0504 Visual drag-drop builder editing the same JSON.
-- [ ] T-0505 Ship reference workflow Email→OCR→Classify→Create Ticket→Assign→Respond→Notify.  (Acceptance §3)
+- [x] T-0501 Workflow DAG schema (`workflow.graph jsonb`) + Zod. [69446ad]
+- [x] T-0502 BullMQ executor with per-step logging into `workflow_run`. [69446ad]
+- [x] T-0503 Node types: trigger, action, ai, branch, notify. [69446ad]
+- [x] T-0504 Visual drag-drop builder editing the same JSON. [ed51c52]
+- [ ] T-0505 Ship reference workflow Email→OCR→Classify→Create Ticket→Assign→Respond→Notify.  (Acceptance §3) — graph + handlers shipped [69446ad]; E2E run blocked on infra gate (Upstash REDIS_URL + Railway worker deploy)
 
 ## M6 — Agent Builder + Document Intelligence  (FR-AI-02/05)
 - [ ] T-0601 `ai_agent` table + agent runtime (tools gated by agent RBAC).
