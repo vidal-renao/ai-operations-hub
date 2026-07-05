@@ -1,4 +1,13 @@
 {
+  "copilot": {
+    "title": "AI Copilot",
+    "subtitle": "Grounded in {tenant} data",
+    "placeholder": "Ask a question about your tickets, data, or operations…",
+    "send": "Send",
+    "grounded": "Grounded in {n} ticket(s)",
+    "empty": "Start a conversation. The Copilot is grounded in your tenant data.",
+    "limit_reached": "Daily AI token limit reached. Try again tomorrow."
+  },
   "itsm": {
     "tickets": {
       "title": "Tickets",
@@ -44,7 +53,10 @@
         "comment_placeholder": "Write a comment…",
         "post_comment": "Post",
         "edit": "Edit",
-        "back": "Back to Tickets"
+        "back": "Back to Tickets",
+        "summarize": "Summarize with AI",
+        "summarize_done": "Summary posted as comment",
+        "summarize_error": "AI summarize failed. Try again."
       },
       "errors": {
         "create_failed": "Failed to create ticket. Please try again.",

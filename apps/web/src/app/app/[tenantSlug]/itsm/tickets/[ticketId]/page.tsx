@@ -5,6 +5,7 @@ import { getTranslations } from '@/lib/i18n';
 import { TrpcProvider } from '@/lib/trpc/provider';
 import { TicketForm } from '@/components/itsm/ticket-form';
 import { CommentThread } from '@/components/itsm/comment-thread';
+import { SummarizeButton } from '@/components/copilot/summarize-button';
 
 interface Props {
   params: Promise<{ tenantSlug: string; ticketId: string }>;
@@ -60,6 +61,17 @@ export default async function TicketDetailPage({ params }: Props) {
             {ticket.description}
           </div>
         )}
+
+        {/* AI Summarize action (T-0405) */}
+        <div className="mb-6">
+          <SummarizeButton
+            tenantSlug={tenantSlug}
+            ticketId={ticketId}
+            label={t('detail.summarize')}
+            successLabel={t('detail.summarize_done')}
+            errorLabel={t('detail.summarize_error')}
+          />
+        </div>
 
         {/* Edit form */}
         <section aria-label={t('detail.edit')} className="mb-10">

@@ -1,4 +1,13 @@
 {
+  "copilot": {
+    "title": "Copilot IA",
+    "subtitle": "Fundamentado en datos de {tenant}",
+    "placeholder": "Pregunta sobre tus tickets, datos u operaciones…",
+    "send": "Enviar",
+    "grounded": "Fundamentado en {n} ticket(s)",
+    "empty": "Inicia una conversación. El Copilot está fundamentado en los datos de tu tenant.",
+    "limit_reached": "Límite diario de tokens IA alcanzado. Inténtalo mañana."
+  },
   "itsm": {
     "tickets": {
       "title": "Tickets",
@@ -44,7 +53,10 @@
         "comment_placeholder": "Escribe un comentario…",
         "post_comment": "Publicar",
         "edit": "Editar",
-        "back": "Volver a Tickets"
+        "back": "Volver a Tickets",
+        "summarize": "Resumir con IA",
+        "summarize_done": "Resumen publicado como comentario",
+        "summarize_error": "Error al resumir con IA. Inténtalo de nuevo."
       },
       "errors": {
         "create_failed": "Error al crear el ticket. Inténtalo de nuevo.",

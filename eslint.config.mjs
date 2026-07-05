@@ -32,5 +32,25 @@ export default tseslint.config(
       ],
     },
   },
+  // T-0401: Block direct LLM SDK imports in feature code — all AI must go through @hub/ai gateway.
+  {
+    files: ['apps/**/*.ts', 'apps/**/*.tsx', 'packages/core/**/*.ts', 'packages/db/**/*.ts', 'packages/modules/**/*.ts', 'packages/ui/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['@anthropic-ai/**'], message: 'Use @hub/ai gateway — never import Anthropic SDK directly in feature code.' },
+            { group: ['openai'], message: 'Use @hub/ai gateway — never import OpenAI SDK directly in feature code.' },
+            { group: ['@hub/core/src/**'], message: 'Import from @hub/core public API only.' },
+            { group: ['@hub/db/src/**'], message: 'Import from @hub/db public API only.' },
+            { group: ['@hub/modules/src/**'], message: 'Import from @hub/modules public API only.' },
+            { group: ['@hub/ai/src/**'], message: 'Import from @hub/ai public API only.' },
+            { group: ['@hub/ui/src/**'], message: 'Import from @hub/ui public API only.' },
+          ],
+        },
+      ],
+    },
+  },
   prettierConfig,
 );

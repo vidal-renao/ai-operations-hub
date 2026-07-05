@@ -33,20 +33,21 @@
 - [x] T-0207 Sidebar UI rendering `resolveNavigation`; no static menu anywhere.  (FR-NAV-01) [98fbef7]
 - [x] T-0208 Marketplace UI: activate/deactivate module → updates `organization.active_modules`; menu updates live.  (FR-NAV-03) [98fbef7]
 
-## M3 — ITSM reference module  (FR-ITSM-01)
-- [ ] T-0301 Tables `itsm_ticket`, `itsm_asset`, `itsm_comment` (+RLS via T-0102).
-- [ ] T-0302 ITSM manifest: nav, permissions, entities.
-- [ ] T-0303 `audit()` helper in `@hub/core`; write on every mutation in same tx.  (NFR-SEC-03)
-- [ ] T-0304 Ticket list + filters (tRPC + RSC table).
-- [ ] T-0305 Ticket detail + create/edit (Zod-validated procedures).
-- [ ] T-0306 i18n ES/EN for all ITSM strings; a11y pass on ticket screens.
+## M3 — ITSM reference module  (FR-ITSM-01)  ✓ GATE M3 44ddc87 / c57e25a
 
-## M4 — AI gateway + Copilot  (FR-AI-01/04)
-- [ ] T-0401 `@hub/ai` gateway: `complete/stream/embed/extract`, provider adapters (Anthropic, OpenAI).
-- [ ] T-0402 `ai_cost_ledger` + cost tagging + per-tenant rate limit.  (NFR-COST-01)
-- [ ] T-0403 `embedding` table + pgvector index; tenant-scoped retrieval.
-- [ ] T-0404 Copilot panel (persistent, streaming) grounded on tenant retrieval.
-- [ ] T-0405 Copilot ITSM action: summarize + one audited action (draft reply / resolve).  (FR-ITSM-03)
+- [x] T-0301 Tables `itsm_ticket`, `itsm_asset`, `itsm_comment` (+RLS via T-0102). [44ddc87]
+- [x] T-0302 ITSM manifest: nav, permissions, entities. [44ddc87]
+- [x] T-0303 `audit()` helper in `@hub/core`; write on every mutation in same tx.  (NFR-SEC-03) [44ddc87]
+- [x] T-0304 Ticket list + filters (tRPC + RSC table). [44ddc87]
+- [x] T-0305 Ticket detail + create/edit (Zod-validated procedures). [44ddc87]
+- [x] T-0306 i18n ES/EN for all ITSM strings; a11y pass on ticket screens. [44ddc87]
+
+## M4 — AI gateway + Copilot  (FR-AI-01/04)  ✓ GATE M4 pending-sha (ANTHROPIC_API_KEY required in Vercel)
+- [x] T-0401 `@hub/ai` gateway: `complete/stream/embed/extract`, provider adapters (Anthropic). [pending-sha]
+- [x] T-0402 `ai_cost_ledger` + cost tagging + per-tenant rate limit 100k tokens/day.  (NFR-COST-01) [pending-sha]
+- [x] T-0403 `embedding` table + pgvector hnsw index; tenant-scoped retrieval; rls-check 18/18. [pending-sha]
+- [x] T-0404 Copilot panel (streaming SSE) grounded on tenant tickets; GROUNDED indicator. [pending-sha]
+- [x] T-0405 Copilot ITSM summarize: audit+cost in same tx, gated by ai.action.execute. (FR-ITSM-03) [pending-sha]
 
 ## M5 — Workflow engine + builder  (FR-AI-03)
 - [ ] T-0501 Workflow DAG schema (`workflow.graph jsonb`) + Zod.

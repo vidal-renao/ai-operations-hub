@@ -17,3 +17,9 @@ export type {
   ItsmComment, NewItsmComment,
   AuditLog, NewAuditLog,
 } from './itsm.js';
+
+export { aiCostLedger, embedding } from './ai.js';
+export type {
+  AiCostLedger, NewAiCostLedger,
+  Embedding, NewEmbedding,
+} from './ai.js';
