@@ -13,6 +13,55 @@ function detectLocale(acceptLanguage: string | null): Locale {
 }
 
 /**
+ * Pure: resolve a dot-separated key within a pre-selected namespace object.
+ * Exported for unit testing without Next.js runtime.
+ */
+export function resolveKey(ns: Record<string, unknown>, key: string): string {
+  const parts = key.split('.');
+  let cur: unknown = ns;
+  for (const part of parts) {
+    if (typeof cur !== 'object' || cur === null) return '';
+    cur = (cur as Record<string, unknown>)[part];
+  }
+  return typeof cur === 'string' ? cur : '';
+}
+
+/**
+ * Pure: walk a dot-separated namespace path and return the sub-object.
+ * Exported for unit testing without Next.js runtime.
+ */
+export function getNamespace(
+  messages: Record<string, unknown>,
+  namespace: string,
+): Record<string, unknown> {
+  let ns: Record<string, unknown> = messages;
+  for (const part of namespace.split('.')) {
+    const next = ns[part];
+    if (typeof next === 'object' && next !== null) {
+      ns = next as Record<string, unknown>;
+    } else {
+      return {};
+    }
+  }
+  return ns;
+}
+
+/** Pure translation helper — usable in tests and server utilities without next/headers. */
+export function translateFrom(
+  messages: Record<string, unknown>,
+  namespace: string,
+  key: string,
+): string {
+  return resolveKey(getNamespace(messages, namespace), key);
+}
+
+/** The catalog, exported for tests. */
+export const i18nCatalog: Record<Locale, Record<string, unknown>> = catalog as Record<
+  Locale,
+  Record<string, unknown>
+>;
+
+/**
  * Server-only. Returns a typed translation getter for the given namespace.
  * Locale is inferred from the Accept-Language header.
  *
@@ -24,28 +73,6 @@ export async function getTranslations(namespace: string): Promise<(key: string) 
   const locale = detectLocale(hdrs.get('accept-language'));
   const messages = catalog[locale] as Record<string, unknown>;
 
-  function resolve(obj: Record<string, unknown>, parts: string[]): string {
-    const [head, ...rest] = parts;
-    if (!head) return '';
-    const next = obj[head];
-    if (rest.length === 0) return typeof next === 'string' ? next : String(next ?? '');
-    if (typeof next === 'object' && next !== null) {
-      return resolve(next as Record<string, unknown>, rest);
-    }
-    return '';
-  }
-
-  // Walk the namespace path to get the sub-object directly (resolve() returns string, not object).
-  let nsMessages: Record<string, unknown> = messages;
-  for (const part of namespace.split('.')) {
-    const next = nsMessages[part];
-    if (typeof next === 'object' && next !== null) {
-      nsMessages = next as Record<string, unknown>;
-    } else {
-      nsMessages = {};
-      break;
-    }
-  }
-
-  return (key: string) => resolve(nsMessages, key.split('.'));
+  const ns = getNamespace(messages as Record<string, unknown>, namespace);
+  return (key: string) => resolveKey(ns, key);
 }
