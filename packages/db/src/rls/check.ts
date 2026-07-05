@@ -23,6 +23,7 @@ const TENANT_TABLES = [
   'role', 'membership',
   'itsm_ticket', 'itsm_asset', 'itsm_comment', 'audit_log',
   'ai_cost_ledger', 'embedding',
+  'workflow', 'workflow_run',
 ] as const;
 
 const DATABASE_URL = process.env['DATABASE_URL'];

@@ -12,3 +12,8 @@ export type { TicketFilters } from './queries/itsm.js';
 export { audit } from './audit.js';
 export type { AuditEntry } from './audit.js';
 export { writeCostEntry, getDailyTokenUsage, upsertEmbedding, retrieveContext } from './queries/ai.js';
+export {
+  listWorkflows, getWorkflow, createWorkflow, updateWorkflow,
+  createWorkflowRun, getWorkflowRun, listWorkflowRuns,
+  markRunStarted, appendRunStep, markRunFinished,
+} from './queries/workflow.js';

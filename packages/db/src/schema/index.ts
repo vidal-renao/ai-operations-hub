@@ -23,3 +23,9 @@ export type {
   AiCostLedger, NewAiCostLedger,
   Embedding, NewEmbedding,
 } from './ai.js';
+
+export { workflow, workflowRun } from './workflow.js';
+export type {
+  Workflow, NewWorkflow,
+  WorkflowRun, NewWorkflowRun,
+} from './workflow.js';

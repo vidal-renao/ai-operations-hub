@@ -49,6 +49,12 @@
     },
     {
       "path": "../../packages/ui"
+    },
+    {
+      "path": "../../packages/workflow"
+    },
+    {
+      "path": "../../packages/queue"
     }
   ]
 }
