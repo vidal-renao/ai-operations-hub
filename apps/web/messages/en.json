@@ -1,0 +1,60 @@
+{
+  "itsm": {
+    "tickets": {
+      "title": "Tickets",
+      "new": "New Ticket",
+      "empty": "No tickets yet. Create your first one.",
+      "status": {
+        "open": "Open",
+        "in_progress": "In Progress",
+        "resolved": "Resolved",
+        "closed": "Closed"
+      },
+      "priority": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "critical": "Critical"
+      },
+      "fields": {
+        "number": "#",
+        "title": "Title",
+        "status": "Status",
+        "priority": "Priority",
+        "assignee": "Assignee",
+        "created": "Created"
+      },
+      "filters": {
+        "all_statuses": "All statuses",
+        "all_priorities": "All priorities"
+      },
+      "form": {
+        "title_label": "Title",
+        "title_placeholder": "Brief description of the issue",
+        "description_label": "Description",
+        "description_placeholder": "Steps to reproduce, expected vs actual behaviour…",
+        "priority_label": "Priority",
+        "submit_create": "Create Ticket",
+        "submit_update": "Save Changes",
+        "cancel": "Cancel"
+      },
+      "detail": {
+        "comments": "Comments",
+        "add_comment": "Add comment",
+        "comment_placeholder": "Write a comment…",
+        "post_comment": "Post",
+        "edit": "Edit",
+        "back": "Back to Tickets"
+      },
+      "errors": {
+        "create_failed": "Failed to create ticket. Please try again.",
+        "update_failed": "Failed to save changes. Please try again.",
+        "comment_failed": "Failed to post comment. Please try again."
+      }
+    },
+    "assets": {
+      "title": "Assets",
+      "empty": "No assets registered."
+    }
+  }
+}

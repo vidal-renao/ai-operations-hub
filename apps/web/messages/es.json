@@ -1,0 +1,60 @@
+{
+  "itsm": {
+    "tickets": {
+      "title": "Tickets",
+      "new": "Nuevo ticket",
+      "empty": "Aún no hay tickets. Crea el primero.",
+      "status": {
+        "open": "Abierto",
+        "in_progress": "En progreso",
+        "resolved": "Resuelto",
+        "closed": "Cerrado"
+      },
+      "priority": {
+        "low": "Baja",
+        "medium": "Media",
+        "high": "Alta",
+        "critical": "Crítica"
+      },
+      "fields": {
+        "number": "#",
+        "title": "Título",
+        "status": "Estado",
+        "priority": "Prioridad",
+        "assignee": "Asignado",
+        "created": "Creado"
+      },
+      "filters": {
+        "all_statuses": "Todos los estados",
+        "all_priorities": "Todas las prioridades"
+      },
+      "form": {
+        "title_label": "Título",
+        "title_placeholder": "Descripción breve del problema",
+        "description_label": "Descripción",
+        "description_placeholder": "Pasos para reproducir, comportamiento esperado vs actual…",
+        "priority_label": "Prioridad",
+        "submit_create": "Crear ticket",
+        "submit_update": "Guardar cambios",
+        "cancel": "Cancelar"
+      },
+      "detail": {
+        "comments": "Comentarios",
+        "add_comment": "Añadir comentario",
+        "comment_placeholder": "Escribe un comentario…",
+        "post_comment": "Publicar",
+        "edit": "Editar",
+        "back": "Volver a Tickets"
+      },
+      "errors": {
+        "create_failed": "Error al crear el ticket. Inténtalo de nuevo.",
+        "update_failed": "Error al guardar los cambios. Inténtalo de nuevo.",
+        "comment_failed": "Error al publicar el comentario. Inténtalo de nuevo."
+      }
+    },
+    "assets": {
+      "title": "Activos",
+      "empty": "No hay activos registrados."
+    }
+  }
+}

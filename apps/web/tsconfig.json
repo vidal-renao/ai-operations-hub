@@ -26,6 +26,8 @@
   "include": [
     "next-env.d.ts",
     "src",
+    "messages/en.json",
+    "messages/es.json",
     ".next/types/**/*.ts"
   ],
   "exclude": [

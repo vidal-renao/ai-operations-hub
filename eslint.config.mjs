@@ -8,6 +8,7 @@ export default tseslint.config(
       '**/.next/**',
       '**/dist/**',
       'support.js',
+      '**/next-env.d.ts',
     ],
   },
   ...tseslint.configs.recommended,

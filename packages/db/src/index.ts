@@ -2,3 +2,12 @@ export * from './schema/index.js';
 export { withTenant, requireTenantId, getDb } from './client.js';
 export type { HubDb } from './client.js';
 export { getOrganizationBySlug, updateOrganizationModules } from './queries/organization.js';
+export {
+  listTickets, getTicket, createTicket, updateTicket,
+  listAssets, createAsset,
+  listComments, addComment,
+  insertAuditEntry,
+} from './queries/itsm.js';
+export type { TicketFilters } from './queries/itsm.js';
+export { audit } from './audit.js';
+export type { AuditEntry } from './audit.js';

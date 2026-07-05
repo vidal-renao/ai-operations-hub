@@ -11,6 +11,10 @@ export interface NavEntry {
 export interface ModuleManifest {
   id: string;
   nav: NavEntry[];
+  /** Permissions declared by this module (used for RBAC catalog). */
+  permissions?: string[];
+  /** DB entity types owned by this module (e.g. "itsm_ticket"). */
+  entities?: string[];
 }
 
 export interface NavItem {

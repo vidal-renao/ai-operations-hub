@@ -15,6 +15,10 @@ if (!DATABASE_URL) {
 
 console.log('[rls:apply] RLS policies managed via SQL migrations in supabase/migrations/.');
 console.log('[rls:apply] @tenant tables with tenant_isolation policy:');
-console.log('  hub.role       — ENABLE + FORCE + tenant_isolation');
-console.log('  hub.membership — ENABLE + FORCE + tenant_isolation');
+console.log('  hub.role         — ENABLE + FORCE + tenant_isolation');
+console.log('  hub.membership   — ENABLE + FORCE + tenant_isolation');
+console.log('  hub.itsm_ticket  — ENABLE + FORCE + tenant_isolation  (migration 004)');
+console.log('  hub.itsm_asset   — ENABLE + FORCE + tenant_isolation  (migration 004)');
+console.log('  hub.itsm_comment — ENABLE + FORCE + tenant_isolation  (migration 004)');
+console.log('  hub.audit_log    — ENABLE + FORCE + tenant_isolation  (migration 004)');
 console.log('[rls:apply] New @tenant tables must add their RLS via a numbered migration.');

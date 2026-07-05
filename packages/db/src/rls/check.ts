@@ -19,7 +19,10 @@ import postgres from 'postgres';
 setDefaultResultOrder('ipv4first');
 
 const SCHEMA = 'hub';
-const TENANT_TABLES = ['role', 'membership'] as const;
+const TENANT_TABLES = [
+  'role', 'membership',
+  'itsm_ticket', 'itsm_asset', 'itsm_comment', 'audit_log',
+] as const;
 
 const DATABASE_URL = process.env['DATABASE_URL'];
 

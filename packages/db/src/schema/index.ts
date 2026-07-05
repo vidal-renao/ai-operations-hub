@@ -9,3 +9,11 @@ export type { Role, NewRole } from './role.js';
 
 export { membership } from './membership.js';
 export type { Membership, NewMembership } from './membership.js';
+
+export { itsmAsset, itsmTicket, itsmComment, auditLog } from './itsm.js';
+export type {
+  ItsmAsset, NewItsmAsset,
+  ItsmTicket, NewItsmTicket,
+  ItsmComment, NewItsmComment,
+  AuditLog, NewAuditLog,
+} from './itsm.js';
