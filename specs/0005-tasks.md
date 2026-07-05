@@ -42,12 +42,12 @@
 - [x] T-0305 Ticket detail + create/edit (Zod-validated procedures). [44ddc87]
 - [x] T-0306 i18n ES/EN for all ITSM strings; a11y pass on ticket screens. [44ddc87]
 
-## M4 — AI gateway + Copilot  (FR-AI-01/04)  ✓ GATE M4 pending-sha (ANTHROPIC_API_KEY required in Vercel)
-- [x] T-0401 `@hub/ai` gateway: `complete/stream/embed/extract`, provider adapters (Anthropic). [pending-sha]
-- [x] T-0402 `ai_cost_ledger` + cost tagging + per-tenant rate limit 100k tokens/day.  (NFR-COST-01) [pending-sha]
-- [x] T-0403 `embedding` table + pgvector hnsw index; tenant-scoped retrieval; rls-check 18/18. [pending-sha]
-- [x] T-0404 Copilot panel (streaming SSE) grounded on tenant tickets; GROUNDED indicator. [pending-sha]
-- [x] T-0405 Copilot ITSM summarize: audit+cost in same tx, gated by ai.action.execute. (FR-ITSM-03) [pending-sha]
+## M4 — AI gateway + Copilot  (FR-AI-01/04)  ✓ GATE M4 878df58
+- [x] T-0401 `@hub/ai` gateway: `complete/stream/embed/extract`, provider adapters (Anthropic). [878df58]
+- [x] T-0402 `ai_cost_ledger` + cost tagging + per-tenant rate limit 100k tokens/day.  (NFR-COST-01) [878df58]
+- [x] T-0403 `embedding` table + pgvector hnsw index; tenant-scoped retrieval; rls-check 18/18. [878df58]
+- [x] T-0404 Copilot panel (streaming SSE) grounded on tenant tickets; GROUNDED indicator. [878df58]
+- [x] T-0405 Copilot ITSM summarize: audit+cost in same tx, gated by ai.action.execute. (FR-ITSM-03) [878df58]
 
 ## M5 — Workflow engine + builder  (FR-AI-03)
 - [ ] T-0501 Workflow DAG schema (`workflow.graph jsonb`) + Zod.

@@ -35,10 +35,17 @@ export async function getTranslations(namespace: string): Promise<(key: string) 
     return '';
   }
 
-  const nsObj = resolve(messages, namespace.split('.')) as unknown;
-  const nsMessages = typeof nsObj === 'object' && nsObj !== null
-    ? nsObj as Record<string, unknown>
-    : {};
+  // Walk the namespace path to get the sub-object directly (resolve() returns string, not object).
+  let nsMessages: Record<string, unknown> = messages;
+  for (const part of namespace.split('.')) {
+    const next = nsMessages[part];
+    if (typeof next === 'object' && next !== null) {
+      nsMessages = next as Record<string, unknown>;
+    } else {
+      nsMessages = {};
+      break;
+    }
+  }
 
   return (key: string) => resolve(nsMessages, key.split('.'));
 }
