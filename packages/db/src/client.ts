@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'async_hooks';
 import postgres from 'postgres';
-import type { Sql } from 'postgres';
+import { sql as drizzleSql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import * as schema from './schema/index.js';
 
@@ -23,23 +23,24 @@ function getSql(): ReturnType<typeof postgres> {
 
 /**
  * ONLY entry-point for @tenant data access.
- * Opens a transaction, sets app.tenant_id (SET LOCAL — transaction-scoped),
- * and passes a typed Drizzle instance to fn. All tenant queries must flow
- * through this wrapper. Bypassing it is a P0 security defect.
+ * Opens a Drizzle transaction, sets app.tenant_id (SET LOCAL — transaction-scoped),
+ * and passes the tx HubDb to fn. All tenant queries must flow through this wrapper.
+ * Bypassing it is a P0 security defect.
+ *
+ * Uses drizzle .transaction() (not raw sql.begin) so the tx object is a full HubDb
+ * that drizzle can use for result parsing. Raw postgres TransactionSql misses
+ * options.parsers and throws at runtime when wrapped with drizzle().
  */
 export function withTenant<T>(tenantId: string, fn: (db: HubDb) => Promise<T>): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     void tenantStorage.run(tenantId, async () => {
       try {
-        const sql = getSql();
-        // SAFETY: postgres sql.begin returns UnwrapPromiseArray<T>; since fn returns a single
-        // Promise<T> (not an array of promises), UnwrapPromiseArray<T> === T at runtime.
-        const result = await sql.begin(async (tx) => {
-          await tx`SELECT set_config('app.tenant_id', ${tenantId}, true)`;
-          // SAFETY: postgres TransactionSql extends Sql structurally; drizzle accepts both
-          return fn(drizzle(tx as unknown as Sql, { schema }));
+        const db = getDb();
+        const result = await db.transaction(async (tx) => {
+          await tx.execute(drizzleSql`SELECT set_config('app.tenant_id', ${tenantId}, true)`);
+          return fn(tx);
         });
-        resolve(result as T);
+        resolve(result);
       } catch (err) {
         reject(err);
       }
