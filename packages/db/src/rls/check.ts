@@ -12,7 +12,11 @@
  * tenant-B. Must return 0 rows.
  */
 // DATABASE_URL loaded via tsx --env-file-if-exists (local) or env secret (CI)
+import { setDefaultResultOrder } from 'dns';
 import postgres from 'postgres';
+
+// Force IPv4: GitHub Actions runners resolve Supabase hosts to IPv6 which is unreachable.
+setDefaultResultOrder('ipv4first');
 
 const SCHEMA = 'hub';
 const TENANT_TABLES = ['role', 'membership'] as const;
@@ -33,7 +37,7 @@ if (!DATABASE_URL) {
   process.exit(1);
 }
 
-const sql = postgres(DATABASE_URL, { max: 1, onnotice: () => {} });
+const sql = postgres(DATABASE_URL, { max: 1, onnotice: () => {}, ssl: { rejectUnauthorized: false } });
 
 let failed = false;
 
