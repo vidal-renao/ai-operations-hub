@@ -1,21 +1,52 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "lib": ["dom", "dom.iterable", "ES2022"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "ES2022"
+    ],
     "jsx": "preserve",
-    "plugins": [{ "name": "next" }],
-    "paths": { "@/*": ["./src/*"] },
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    },
     "outDir": ".next/tsc-out",
     "rootDir": ".",
-    "incremental": true
+    "incremental": true,
+    "allowJs": true,
+    "noEmit": true
   },
-  "include": ["next-env.d.ts", "src"],
-  "exclude": ["node_modules", ".next"],
+  "include": [
+    "next-env.d.ts",
+    "src",
+    ".next/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    ".next"
+  ],
   "references": [
-    { "path": "../../packages/core" },
-    { "path": "../../packages/db" },
-    { "path": "../../packages/modules" },
-    { "path": "../../packages/ai" },
-    { "path": "../../packages/ui" }
+    {
+      "path": "../../packages/core"
+    },
+    {
+      "path": "../../packages/db"
+    },
+    {
+      "path": "../../packages/modules"
+    },
+    {
+      "path": "../../packages/ai"
+    },
+    {
+      "path": "../../packages/ui"
+    }
   ]
 }
