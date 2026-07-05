@@ -1,6 +1,6 @@
 # 0005 — Tasks
 
-**Status:** APPROVED · **Owner:** CTO · **Last updated:** 2026-07-04
+**Status:** APPROVED · **Owner:** CTO · **Last updated:** 2026-07-05
 
 > Atomic, checkable. Take the top unchecked task **in the current milestone**. Reference the requirement ID it satisfies. Check off with the commit SHA. Run `pnpm verify` before checking off.
 
@@ -22,15 +22,16 @@
 - [ ] T-0106 Org switcher UI + `setActiveOrg`; resolves `tenant_id` for the request.  (FR-PLAT-02)
 - [ ] T-0107 Seed script: tenants Hotel / IT / Legal + users + roles.  (Acceptance §1)
 
-## M2 — Module registry & dynamic menu  (FR-PLAT-01/03, FR-NAV-*)
-- [ ] T-0201 `ModuleManifest` type + module loader in `packages/modules`.
-- [ ] T-0202 `config/module.registry.json` + Zod schema.
-- [ ] T-0203 `config/industry.templates.json` (industry → default active modules) + schema.
-- [ ] T-0204 `config/nav.order.json` (stable global section order) + schema.
-- [ ] T-0205 `config/rbac.json` permission catalog + `hasPermission()` in `@hub/core`.
-- [ ] T-0206 `resolveNavigation(tenant, user)` + unit tests (permission filtering, ordering, per-tenant difference).
-- [ ] T-0207 Sidebar UI rendering `resolveNavigation`; no static menu anywhere.  (FR-NAV-01)
-- [ ] T-0208 Marketplace UI: activate/deactivate module → updates `organization.active_modules`; menu updates live.  (FR-NAV-03)
+## M2 — Module registry & dynamic menu  (FR-PLAT-01/03, FR-NAV-*)  ✓ GATE D ea88b90
+
+- [x] T-0201 `ModuleManifest` type + module loader in `packages/modules`. [98fbef7]
+- [x] T-0202 `config/module.registry.json` + Zod schema. [98fbef7]
+- [x] T-0203 `config/industry.templates.json` (industry → default active modules) + schema. [98fbef7]
+- [x] T-0204 `config/nav.order.json` (stable global section order) + schema. [98fbef7]
+- [x] T-0205 `config/rbac.json` permission catalog + `hasPermission()` in `@hub/core`. [98fbef7]
+- [x] T-0206 `resolveNavigation(tenant, user)` + unit tests (permission filtering, ordering, per-tenant difference). [98fbef7]
+- [x] T-0207 Sidebar UI rendering `resolveNavigation`; no static menu anywhere.  (FR-NAV-01) [98fbef7]
+- [x] T-0208 Marketplace UI: activate/deactivate module → updates `organization.active_modules`; menu updates live.  (FR-NAV-03) [98fbef7]
 
 ## M3 — ITSM reference module  (FR-ITSM-01)
 - [ ] T-0301 Tables `itsm_ticket`, `itsm_asset`, `itsm_comment` (+RLS via T-0102).
