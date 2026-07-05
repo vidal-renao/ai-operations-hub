@@ -76,3 +76,14 @@ export async function getTranslations(namespace: string): Promise<(key: string) 
   const ns = getNamespace(messages as Record<string, unknown>, namespace);
   return (key: string) => resolveKey(ns, key);
 }
+
+/**
+ * Server-only. Returns the raw (nested) message object for a namespace so an
+ * RSC can pass it to a client component as a serializable prop. Client side,
+ * use msg() from '@/lib/i18n-client' to look keys up.
+ */
+export async function getMessages(namespace: string): Promise<Record<string, unknown>> {
+  const hdrs = await headers();
+  const locale = detectLocale(hdrs.get('accept-language'));
+  return getNamespace(catalog[locale] as Record<string, unknown>, namespace);
+}

@@ -1,4 +1,65 @@
 {
+  "workflows": {
+    "title": "Workflows",
+    "subtitle": "Automatizaciones de {tenant}",
+    "empty": "Aún no hay workflows. Instala el workflow de referencia para empezar.",
+    "install_reference": "Instalar workflow de referencia",
+    "open_builder": "Abrir builder",
+    "status": {
+      "draft": "Borrador",
+      "active": "Activo",
+      "archived": "Archivado"
+    },
+    "builder": {
+      "back": "Volver a Workflows",
+      "save": "Guardar",
+      "saved": "Grafo guardado",
+      "save_error": "Error al guardar",
+      "validation_failed": "La validación del grafo falló:",
+      "add_node": "Añadir nodo",
+      "node_types": {
+        "trigger": "Disparador",
+        "action": "Acción",
+        "ai": "IA",
+        "branch": "Condición",
+        "notify": "Notificar"
+      },
+      "name": "Nombre",
+      "event": "Evento disparador",
+      "action_kind": "Acción",
+      "params": "Parámetros (JSON, admite plantillas {{path}})",
+      "task": "Tarea IA",
+      "prompt": "Plantilla de prompt",
+      "labels_csv": "Etiquetas de clasificación (separadas por coma)",
+      "schema_json": "Schema de extracción (JSON)",
+      "model": "Modelo (opcional)",
+      "path": "Ruta de contexto (p. ej. outputs.classify.label)",
+      "op": "Operador",
+      "value": "Valor",
+      "channel": "Canal",
+      "message": "Plantilla de mensaje",
+      "ticket_id_path": "Ruta del id de ticket",
+      "connect": "Conectar",
+      "connect_hint": "Haz clic en un nodo destino para crear la conexión",
+      "delete_node": "Eliminar nodo",
+      "delete_edge": "Quitar conexión seleccionada",
+      "no_selection": "Selecciona un nodo para editarlo"
+    },
+    "runs": {
+      "title": "Ejecuciones",
+      "empty": "Aún no hay ejecuciones.",
+      "trigger_payload": "Payload del disparador (JSON)",
+      "run_now": "Ejecutar ahora",
+      "steps": "Pasos",
+      "status": {
+        "queued": "En cola",
+        "running": "En ejecución",
+        "succeeded": "Completado",
+        "failed": "Fallido"
+      },
+      "queue_unavailable": "Cola no disponible — la infraestructura del worker de workflows aún no está conectada."
+    }
+  },
   "copilot": {
     "title": "Copilot IA",
     "subtitle": "Fundamentado en datos de {tenant}",

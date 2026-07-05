@@ -1,4 +1,65 @@
 {
+  "workflows": {
+    "title": "Workflows",
+    "subtitle": "Automations for {tenant}",
+    "empty": "No workflows yet. Install the reference workflow to get started.",
+    "install_reference": "Install reference workflow",
+    "open_builder": "Open builder",
+    "status": {
+      "draft": "Draft",
+      "active": "Active",
+      "archived": "Archived"
+    },
+    "builder": {
+      "back": "Back to Workflows",
+      "save": "Save",
+      "saved": "Graph saved",
+      "save_error": "Save failed",
+      "validation_failed": "Graph validation failed:",
+      "add_node": "Add node",
+      "node_types": {
+        "trigger": "Trigger",
+        "action": "Action",
+        "ai": "AI",
+        "branch": "Branch",
+        "notify": "Notify"
+      },
+      "name": "Name",
+      "event": "Trigger event",
+      "action_kind": "Action",
+      "params": "Params (JSON, {{path}} templates allowed)",
+      "task": "AI task",
+      "prompt": "Prompt template",
+      "labels_csv": "Classify labels (comma-separated)",
+      "schema_json": "Extract schema (JSON)",
+      "model": "Model (optional)",
+      "path": "Context path (e.g. outputs.classify.label)",
+      "op": "Operator",
+      "value": "Value",
+      "channel": "Channel",
+      "message": "Message template",
+      "ticket_id_path": "Ticket id path",
+      "connect": "Connect",
+      "connect_hint": "Click a target node to create the connection",
+      "delete_node": "Delete node",
+      "delete_edge": "Remove selected connection",
+      "no_selection": "Select a node to edit it"
+    },
+    "runs": {
+      "title": "Runs",
+      "empty": "No runs yet.",
+      "trigger_payload": "Trigger payload (JSON)",
+      "run_now": "Run now",
+      "steps": "Steps",
+      "status": {
+        "queued": "Queued",
+        "running": "Running",
+        "succeeded": "Succeeded",
+        "failed": "Failed"
+      },
+      "queue_unavailable": "Queue unavailable — the workflow worker infrastructure is not connected yet."
+    }
+  },
   "copilot": {
     "title": "AI Copilot",
     "subtitle": "Grounded in {tenant} data",
