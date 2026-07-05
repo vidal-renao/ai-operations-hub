@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getOrganizationBySlug, withTenant, getWorkflow } from '@hub/db';
 import { getTranslations, getMessages } from '@/lib/i18n';
+import { TrpcProvider } from '@/lib/trpc/provider';
 import { WorkflowBuilder } from '@/components/workflows/builder';
 
 interface Props {
@@ -30,12 +31,14 @@ export default async function WorkflowBuilderPage({ params }: Props) {
         {wf.description && <p className="text-small text-hub-slate-400">{wf.description}</p>}
       </div>
 
-      <WorkflowBuilder
-        tenantSlug={tenantSlug}
-        workflowId={wf.id}
-        initialGraph={wf.graph}
-        messages={messages}
-      />
+      <TrpcProvider>
+        <WorkflowBuilder
+          tenantSlug={tenantSlug}
+          workflowId={wf.id}
+          initialGraph={wf.graph}
+          messages={messages}
+        />
+      </TrpcProvider>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getOrganizationBySlug, withTenant, listWorkflows } from '@hub/db';
 import { getTranslations } from '@/lib/i18n';
+import { TrpcProvider } from '@/lib/trpc/provider';
 import { InstallReferenceButton } from '@/components/workflows/install-reference-button';
 
 interface Props {
@@ -31,7 +32,9 @@ export default async function WorkflowsPage({ params }: Props) {
           <h1 className="text-subhead font-semibold text-ink">{t('title')}</h1>
           <p className="text-small text-hub-slate-400">{t('subtitle').replace('{tenant}', org.name)}</p>
         </div>
-        <InstallReferenceButton tenantSlug={tenantSlug} label={t('install_reference')} />
+        <TrpcProvider>
+          <InstallReferenceButton tenantSlug={tenantSlug} label={t('install_reference')} />
+        </TrpcProvider>
       </div>
 
       {workflows.length === 0 ? (
