@@ -101,3 +101,32 @@ export async function markRunFinished(
     .set({ status, finishedAt: new Date(), error: error ?? null })
     .where(eq(workflowRun.id, id));
 }
+
+/**
+ * Claims pending runs (queued → running) using SELECT FOR UPDATE SKIP LOCKED.
+ * Idempotent: two concurrent calls will not claim the same run.
+ * Called by /api/cron/workflow-runner; uses getDb() (service-role) to claim across tenants.
+ */
+export async function claimPendingRuns(
+  db: HubDb,
+  limit = 5,
+): Promise<Array<{ id: string; tenantId: string; workflowId: string; triggerPayload: unknown }>> {
+  const rows = (await db.execute(sql`
+    UPDATE hub.workflow_run
+    SET status = 'running', started_at = now()
+    WHERE id IN (
+      SELECT id FROM hub.workflow_run
+      WHERE status = 'queued'
+      ORDER BY created_at
+      LIMIT ${limit}
+      FOR UPDATE SKIP LOCKED
+    )
+    RETURNING id, tenant_id, workflow_id, trigger_payload
+  `)) as Array<Record<string, unknown>>;
+  return rows.map((r) => ({
+    id: r['id'] as string,
+    tenantId: r['tenant_id'] as string,
+    workflowId: r['workflow_id'] as string,
+    triggerPayload: r['trigger_payload'],
+  }));
+}

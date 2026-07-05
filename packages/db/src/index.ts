@@ -15,5 +15,5 @@ export { writeCostEntry, getDailyTokenUsage, upsertEmbedding, retrieveContext } 
 export {
   listWorkflows, getWorkflow, createWorkflow, updateWorkflow,
   createWorkflowRun, getWorkflowRun, listWorkflowRuns,
-  markRunStarted, appendRunStep, markRunFinished,
+  markRunStarted, appendRunStep, markRunFinished, claimPendingRuns,
 } from './queries/workflow.js';

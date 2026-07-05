@@ -3,10 +3,9 @@ import { TRPCError } from '@trpc/server';
 import {
   withTenant, getOrganizationBySlug, audit,
   listWorkflows, getWorkflow, createWorkflow, updateWorkflow,
-  createWorkflowRun, getWorkflowRun, listWorkflowRuns, markRunFinished,
+  createWorkflowRun, getWorkflowRun, listWorkflowRuns,
 } from '@hub/db';
 import { validateGraph, referenceWorkflowGraph } from '@hub/workflow';
-import { enqueueWorkflowRun } from '@hub/queue';
 import { router, permissionProcedure } from '../trpc.js';
 
 const TenantInput = z.object({ tenantSlug: z.string().min(1) });
@@ -133,7 +132,7 @@ export const workflowRouter = router({
       });
     }),
 
-  /** Creates a run row and enqueues it for the Railway worker. */
+  /** Creates a run row (status queued) — pg_cron will claim it for execution. */
   run: permissionProcedure('ai.action.execute')
     .input(TenantInput.extend({
       id: z.string().uuid(),
@@ -142,7 +141,7 @@ export const workflowRouter = router({
     .mutation(async ({ input, ctx }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
 
-      const run = await withTenant(tenantId, async (db) => {
+      return withTenant(tenantId, async (db) => {
         const wf = await getWorkflow(db, input.id);
         if (!wf) throw new TRPCError({ code: 'NOT_FOUND', message: 'Workflow not found' });
         // Refuse to enqueue a graph the engine would reject anyway.
@@ -164,22 +163,6 @@ export const workflowRouter = router({
         });
         return created;
       });
-
-      try {
-        await enqueueWorkflowRun({
-          tenantId,
-          workflowId: input.id,
-          runId: run.id,
-          trigger: input.trigger,
-        });
-      } catch (err) {
-        // No Redis (infra gate pending) — mark the run failed instead of leaving it queued forever.
-        const message = err instanceof Error ? err.message : 'enqueue failed';
-        await withTenant(tenantId, (db) => markRunFinished(db, run.id, 'failed', `enqueue: ${message}`));
-        throw new TRPCError({ code: 'PRECONDITION_FAILED', message: `Queue unavailable: ${message}` });
-      }
-
-      return run;
     }),
 
   getRun: permissionProcedure('ai.workflows.manage')

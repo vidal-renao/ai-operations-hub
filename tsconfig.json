@@ -7,8 +7,6 @@
     { "path": "./packages/ai" },
     { "path": "./packages/ui" },
     { "path": "./packages/workflow" },
-    { "path": "./packages/queue" },
-    { "path": "./apps/web" },
-    { "path": "./apps/worker" }
+    { "path": "./apps/web" }
   ]
 }
