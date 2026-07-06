@@ -39,6 +39,37 @@ Work through these phases. **Stop for my approval at each 🔔 GATE.** Never pri
 ## Phase E onward — features
 From here follow `specs/0004-plan.md` milestone by milestone (M1 exit → M2 dynamic menu → M3 ITSM → …), taking the top unchecked task in `specs/0005-tasks.md`, running `pnpm verify`, committing (Vercel auto-deploys previews per PR), and checking the task off with the SHA.
 
+## Operating the workflow cron (M5 — Postgres queue + pg_cron)
+
+See `specs/adr/ADR-001-postgres-queue-pg-cron.md` for the design. Day-2 operations:
+
+### Verify the cron is alive
+- `GET https://ai-operations-hub-zeta.vercel.app/api/health/cron` →
+  `{ status: ok | degraded | down, lastSuccessfulTick, queuedRuns, oldestQueuedAgeSeconds }`.
+  `degraded` = last tick > 2 min; `down` = > 5 min (pg_cron dead, deploy broken, or secret mismatch).
+- In Supabase SQL editor (read-only):
+  `SELECT * FROM cron.job_run_details WHERE jobid = (SELECT jobid FROM cron.job WHERE jobname='workflow-runner') ORDER BY start_time DESC LIMIT 10;`
+  and HTTP results: `SELECT id, status_code, created FROM net._http_response ORDER BY created DESC LIMIT 10;`
+  (200 = healthy; 401 = secret mismatch; 404 = route not deployed).
+
+### Rotate CRON_SECRET
+1. Generate a new 32-byte hex secret.
+2. Supabase SQL editor: `SELECT vault.update_secret((SELECT id FROM vault.secrets WHERE name='cron_secret'), '<new value>');`
+3. Vercel → Settings → Environment Variables → update `CRON_SECRET` (Production) → redeploy.
+4. Order matters ≤1 min of 401s either way; verify with `/api/health/cron` afterwards.
+
+### Runs stuck in `queued`
+- Health endpoint `down` → cron/deploy problem (see above), not a queue problem.
+- Health `ok` but `oldestQueuedAgeSeconds` grows → check `next_retry_at` (backoff window)
+  and `attempts` vs `max_attempts`:
+  `SELECT id, status, attempts, max_attempts, next_retry_at, error FROM hub.workflow_run WHERE status='queued' ORDER BY created_at;`
+- A run stuck in `running` (lambda died mid-run) will NOT be re-claimed automatically;
+  requeue manually: `UPDATE hub.workflow_run SET status='queued', next_retry_at=NULL WHERE id='<id>' AND status='running';`
+
+### Logs
+Vercel → project → Logs, filter `"src":"workflow-runner"`. One JSON line per event:
+`run succeeded` / `run requeued with backoff` / `run failed permanently` / `unauthorized cron request rejected`.
+
 ## Hard rules (unchanged)
 Tenant isolation via Postgres RLS — no cross-tenant reads, ever. Configuration over customization — no industry branches. AI only through `@hub/ai`, cost-tagged + audited. Every mutation audited. If anything is ambiguous, append to `specs/OPEN-QUESTIONS.md` and stop that thread — don't guess.
 
