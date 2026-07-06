@@ -1,6 +1,7 @@
 {
   "$schema": "./module.registry.schema.json",
   "version": 1,
+  "note": "DB layout: all entities listed below live in the Postgres schema 'hub' (Supabase project focgfmhgfmhmcbywwsej, shared with other apps on the Hobby plan — Ticket System et al. own 'public'). Never create tables outside 'hub'.",
   "modules": [
     { "id": "crm",        "name": "CRM",                 "icon": "contact",   "tier": "starter",    "entities": ["crm_contact","crm_account","crm_deal"], "dependsOn": [] },
     { "id": "erp",        "name": "ERP",                 "icon": "box",       "tier": "growth",     "entities": ["erp_product","erp_order"],              "dependsOn": [] },

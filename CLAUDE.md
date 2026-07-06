@@ -29,6 +29,14 @@ You are the implementing engineer for **AI Operations Hub**. You work **Spec-Dri
 - **Styling:** Tailwind + tokens from `design/tokens.json`. Never hardcode a hex that exists as a token.
 - **Naming:** files `kebab-case`, types `PascalCase`, tRPC routers `camelCase`. DB tables `snake_case`, always prefixed by domain (`itsm_ticket`, `crm_contact`).
 
+## Database layout — shared Supabase project (do not get this wrong)
+
+The database lives in Supabase project `focgfmhgfmhmcbywwsej` (eu-west-1). The account is a **Hobby plan (max 2 projects)**, so this Supabase project is **shared with other, unrelated applications** (Ticket System, among others) that own tables in `public` and other schemas.
+
+- **Every table of this project lives in the Postgres schema `hub`** (`pgSchema('hub')` in Drizzle). The schema name is the namespace alias that isolates us from the other apps.
+- **Never create, read, or migrate tables in `public`** or any schema other than `hub`. A table outside `hub` is a collision risk with the other apps sharing the database.
+- Migrations, RLS policies, `rls-check`, and seeds all target `hub.*` only. pg_cron/pg_net are database-global extensions — shared with the other apps; our cron job is named `workflow-runner`, do not touch jobs we did not create.
+
 ## The dynamic menu (do not get this wrong)
 
 The sidebar is rendered from `resolveNavigation({ tenant, user })` in `packages/modules`. It:

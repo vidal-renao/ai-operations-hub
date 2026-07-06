@@ -19,6 +19,14 @@ SPEC  →  PLAN  →  TASKS  →  IMPLEMENT  →  VERIFY  →  CHECK OFF
 5. **VERIFY** — `pnpm verify` MUST pass. Includes an `rls-check` that fails the build if any tenant table lacks a policy.
 6. **CHECK OFF** — mark the task done with the commit SHA. Do not batch multiple tasks silently.
 
+## Database layout — shared Supabase project (do not get this wrong)
+
+The database lives in Supabase project `focgfmhgfmhmcbywwsej` (eu-west-1). The account is a **Hobby plan (max 2 projects)**, so this Supabase project is **shared with other, unrelated applications** (Ticket System, among others) that own tables in `public` and other schemas.
+
+- **Every table of this project lives in the Postgres schema `hub`** (`pgSchema('hub')` in Drizzle). The schema name is the namespace alias that isolates us from the other apps.
+- **Never create, read, or migrate tables in `public`** or any schema other than `hub`. A table outside `hub` is a collision risk with the other apps sharing the database.
+- Migrations, RLS policies, `rls-check`, and seeds all target `hub.*` only. pg_cron/pg_net are database-global extensions — shared with the other apps; our cron job is named `workflow-runner`, do not touch jobs we did not create.
+
 ## Hard constraints
 
 - **Tenant isolation via Postgres RLS.** Every tenant-scoped query executes with `SET LOCAL app.tenant_id`. Cross-tenant reads are P0 security defects.
