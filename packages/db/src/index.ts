@@ -16,4 +16,6 @@ export {
   listWorkflows, getWorkflow, createWorkflow, updateWorkflow,
   createWorkflowRun, getWorkflowRun, listWorkflowRuns,
   markRunStarted, appendRunStep, markRunFinished, claimPendingRuns,
+  requeueRun, touchCronHeartbeat, getCronHealthSnapshot,
 } from './queries/workflow.js';
+export type { ClaimedRun, CronHealthSnapshot } from './queries/workflow.js';

@@ -102,31 +102,98 @@ export async function markRunFinished(
     .where(eq(workflowRun.id, id));
 }
 
+export interface ClaimedRun {
+  id: string;
+  tenantId: string;
+  workflowId: string;
+  triggerPayload: unknown;
+  /** Attempt number of THIS execution (already incremented by the claim). */
+  attempts: number;
+  maxAttempts: number;
+}
+
 /**
  * Claims pending runs (queued → running) using SELECT FOR UPDATE SKIP LOCKED.
  * Idempotent: two concurrent calls will not claim the same run.
- * Called by /api/cron/workflow-runner; uses getDb() (service-role) to claim across tenants.
+ * Skips runs whose next_retry_at is still in the future (backoff window).
+ * Each claim increments attempts — the returned value counts this execution.
+ * Called by /api/cron/workflow-runner; uses getDb() (BYPASSRLS role) to claim across tenants.
  */
-export async function claimPendingRuns(
-  db: HubDb,
-  limit = 5,
-): Promise<Array<{ id: string; tenantId: string; workflowId: string; triggerPayload: unknown }>> {
+export async function claimPendingRuns(db: HubDb, limit = 5): Promise<ClaimedRun[]> {
   const rows = (await db.execute(sql`
     UPDATE hub.workflow_run
-    SET status = 'running', started_at = now()
+    SET status = 'running', started_at = now(), attempts = attempts + 1
     WHERE id IN (
       SELECT id FROM hub.workflow_run
       WHERE status = 'queued'
+        AND (next_retry_at IS NULL OR next_retry_at <= now())
       ORDER BY created_at
       LIMIT ${limit}
       FOR UPDATE SKIP LOCKED
     )
-    RETURNING id, tenant_id, workflow_id, trigger_payload
+    RETURNING id, tenant_id, workflow_id, trigger_payload, attempts, max_attempts
   `)) as Array<Record<string, unknown>>;
   return rows.map((r) => ({
     id: r['id'] as string,
     tenantId: r['tenant_id'] as string,
     workflowId: r['workflow_id'] as string,
     triggerPayload: r['trigger_payload'],
+    attempts: Number(r['attempts']),
+    maxAttempts: Number(r['max_attempts']),
   }));
+}
+
+/**
+ * Returns a failed run to the queue for a later retry (running → queued).
+ * next_retry_at gates the claim until the backoff window elapses.
+ */
+export async function requeueRun(
+  db: HubDb,
+  id: string,
+  error: string,
+  delaySeconds: number,
+): Promise<void> {
+  await db
+    .update(workflowRun)
+    .set({
+      status: 'queued',
+      error,
+      nextRetryAt: new Date(Date.now() + delaySeconds * 1000),
+    })
+    .where(eq(workflowRun.id, id));
+}
+
+// ── cron heartbeat / health ───────────────────────────────────────────────────
+
+/** Upserts the singleton heartbeat row — called on every authenticated runner tick. */
+export async function touchCronHeartbeat(db: HubDb): Promise<void> {
+  await db.execute(sql`
+    INSERT INTO hub.cron_heartbeat (id, last_tick_at) VALUES (1, now())
+    ON CONFLICT (id) DO UPDATE SET last_tick_at = now()
+  `);
+}
+
+export interface CronHealthSnapshot {
+  lastTickAt: string | null;
+  queuedRuns: number;
+  oldestQueuedAgeSeconds: number | null;
+}
+
+/** Read-only snapshot for /api/health/cron. No tenant data, only counts/timestamps. */
+export async function getCronHealthSnapshot(db: HubDb): Promise<CronHealthSnapshot> {
+  const rows = (await db.execute(sql`
+    SELECT
+      (SELECT last_tick_at FROM hub.cron_heartbeat WHERE id = 1)         AS last_tick_at,
+      (SELECT count(*) FROM hub.workflow_run WHERE status = 'queued')    AS queued_runs,
+      (SELECT extract(epoch FROM now() - min(created_at))::bigint
+         FROM hub.workflow_run WHERE status = 'queued')                  AS oldest_queued_age
+  `)) as Array<Record<string, unknown>>;
+  const r = rows[0] ?? {};
+  return {
+    lastTickAt: r['last_tick_at'] ? String(r['last_tick_at']) : null,
+    queuedRuns: Number(r['queued_runs'] ?? 0),
+    oldestQueuedAgeSeconds: r['oldest_queued_age'] === null || r['oldest_queued_age'] === undefined
+      ? null
+      : Number(r['oldest_queued_age']),
+  };
 }

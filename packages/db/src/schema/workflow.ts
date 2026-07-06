@@ -1,4 +1,4 @@
-import { pgSchema, text, uuid, timestamp, jsonb } from 'drizzle-orm/pg-core';
+import { pgSchema, text, uuid, timestamp, jsonb, integer } from 'drizzle-orm/pg-core';
 import { organization } from './organization.js';
 
 const hubSchema = pgSchema('hub');
@@ -22,9 +22,21 @@ export const workflowRun = hubSchema.table('workflow_run', {
   triggerPayload: jsonb('trigger_payload'),
   steps:          jsonb('steps').notNull().default([]),
   error:          text('error'),
+  attempts:       integer('attempts').notNull().default(0),
+  maxAttempts:    integer('max_attempts').notNull().default(3),
+  nextRetryAt:    timestamp('next_retry_at', { withTimezone: true }),
   startedAt:      timestamp('started_at', { withTimezone: true }),
   finishedAt:     timestamp('finished_at', { withTimezone: true }),
   createdAt:      timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * Operational singleton row (id=1) touched by every authenticated runner tick.
+ * NOT a @tenant table — global infra state read by /api/health/cron.
+ */
+export const cronHeartbeat = hubSchema.table('cron_heartbeat', {
+  id:         integer('id').primaryKey().default(1),
+  lastTickAt: timestamp('last_tick_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type Workflow    = typeof workflow.$inferSelect;
