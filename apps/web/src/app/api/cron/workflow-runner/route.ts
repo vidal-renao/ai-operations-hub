@@ -1,25 +1,33 @@
 import {
   getDb, withTenant, getWorkflow, claimPendingRuns, markRunFinished, appendRunStep,
+  requeueRun, touchCronHeartbeat,
 } from '@hub/db';
 import { executeWorkflow } from '@hub/workflow';
 import { buildHandlers } from '@/lib/workflow/handlers';
+import { verifyCronRequest } from '@/lib/workflow/cron-auth';
+import { retryBackoffSeconds, isFinalAttempt } from '@/lib/workflow/retry';
+import { runnerLog } from '@/lib/workflow/log';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
 export async function POST(req: Request): Promise<Response> {
-  // 1. Verify CRON_SECRET (Bearer token)
-  const auth = req.headers.get('Authorization') ?? '';
-  const expectedAuth = `Bearer ${process.env.CRON_SECRET}`;
-  if (auth !== expectedAuth) {
+  // 1. HMAC over timestamp (anti-replay ±30s, constant-time compare).
+  //    Signed by the pg_cron job (migration 007) with the Vault 'cron_secret'.
+  if (!verifyCronRequest(req.headers, process.env['CRON_SECRET'])) {
+    runnerLog('warn', 'unauthorized cron request rejected');
     return new Response('Unauthorized', { status: 401 });
   }
 
-  // 2. Claim and process pending runs
+  // 2. Heartbeat — /api/health/cron reports 'down' when this stops advancing.
   const db = getDb();
+  await touchCronHeartbeat(db);
+
+  // 3. Claim + execute. Claim is atomic (FOR UPDATE SKIP LOCKED) and increments attempts.
   const runs = await claimPendingRuns(db, 1);
 
   for (const run of runs) {
+    const startedMs = Date.now();
     try {
       await withTenant(run.tenantId, async (tenantDb) => {
         const wf = await getWorkflow(tenantDb, run.workflowId);
@@ -42,15 +50,42 @@ export async function POST(req: Request): Promise<Response> {
           handlers,
         );
 
-        await markRunFinished(tenantDb, run.id, result.status, result.error ?? undefined);
-        console.log(
-          `[workflow] run=${run.id} tenant=${run.tenantId} status=${result.status} steps=${result.steps.length}`,
-        );
+        if (result.status === 'failed') throw new Error(result.error ?? 'workflow failed');
+
+        await markRunFinished(tenantDb, run.id, 'succeeded');
+        runnerLog('info', 'run succeeded', {
+          runId: run.id,
+          tenantId: run.tenantId,
+          status: 'succeeded',
+          steps: result.steps.length,
+          attempt: run.attempts,
+          durationMs: Date.now() - startedMs,
+        });
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      await markRunFinished(db, run.id, 'failed', msg);
-      console.error(`[workflow] run=${run.id} failed: ${msg}`);
+      if (isFinalAttempt(run.attempts, run.maxAttempts)) {
+        await markRunFinished(db, run.id, 'failed', msg);
+        runnerLog('error', 'run failed permanently', {
+          runId: run.id,
+          tenantId: run.tenantId,
+          status: 'failed',
+          attempt: run.attempts,
+          durationMs: Date.now() - startedMs,
+          error: msg,
+        });
+      } else {
+        const delay = retryBackoffSeconds(run.attempts);
+        await requeueRun(db, run.id, msg, delay);
+        runnerLog('warn', 'run requeued with backoff', {
+          runId: run.id,
+          tenantId: run.tenantId,
+          status: 'queued',
+          attempt: run.attempts,
+          retryInSeconds: delay,
+          error: msg,
+        });
+      }
     }
   }
 
