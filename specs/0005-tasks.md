@@ -1,6 +1,6 @@
 # 0005 — Tasks
 
-**Status:** APPROVED · **Owner:** CTO · **Last updated:** 2026-07-05
+**Status:** APPROVED · **Owner:** CTO · **Last updated:** 2026-07-06
 
 > Atomic, checkable. Take the top unchecked task **in the current milestone**. Reference the requirement ID it satisfies. Check off with the commit SHA. Run `pnpm verify` before checking off.
 
@@ -49,12 +49,17 @@
 - [x] T-0404 Copilot panel (streaming SSE) grounded on tenant tickets; GROUNDED indicator. [878df58]
 - [x] T-0405 Copilot ITSM summarize: audit+cost in same tx, gated by ai.action.execute. (FR-ITSM-03) [878df58]
 
-## M5 — Workflow engine + builder  (FR-AI-03)
+## M5 — Workflow engine + builder  (FR-AI-03)  ✓ GATE M5 (E2E prod 2026-07-06)
 - [x] T-0501 Workflow DAG schema (`workflow.graph jsonb`) + Zod. [69446ad]
-- [x] T-0502 BullMQ executor with per-step logging into `workflow_run`. [69446ad]
+- [x] T-0502 Queue executor with per-step logging into `workflow_run` — pivoted BullMQ→Postgres queue + pg_cron, see ADR-001. [69446ad → 3bb567d]
 - [x] T-0503 Node types: trigger, action, ai, branch, notify. [69446ad]
 - [x] T-0504 Visual drag-drop builder editing the same JSON. [ed51c52]
-- [ ] T-0505 Ship reference workflow Email→OCR→Classify→Create Ticket→Assign→Respond→Notify.  (Acceptance §3) — graph + handlers shipped [69446ad]; E2E run blocked on infra gate (Upstash REDIS_URL + Railway worker deploy)
+- [x] T-0505 Ship reference workflow Email→OCR→Classify→Create Ticket→Assign→Respond→Notify.  (Acceptance §3) — E2E verified in production 2026-07-06: 3 consecutive runs succeeded (steps=8, one claim per tick, no double-claim), cost ledger + 5 audit entries per run, cross-tenant read = 0 rows, rls-check 22/22. [3bb567d + 9dbf89f]
+- [x] T-0506 Hardening: HMAC-SHA256+timestamp auth on cron endpoint (anti-replay 30s, constant-time). [145023a]
+- [x] T-0507 Hardening: queue retry with exponential backoff — attempts/max_attempts/next_retry_at, migration 008; verified in prod (BOM incident: 3 attempts then failed permanently, zero lost runs). [23022fd]
+- [x] T-0508 Hardening: LLM timeout (30s) + circuit breaker (5 fails → open 60s) with typed errors. [84651f3]
+- [x] T-0509 Hardening: `/api/health/cron` + `hub.cron_heartbeat` + one-line JSON runner logging. [214b4eb]
+- [x] T-0510 Infra fixes: `prepare:false` for Supavisor tx pooling [a02fcfa]; BOM sanitization of ANTHROPIC_API_KEY in `@hub/ai` [9dbf89f].
 
 ## M6 — Agent Builder + Document Intelligence  (FR-AI-02/05)
 - [ ] T-0601 `ai_agent` table + agent runtime (tools gated by agent RBAC).
