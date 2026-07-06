@@ -5,6 +5,13 @@ import {
 import { complete, extract } from '@hub/ai';
 import { interpolate, interpolateParams, resolvePath } from '@hub/workflow';
 import type { ActionNode, AiNode, NotifyNode, EngineHandlers, RunContext, StepRecord } from '@hub/workflow';
+import { llmBreaker, withTimeout, llmTimeoutMs } from './llm-guard';
+import { runnerLog } from './log';
+
+/** All @hub/ai calls flow through the breaker + timeout (fail fast, never hang the tick). */
+function guardedLlm<T>(label: string, call: () => Promise<T>): Promise<T> {
+  return llmBreaker.exec(() => withTimeout(call(), llmTimeoutMs(), label));
+}
 
 const DAILY_TOKEN_LIMIT = 100_000; // per tenant, matches Copilot (NFR-COST-01)
 const WORKFLOW_ACTOR = 'workflow-engine';
@@ -121,14 +128,16 @@ async function runAi(node: AiNode, ctx: RunContext, deps: HandlerDeps): Promise<
     case 'classify': {
       const labels = node.config.labels ?? [];
       if (labels.length === 0) throw new Error(`ai node '${node.id}': classify requires labels`);
-      const result = await extract({
-        ...meta,
-        messages,
-        schema: {
-          properties: { label: { type: 'string', enum: labels } },
-          required: ['label'],
-        },
-      });
+      const result = await guardedLlm(`classify:${node.id}`, () =>
+        extract({
+          ...meta,
+          messages,
+          schema: {
+            properties: { label: { type: 'string', enum: labels } },
+            required: ['label'],
+          },
+        }),
+      );
       usage = result.usage;
       const data = result.data as { label?: unknown } | null;
       const label = typeof data?.label === 'string' && labels.includes(data.label) ? data.label : labels[0];
@@ -136,18 +145,23 @@ async function runAi(node: AiNode, ctx: RunContext, deps: HandlerDeps): Promise<
       break;
     }
     case 'extract': {
-      if (!node.config.schema) throw new Error(`ai node '${node.id}': extract requires a schema`);
-      const result = await extract({ ...meta, messages, schema: node.config.schema });
+      const extractSchema = node.config.schema;
+      if (!extractSchema) throw new Error(`ai node '${node.id}': extract requires a schema`);
+      const result = await guardedLlm(`extract:${node.id}`, () =>
+        extract({ ...meta, messages, schema: extractSchema }),
+      );
       usage = result.usage;
       output = result.data;
       break;
     }
     case 'complete': {
-      const result = await complete({
-        ...meta,
-        messages,
-        ...(node.config.model !== undefined ? { model: node.config.model } : {}),
-      });
+      const result = await guardedLlm(`complete:${node.id}`, () =>
+        complete({
+          ...meta,
+          messages,
+          ...(node.config.model !== undefined ? { model: node.config.model } : {}),
+        }),
+      );
       usage = result.usage;
       output = { text: result.text };
       break;
@@ -177,7 +191,7 @@ async function runNotify(node: NotifyNode, ctx: RunContext, deps: HandlerDeps): 
 
   switch (node.config.channel) {
     case 'log': {
-      console.log(`[notify] tenant=${deps.tenantId} run=${deps.runId} node=${node.id}: ${message}`);
+      runnerLog('info', 'notify', { runId: deps.runId, tenantId: deps.tenantId, stepId: node.id });
       return { channel: 'log', message };
     }
     case 'ticket_comment': {
