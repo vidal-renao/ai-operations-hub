@@ -42,7 +42,13 @@ if (!DATABASE_URL) {
   process.exit(1);
 }
 
-const sql = postgres(DATABASE_URL, { max: 1, onnotice: () => {}, ssl: { rejectUnauthorized: false } });
+// prepare false: Supavisor transaction mode (6543) — no named prepared statements.
+const sql = postgres(DATABASE_URL, {
+  max: 1,
+  prepare: false,
+  onnotice: () => {},
+  ssl: { rejectUnauthorized: false },
+});
 
 let failed = false;
 

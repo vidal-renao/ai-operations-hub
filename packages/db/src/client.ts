@@ -16,7 +16,14 @@ function getSql(): ReturnType<typeof postgres> {
     if (!url) throw new Error('DATABASE_URL is required. Set it in .env.local.');
     // ssl: Supavisor (pooled URL) requires TLS on Linux/Vercel.
     // rejectUnauthorized false: Supabase pooler uses a self-signed cert.
-    _sql = postgres(url, { max: 10, idle_timeout: 30, ssl: { rejectUnauthorized: false } });
+    // prepare false: Supavisor transaction mode (port 6543) does not support
+    // named prepared statements; postgres.js enables them by default.
+    _sql = postgres(url, {
+      max: 10,
+      idle_timeout: 30,
+      prepare: false,
+      ssl: { rejectUnauthorized: false },
+    });
   }
   return _sql;
 }
