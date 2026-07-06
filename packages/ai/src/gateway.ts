@@ -16,7 +16,10 @@ const MODEL_PRICING: Record<string, { input: number; output: number }> = {
 const DEFAULT_MODEL = 'claude-haiku-4-5-20251001';
 
 function getClient(): Anthropic {
-  const key = process.env['ANTHROPIC_API_KEY'];
+  // Strip BOM + whitespace: a BOM-prefixed key (e.g. PowerShell paste) reaches
+  // the x-api-key header and fetch rejects it ("ByteString … value of 65279").
+  const raw = process.env['ANTHROPIC_API_KEY'] ?? '';
+  const key = (raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw).trim();
   if (!key) throw new Error('ANTHROPIC_API_KEY is required. Set it in .env.local or Vercel env vars.');
   return new Anthropic({ apiKey: key });
 }
