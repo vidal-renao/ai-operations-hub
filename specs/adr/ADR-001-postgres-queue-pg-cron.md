@@ -55,5 +55,12 @@ every minute) uses `pg_net` to POST to `/api/cron/workflow-runner` on Vercel, wh
 ## Supersedes
 
 - `packages/queue` (BullMQ) — deleted.
-- `apps/worker` (Railway consumer) — deprecated, not deployed.
+- `apps/worker` (Railway consumer) — deprecated at pivot, deleted 2026-07-07 (never deployed).
 - RUNBOOK "Jobs: BullMQ + Redis" row in the stack table (spec 0002 §0 note added).
+
+**Post-pivot residue (fixed 2026-07-07):** the pivot commit deleted `packages/queue` but
+left `"@hub/queue": "workspace:*"` in `apps/web` and `apps/worker` package.json. A plain
+`pnpm install` on a fresh clone failed with `ERR_PNPM_WORKSPACE_PKG_NOT_FOUND`; Vercel and
+CI never caught it because both install with `--frozen-lockfile`, which skips workspace
+re-resolution. Fixed by removing the entries, deleting `apps/worker` entirely, and
+regenerating the lockfile.

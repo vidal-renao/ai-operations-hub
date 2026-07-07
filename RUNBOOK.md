@@ -52,6 +52,11 @@ that the cycle ran is the **Vercel commit status** on the GitHub commit.
 - Auto-deploy verified 2026-07-07 after Git reconnection (Fase 0 hardening, last open item —
   closed): commit `be677ad` → deployment `dpl_Ee8aDexnjPKMCZeeCcNrZbF8EJzr`, source=git,
   target=production.
+- Note: Vercel/CI install with `--frozen-lockfile` (no workspace re-resolution). A repo
+  state can build green in CI yet break `pnpm install` on a fresh clone — this happened
+  with the phantom `@hub/queue` dep left by the M5 pivot (see ADR-001, fixed 2026-07-07).
+  After deleting a workspace package, always run a plain `pnpm install` once to prove
+  fresh-clone installability.
 
 ## Access gate (demo-mode protection, pre-SSO)
 
