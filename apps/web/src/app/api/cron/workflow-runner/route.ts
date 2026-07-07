@@ -1,15 +1,18 @@
 import {
   getDb, withTenant, getWorkflow, claimPendingRuns, markRunFinished, appendRunStep,
-  requeueRun, touchCronHeartbeat,
+  requeueRun, touchCronHeartbeat, findRunningRuns, reapStaleRun, audit,
 } from '@hub/db';
 import { executeWorkflow } from '@hub/workflow';
 import { buildHandlers } from '@/lib/workflow/handlers';
 import { verifyCronRequest } from '@/lib/workflow/cron-auth';
 import { retryBackoffSeconds, isFinalAttempt } from '@/lib/workflow/retry';
+import { classifyRun, visibilityTimeoutMs } from '@/lib/workflow/reaper';
 import { runnerLog } from '@/lib/workflow/log';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
+
+const REAPER_ACTOR = 'workflow-reaper';
 
 export async function POST(req: Request): Promise<Response> {
   // 1. HMAC over timestamp (anti-replay ±30s, constant-time compare).
@@ -23,7 +26,11 @@ export async function POST(req: Request): Promise<Response> {
   const db = getDb();
   await touchCronHeartbeat(db);
 
-  // 3. Claim + execute. Claim is atomic (FOR UPDATE SKIP LOCKED) and increments attempts.
+  // 3. Reap zombies: runs left in 'running' by a dead lambda, past the visibility
+  //    timeout, are requeued (attempts left) or failed permanently (stale_run).
+  await reapStaleRuns(db);
+
+  // 4. Claim + execute. Claim is atomic (FOR UPDATE SKIP LOCKED) and increments attempts.
   const runs = await claimPendingRuns(db, 1);
 
   for (const run of runs) {
@@ -90,4 +97,48 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   return Response.json({ processed: runs.length });
+}
+
+/**
+ * Requeues or fails runs stuck in 'running' past the visibility timeout.
+ * Each transition is guarded by status='running' (concurrency-safe) and audited
+ * in the same tenant transaction.
+ */
+async function reapStaleRuns(db: ReturnType<typeof getDb>): Promise<void> {
+  const timeoutMs = visibilityTimeoutMs();
+  const now = Date.now();
+  const running = await findRunningRuns(db);
+
+  for (const run of running) {
+    const decision = classifyRun(
+      { status: 'running', startedAt: run.startedAt, attempts: run.attempts, maxAttempts: run.maxAttempts },
+      now,
+      timeoutMs,
+    );
+    if (decision === 'skip') continue;
+
+    const error =
+      decision === 'fail'
+        ? 'stale_run: exceeded max attempts after visibility timeout'
+        : 'stale_run: reclaimed after visibility timeout';
+
+    await withTenant(run.tenantId, async (tenantDb) => {
+      const reaped = await reapStaleRun(tenantDb, run.id, decision, error);
+      if (!reaped) return; // another tick already handled it
+      await audit(tenantDb, {
+        tenantId: run.tenantId,
+        actorId: REAPER_ACTOR,
+        action: decision === 'fail' ? 'workflow.run.reap_failed' : 'workflow.run.reap_requeued',
+        entityType: 'workflow_run',
+        entityId: run.id,
+        payload: { attempts: run.attempts, maxAttempts: run.maxAttempts },
+      });
+      runnerLog(decision === 'fail' ? 'error' : 'warn', `stale run ${decision === 'fail' ? 'failed' : 'requeued'}`, {
+        runId: run.id,
+        tenantId: run.tenantId,
+        status: decision === 'fail' ? 'failed' : 'queued',
+        attempt: run.attempts,
+      });
+    });
+  }
 }

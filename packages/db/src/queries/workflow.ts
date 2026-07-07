@@ -163,6 +163,58 @@ export async function requeueRun(
     .where(eq(workflowRun.id, id));
 }
 
+/**
+ * Lists every run currently in `running`. Used by the reaper (service-role,
+ * cross-tenant) to find zombies from lambdas that died mid-execution.
+ * Running rows are few (≈ concurrency), so no time filter is needed here — the
+ * staleness decision is made in code (classifyRun) and is unit-tested.
+ */
+export async function findRunningRuns(
+  db: HubDb,
+): Promise<Array<{ id: string; tenantId: string; attempts: number; maxAttempts: number; startedAt: Date | null }>> {
+  const rows = (await db.execute(sql`
+    SELECT id, tenant_id, attempts, max_attempts, started_at
+    FROM hub.workflow_run
+    WHERE status = 'running'
+  `)) as Array<Record<string, unknown>>;
+  return rows.map((r) => ({
+    id: r['id'] as string,
+    tenantId: r['tenant_id'] as string,
+    attempts: Number(r['attempts']),
+    maxAttempts: Number(r['max_attempts']),
+    startedAt: r['started_at'] ? new Date(r['started_at'] as string) : null,
+  }));
+}
+
+/**
+ * Transitions a stale run out of `running`, guarded by `status = 'running'` so
+ * two concurrent reaper ticks cannot both act on the same row (second is a no-op).
+ * Returns true if this call performed the transition. Runs inside withTenant so
+ * the caller can audit in the same transaction.
+ */
+export async function reapStaleRun(
+  db: HubDb,
+  id: string,
+  outcome: 'requeue' | 'fail',
+  error: string,
+): Promise<boolean> {
+  const rows =
+    outcome === 'fail'
+      ? ((await db.execute(sql`
+          UPDATE hub.workflow_run
+          SET status = 'failed', finished_at = now(), error = ${error}
+          WHERE id = ${id} AND status = 'running'
+          RETURNING id
+        `)) as Array<Record<string, unknown>>)
+      : ((await db.execute(sql`
+          UPDATE hub.workflow_run
+          SET status = 'queued', next_retry_at = NULL, error = ${error}
+          WHERE id = ${id} AND status = 'running'
+          RETURNING id
+        `)) as Array<Record<string, unknown>>);
+  return rows.length > 0;
+}
+
 // ── cron heartbeat / health ───────────────────────────────────────────────────
 
 /** Upserts the singleton heartbeat row — called on every authenticated runner tick. */
