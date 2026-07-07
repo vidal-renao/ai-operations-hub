@@ -39,6 +39,18 @@ Work through these phases. **Stop for my approval at each 🔔 GATE.** Never pri
 ## Phase E onward — features
 From here follow `specs/0004-plan.md` milestone by milestone (M1 exit → M2 dynamic menu → M3 ITSM → …), taking the top unchecked task in `specs/0005-tasks.md`, running `pnpm verify`, committing (Vercel auto-deploys previews per PR), and checking the task off with the SHA.
 
+## Access gate (demo-mode protection, pre-SSO)
+
+Until real SSO (T-0105) the whole app is behind a shared `ACCESS_KEY` enforced by
+`apps/web/src/middleware.ts`. It admits a request with a valid `hub_access` cookie
+(HMAC of the key) or an `x-access-key: <ACCESS_KEY>` header. Excluded (still public):
+`/api/cron/*` (HMAC-authed) and `/api/health/*`. Fails **closed** if `ACCESS_KEY` is unset.
+
+- Humans: open the app → `/gate` → enter the key → cookie set for 30 days.
+- Automation / curl / E2E: send header `x-access-key: <ACCESS_KEY>`.
+- Rotate: update `ACCESS_KEY` in Vercel (Production) with `printf '%s' '<key>' | vercel env add ACCESS_KEY production` (avoid a trailing newline/BOM), then redeploy. Existing cookies invalidate automatically (token is derived from the key).
+- The key lives in Vercel env + local `.env.local` (gitignored). Never commit it.
+
 ## Operating the workflow cron (M5 — Postgres queue + pg_cron)
 
 See `specs/adr/ADR-001-postgres-queue-pg-cron.md` for the design. Day-2 operations:
@@ -63,8 +75,15 @@ See `specs/adr/ADR-001-postgres-queue-pg-cron.md` for the design. Day-2 operatio
 - Health `ok` but `oldestQueuedAgeSeconds` grows → check `next_retry_at` (backoff window)
   and `attempts` vs `max_attempts`:
   `SELECT id, status, attempts, max_attempts, next_retry_at, error FROM hub.workflow_run WHERE status='queued' ORDER BY created_at;`
-- A run stuck in `running` (lambda died mid-run) will NOT be re-claimed automatically;
-  requeue manually: `UPDATE hub.workflow_run SET status='queued', next_retry_at=NULL WHERE id='<id>' AND status='running';`
+### Runs stuck in `running` (zombies)
+Auto-healed. Each runner tick, before claiming, the **reaper** reclassifies every
+`running` row: one past the visibility timeout (`RUN_VISIBILITY_TIMEOUT_SEC`, default
+600s) is requeued if it has attempts left, or failed as `stale_run` if exhausted.
+Audited as `workflow.run.reap_requeued` / `workflow.run.reap_failed`; logged as
+`stale run requeued` / `stale run failed`.
+- Inspect: `SELECT id, status, attempts, max_attempts, started_at, error FROM hub.workflow_run WHERE status='running' ORDER BY started_at;`
+- Tune the window: set `RUN_VISIBILITY_TIMEOUT_SEC` in Vercel env (lower = faster reclaim, risk of reaping a genuinely slow run; must exceed the 60s lambda max).
+- Manual override is normally unnecessary; only if the cron itself is down (see health).
 
 ### Logs
 Vercel → project → Logs, filter `"src":"workflow-runner"`. One JSON line per event:
