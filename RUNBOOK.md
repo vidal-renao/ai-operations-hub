@@ -39,6 +39,20 @@ Work through these phases. **Stop for my approval at each 🔔 GATE.** Never pri
 ## Phase E onward — features
 From here follow `specs/0004-plan.md` milestone by milestone (M1 exit → M2 dynamic menu → M3 ITSM → …), taking the top unchecked task in `specs/0005-tasks.md`, running `pnpm verify`, committing (Vercel auto-deploys previews per PR), and checking the task off with the SHA.
 
+## Deployments (day-2)
+
+Production deploys are **automatic**: push to `main` → GitHub → Vercel build → production
+(`ai-operations-hub-zeta.vercel.app`). PR branches get preview deploys. The fastest signal
+that the cycle ran is the **Vercel commit status** on the GitHub commit.
+
+- `vercel --prod` (CLI) is **bootstrap-only** (Phase D step 3). Do not use it as the regular
+  deploy path — a CLI deploy bypasses the Git integration and hides a broken auto-deploy.
+- If a push does not produce a deployment: check Vercel → Settings → Git (repo must be
+  connected, Production Branch = `main`) and that Ignored Build Step is empty/default.
+- Auto-deploy verified 2026-07-07 after Git reconnection (Fase 0 hardening, last open item —
+  closed): commit `be677ad` → deployment `dpl_Ee8aDexnjPKMCZeeCcNrZbF8EJzr`, source=git,
+  target=production.
+
 ## Access gate (demo-mode protection, pre-SSO)
 
 Until real SSO (T-0105) the whole app is behind a shared `ACCESS_KEY` enforced by
