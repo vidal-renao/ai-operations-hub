@@ -5,7 +5,7 @@ import type {
   ItsmTicket, NewItsmTicket,
   ItsmAsset, NewItsmAsset,
   ItsmComment,
-  NewAuditLog,
+  AuditLog, NewAuditLog,
 } from '../schema/itsm.js';
 
 // ── tickets ──────────────────────────────────────────────────────────────────
@@ -127,4 +127,14 @@ export async function addComment(
 
 export async function insertAuditEntry(db: HubDb, entry: NewAuditLog): Promise<void> {
   await db.insert(auditLog).values(entry);
+}
+
+/** Reads the tenant's audit trail newest-first (trust surface — FR-IMP-05). */
+export async function listAuditLog(db: HubDb, limit = 50, offset = 0): Promise<AuditLog[]> {
+  return db
+    .select()
+    .from(auditLog)
+    .orderBy(desc(auditLog.createdAt))
+    .limit(limit)
+    .offset(offset);
 }

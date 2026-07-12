@@ -6,7 +6,7 @@ export {
   listTickets, getTicket, createTicket, updateTicket,
   listAssets, createAsset,
   listComments, addComment,
-  insertAuditEntry,
+  insertAuditEntry, listAuditLog,
 } from './queries/itsm.js';
 export type { TicketFilters } from './queries/itsm.js';
 export { audit } from './audit.js';
