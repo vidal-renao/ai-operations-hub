@@ -60,6 +60,13 @@ ship a "coming soon" scaffold, or gate the entry out.
 - **AI:** provider-agnostic gateway `@hub/ai` → Anthropic (`claude-haiku-4-5` default). Every call is cost-tagged in `ai_cost_ledger`, rate-limited per tenant, and audited.
 - **Connection:** Supabase pooler port 6543 (transaction mode) → all `postgres.js` clients set `prepare: false`.
 
+## Reliability & security envelope (M-HARD, spec 0007)
+
+- **Security headers everywhere.** `apps/web/src/lib/security-headers.ts` defines the baseline set (CSP, HSTS, `X-Frame-Options: DENY`, nosniff, Referrer-Policy, Permissions-Policy); `next.config.ts` applies it to `/:path*` so error/404 pages carry it too. Changing a header? Update the pinned contract test (`security-headers.test.ts`). CSP `connect-src` must list any new browser-reachable host (Anthropic is server-side only — never add it there).
+- **No naked failures.** The App Router has `global-error.tsx` (root), `app/[tenantSlug]/error.tsx` (recoverable, shows the `digest` as a trace id, **never a stack trace**), a branded `not-found.tsx`, and `loading.tsx` skeletons. A new data-fetching route should ship its own `loading.tsx`; never let a raw Next error screen reach a tenant.
+- **One auth seam.** `['*']` (demo owner) is produced in exactly one place: `getSession()` in `apps/web/src/lib/auth.ts`. tRPC context and the tenant layout both call it. Do not reconstruct permissions inline — landing SSO (T-0105) is a change to this one function.
+- **Structured logs.** Server errors log one-line JSON via `apps/web/src/lib/log.ts` (`newTraceId`, bounded error serialization). The tRPC handler logs `INTERNAL_SERVER_ERROR` only; the id a user sees equals the id in the logs. Never log PII/record content — ids, statuses, durations only.
+
 ## Database layout — shared Supabase project (do not get this wrong)
 
 Supabase project `focgfmhgfmhmcbywwsej` (eu-west-1) is a **Hobby plan (max 2 projects)** **shared
