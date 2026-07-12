@@ -5,13 +5,13 @@ export const dynamic = 'force-dynamic';
 
 /** Verifies the submitted access key and, on success, sets the gate cookie. */
 export async function POST(req: Request): Promise<Response> {
-  const accessKey = process.env['ACCESS_KEY'];
+  const accessKey = process.env['ACCESS_KEY']?.trim();
   if (!accessKey) {
     return NextResponse.json({ error: 'gate not configured' }, { status: 503 });
   }
 
   const form = await req.formData();
-  const provided = String(form.get('key') ?? '');
+  const provided = String(form.get('key') ?? '').trim();
   const fromRaw = String(form.get('from') ?? '/');
   // Only allow same-site relative paths as the post-unlock destination.
   const from = fromRaw.startsWith('/') && !fromRaw.startsWith('//') ? fromRaw : '/';

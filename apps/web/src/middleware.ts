@@ -15,16 +15,18 @@ import { GATE_COOKIE, deriveGateToken, constantTimeEqual } from '@/lib/gate';
  * misconfiguration can never silently drop the protection.
  */
 export async function middleware(req: NextRequest): Promise<NextResponse> {
-  const accessKey = process.env['ACCESS_KEY'];
+  // trim: env values pasted via dashboards/CLI can carry a trailing newline/whitespace
+  // (bit us before with CRON_SECRET/ANTHROPIC_API_KEY); a bare token is safe to trim.
+  const accessKey = process.env['ACCESS_KEY']?.trim();
   const isApi = req.nextUrl.pathname.startsWith('/api');
 
   if (accessKey) {
     const cookie = req.cookies.get(GATE_COOKIE)?.value;
-    const header = req.headers.get('x-access-key');
+    const header = req.headers.get('x-access-key')?.trim();
     const expected = await deriveGateToken(accessKey);
     const authed =
       (cookie !== undefined && constantTimeEqual(cookie, expected)) ||
-      (header !== null && constantTimeEqual(header, accessKey));
+      (header !== undefined && constantTimeEqual(header, accessKey));
     if (authed) return NextResponse.next();
   }
 
