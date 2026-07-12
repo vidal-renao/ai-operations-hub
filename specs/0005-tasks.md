@@ -75,10 +75,10 @@
 - [x] T-0907 Design direction (FR-IMP-07): ADR-003 (palette/type/layout/motion) applied to shell + dashboard + one module; tokens only, quality floor met. [5fa7088]
 
 ## M-HARD — Enterprise hardening wave  (see 0007-enterprise-hardening.md)
-- [ ] T-1001 Security headers (FR-HARD-01/NFR-HARD-01): global CSP + HSTS + X-Frame-Options + nosniff + Referrer-Policy + Permissions-Policy via `next.config` `headers()`; header-contract test in `pnpm verify`.
-- [ ] T-1002 Resilience surfaces (FR-HARD-02/NFR-HARD-02): `global-error` + app `error` (recoverable, trace id, no stack) + dashboard/ITSM `loading` skeletons + branded `not-found`, in ADR-003 cockpit language.
-- [ ] T-1003 Auth seam (FR-HARD-03): single `getSession()` in `apps/web/src/lib/auth.ts`; tRPC context + tenant layout both consume it; documented T-0105 drop-in; no runtime change.
-- [ ] T-1004 Observability (FR-HARD-04): structured JSON logger `apps/web/src/lib/log.ts` with `traceId`/`tenantId`; error boundaries + tRPC/API error paths log through it; user-visible id == log id.
+- [x] T-1001 Security headers (FR-HARD-01/NFR-HARD-01): global CSP + HSTS + X-Frame-Options + nosniff + Referrer-Policy + Permissions-Policy via `next.config` `headers()`; header-contract test in `pnpm verify`. [977a196]
+- [x] T-1002 Resilience surfaces (FR-HARD-02/NFR-HARD-02): `global-error` + app `error` (recoverable, trace id, no stack) + dashboard/ITSM `loading` skeletons + branded `not-found`, in ADR-003 cockpit language. [01643fb]
+- [x] T-1003 Auth seam (FR-HARD-03): single `getSession()` in `apps/web/src/lib/auth.ts`; tRPC context + tenant layout both consume it; documented T-0105 drop-in; no runtime change. [558d0d7]
+- [x] T-1004 Observability (FR-HARD-04): structured JSON logger `apps/web/src/lib/log.ts` with `traceId`/`tenantId`; error boundaries + tRPC/API error paths log through it; user-visible id == log id. [be7dc08]
 
 ## M6 — Agent Builder + Document Intelligence  (FR-AI-02/05)
 - [ ] T-0601 `ai_agent` table + agent runtime (tools gated by agent RBAC).
