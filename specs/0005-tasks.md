@@ -66,8 +66,8 @@
 - [x] T-0S02 Zombie-run reaper — requeue/fail runs stuck in `running` past visibility timeout; audited, unit-tested, verified in prod (3 paths). [ad8c098]
 
 ## M-IMP — Audit-driven improvement wave  (see 0006-improvements.md)
-- [ ] T-0901 Docs accuracy (FR-IMP-01): README + `0002-architecture` + `0004-plan` reflect shipped stack (Postgres queue/pg_cron, Vercel/Supabase, demo gate); superseded lines link ADR-001.
-- [ ] T-0902 AGENTS.md rewrite (FR-IMP-02): project-specific operating manual — module map, shipped architecture, `hub`-schema rule, section state, SDD workflow.
+- [x] T-0901 Docs accuracy (FR-IMP-01): README + `0002-architecture` + `0004-plan` reflect shipped stack (Postgres queue/pg_cron, Vercel/Supabase, demo gate); superseded lines link ADR-001. [27cef34]
+- [x] T-0902 AGENTS.md rewrite (FR-IMP-02): project-specific operating manual — module map, shipped architecture, `hub`-schema rule, section state, SDD workflow. [746483c]
 - [ ] T-0903 RBAC catalog (FR-IMP-03/NFR-IMP-01): add missing ITSM permissions; add manifest↔rbac consistency test to `pnpm verify`.
 - [ ] T-0904 Menu integrity (FR-IMP-04): no seeded-tenant nav entry 404s — real page, "coming soon" scaffold, or gated out.
 - [ ] T-0905 Audit Log UI (FR-IMP-05): read-only tenant-scoped `/admin/audit` over `audit_log`.

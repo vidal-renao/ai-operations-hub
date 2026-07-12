@@ -1,16 +1,20 @@
 # 0002 — Architecture
 
-**Status:** APPROVED · **Owner:** Software Architect · **Last updated:** 2026-07-04
+**Status:** APPROVED · **Owner:** Software Architect · **Last updated:** 2026-07-07
+
+> **ADR-001 supersedes the background-jobs row below.** M5 shipped a **Postgres queue + `pg_cron`**
+> (the DB is the queue; a serverless runner is driven by cron), NOT BullMQ/Redis + a Railway/Fly
+> worker. Auth is demo-mode (access gate) until SSO (T-0105). See `specs/adr/ADR-001-postgres-queue-pg-cron.md`.
 
 ## 0. Deployment stack (DECIDED)
 
 | Concern | Choice | Notes |
 |---|---|---|
 | Hosting (web) | **Vercel** | Next.js app + serverless API routes; preview deploys per PR |
-| Database | **Supabase Postgres 16 + pgvector** | RLS is native here — the platform is built on it |
-| Auth | **Supabase Auth** (email/OIDC/SAML) | replaces WorkOS for v1; JWT carries `sub` |
+| Database | **Supabase Postgres 16 + pgvector** | RLS is native here — the platform is built on it; schema `hub` (shared project) |
+| Auth | Demo-mode access gate today → **Supabase Auth** (email/OIDC/SAML) at T-0105 | JWT will carry `sub` |
 | File storage | **Supabase Storage** | replaces S3 for documents |
-| Background jobs | **Supabase Edge Functions + `pg_cron`** for v1; a standalone worker (Railway/Fly) added in M5 when BullMQ arrives | Vercel serverless is unsuitable for long-running workflow/OCR jobs |
+| Background jobs | **Postgres queue (`hub.workflow_run`) + `pg_cron` → serverless `/api/cron/workflow-runner`** | ADR-001. No BullMQ/Redis, no standalone worker |
 | Source control | **GitHub** | CI via GitHub Actions running `pnpm verify` |
 | Repo strategy | monorepo (pnpm workspaces), Vercel root = `apps/web` | |
 
@@ -30,7 +34,7 @@ Vercel · apps/web (Next.js) ──┬── tRPC router (internal, typed)
         └── packages/core     → auth, rbac, audit, config loader, i18n
 
 Supabase → Postgres 16 (+pgvector) · Auth · Storage · Edge Functions + pg_cron
-(M5+) standalone worker (Railway/Fly) → BullMQ: workflow runs, OCR/ingestion, embeddings, SLAs
+(M5) pg_cron → serverless /api/cron/workflow-runner: claims hub.workflow_run rows (ADR-001)
 ```
 
 ## 2. Multi-tenancy (the core decision)
@@ -55,7 +59,7 @@ Supabase → Postgres 16 (+pgvector) · Auth · Storage · Edge Functions + pg_c
 - Provider-agnostic. `complete()`, `stream()`, `embed()`, `extract(schema)` — model chosen per agent config.
 - Every call: injects tenant-scoped retrieval context, tags cost, enforces per-tenant rate limit, writes to `ai_cost_ledger` + `audit_log`.
 - **Agent runtime:** an agent = config (identity, tools, docs, prompts, model, permissions, channels). Tools are typed functions gated by the *agent's* RBAC. Grounding uses pgvector retrieval scoped to `tenant_id` + the agent's allowed knowledge sources.
-- **Workflow engine:** a workflow is a serialized DAG of nodes (`trigger`, `action`, `ai`, `branch`). Runs execute in BullMQ workers, each step logged; visual builder edits the same JSON the engine runs.
+- **Workflow engine:** a workflow is a serialized DAG of nodes (`trigger`, `action`, `ai`, `branch`, `notify`). Runs are rows in `hub.workflow_run` (the queue); `pg_cron` drives a serverless runner that claims one with `FOR UPDATE SKIP LOCKED`, executes each step (logged), retries with backoff, and reaps zombies — see ADR-001. The visual builder edits the same JSON the engine runs.
 
 ## 5. API boundaries
 
