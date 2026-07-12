@@ -17,3 +17,6 @@ dist/
 coverage/
 
 .vercel
+
+# Claude Code local state (skill symlinks, etc.)
+.claude/
