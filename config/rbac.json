@@ -17,7 +17,10 @@
     { "key": "ai.action.execute",         "label": "Let AI take actions (audited)" },
 
     { "key": "itsm.ticket.view",          "label": "View tickets" },
-    { "key": "itsm.ticket.manage",        "label": "Create/edit tickets" },
+    { "key": "itsm.ticket.create",        "label": "Create tickets" },
+    { "key": "itsm.ticket.edit",          "label": "Edit tickets" },
+    { "key": "itsm.ticket.close",         "label": "Close tickets" },
+    { "key": "itsm.comment.create",       "label": "Comment on tickets" },
     { "key": "itsm.asset.manage",         "label": "Manage assets" },
 
     { "key": "crm.record.view",           "label": "View CRM records" },
@@ -29,7 +32,7 @@
   "presetRoles": [
     { "name": "Owner",        "permissions": ["*"] },
     { "name": "Admin",        "permissions": ["platform.*","ai.*","itsm.*","crm.*","docs.*"] },
-    { "name": "Agent",        "permissions": ["platform.dashboard.view","platform.search.use","ai.copilot.use","ai.action.execute","itsm.ticket.view","itsm.ticket.manage","crm.record.view","docs.view"] },
-    { "name": "Client Portal","permissions": ["itsm.ticket.view","docs.view"] }
+    { "name": "Agent",        "permissions": ["platform.dashboard.view","platform.search.use","ai.copilot.use","ai.action.execute","itsm.ticket.view","itsm.ticket.create","itsm.ticket.edit","itsm.ticket.close","itsm.comment.create","crm.record.view","docs.view"] },
+    { "name": "Client Portal","permissions": ["itsm.ticket.view","itsm.ticket.create","itsm.comment.create","docs.view"] }
   ]
 }
