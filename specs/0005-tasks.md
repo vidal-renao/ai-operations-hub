@@ -71,7 +71,7 @@
 - [x] T-0903 RBAC catalog (FR-IMP-03/NFR-IMP-01): add missing ITSM permissions; add manifest↔rbac consistency test to `pnpm verify`. [9b30265]
 - [x] T-0904 Menu integrity (FR-IMP-04): no seeded-tenant nav entry 404s — real page, "coming soon" scaffold, or gated out. [b25ddb6]
 - [x] T-0905 Audit Log UI (FR-IMP-05): read-only tenant-scoped `/admin/audit` over `audit_log`. [b25ddb6]
-- [ ] T-0906 Live dashboard (FR-IMP-06): tickets/AI-spend/workflow/activity widgets from existing tables; per active module.
+- [x] T-0906 Live dashboard (FR-IMP-06): tickets/AI-spend/workflow/activity widgets from existing tables; per active module. [1463c11]
 - [ ] T-0907 Design direction (FR-IMP-07): ADR-003 (palette/type/layout/motion) applied to shell + dashboard + one module; tokens only, quality floor met.
 
 ## M6 — Agent Builder + Document Intelligence  (FR-AI-02/05)
