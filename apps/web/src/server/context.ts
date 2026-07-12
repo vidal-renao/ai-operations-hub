@@ -1,3 +1,5 @@
+import { getSession } from '@/lib/auth';
+
 export interface TrpcContext {
   tenantSlug:      string;
   userPermissions: readonly string[];
@@ -6,13 +8,14 @@ export interface TrpcContext {
 }
 
 /** Creates a tRPC context from a fetch Request.
- *  Reads x-tenant-slug from headers; falls back to demo owner permissions until SSO lands.
+ *  Reads x-tenant-slug from headers; authorization comes from the single `getSession()` seam.
  */
 export function createContext(req: Request): TrpcContext {
   const tenantSlug = req.headers.get('x-tenant-slug') ?? '';
+  const session = getSession({ tenantSlug });
   return {
     tenantSlug,
-    userPermissions: ['*'],   // demo: owner until T-0105
-    actorId: 'demo-user',
+    userPermissions: session.permissions,
+    actorId: session.actorId,
   };
 }

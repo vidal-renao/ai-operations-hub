@@ -4,6 +4,7 @@ import { Sidebar } from '@/components/sidebar';
 import { resolveNavigation } from '@hub/modules';
 import { hubConfig } from '@hub/core';
 import { getOrganizationBySlug } from '@/lib/db';
+import { getSession } from '@/lib/auth';
 
 interface TenantLayoutProps {
   children: ReactNode;
@@ -16,8 +17,8 @@ export default async function TenantLayout({ children, params }: TenantLayoutPro
 
   if (!tenant) notFound();
 
-  // Demo: Owner permissions until T-0105/T-0106 (WorkOS SSO) are implemented.
-  const userPermissions = ['*'] as const;
+  // Authorization comes from the single getSession() seam (demo owner until T-0105 SSO).
+  const { permissions: userPermissions } = getSession({ tenantSlug });
 
   const sections = resolveNavigation({
     activeModules: tenant.activeModules,
