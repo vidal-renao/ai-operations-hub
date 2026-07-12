@@ -114,7 +114,7 @@ function Widget({
   return (
     <div className="bg-white rounded-lg border border-hub-slate-200 shadow-card p-5 flex flex-col">
       <p className="text-small text-hub-slate-600 uppercase tracking-wide font-semibold">{label}</p>
-      <p className="text-display font-bold text-ink mt-1 leading-none">{value}</p>
+      <p className="text-display font-bold text-ink mt-1 leading-none tabular">{value}</p>
       <p className="text-small text-hub-slate-400 mt-1">{hint}</p>
       <Link href={href} className="text-small text-primary hover:underline mt-4">
         {cta} →

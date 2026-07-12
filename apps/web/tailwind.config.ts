@@ -27,8 +27,11 @@ const config: Config = {
         'sidebar-active': tokens.components.sidebar.itemActiveBg,
       },
       fontFamily: {
-        sans: [tokens.font.sans],
-        mono: [tokens.font.mono],
+        // next/font exposes the real families via CSS variables; the token
+        // strings are the fallback stack. Without var(--font-*) the app silently
+        // renders in system-ui (see ADR-003).
+        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
       },
       fontSize: {
         display: [`${String(tokens.typeScale.display.size)}px`, { fontWeight: String(tokens.typeScale.display.weight), letterSpacing: tokens.typeScale.display.tracking }],

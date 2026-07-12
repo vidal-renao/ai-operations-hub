@@ -15,4 +15,24 @@
 
   h1 { @apply text-display font-bold; }
   h2 { @apply text-h2 font-bold; }
+
+  /* Quality floor (ADR-003): visible keyboard focus everywhere. */
+  :focus-visible {
+    outline: 2px solid theme('colors.primary');
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Metrics read like an instrument panel — figures line up column-wise. */
+  .tabular { font-variant-numeric: tabular-nums; }
+}
+
+/* Respect reduced-motion: no transitions/animations when the user opts out. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
