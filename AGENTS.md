@@ -1,47 +1,109 @@
-# AGENTS.md — Instructions for Codex / autonomous coding agents
+# AGENTS.md — Operating manual for autonomous coding agents
 
-> This file mirrors `CLAUDE.md`. If you are Codex, GitHub Copilot Workspace, or any autonomous agent, these are your operating rules. `CLAUDE.md` and `AGENTS.md` must stay in sync — if you change one, change the other.
+> For Codex, GitHub Copilot Workspace, Cursor, or any autonomous agent working in this repo.
+> The **rule sections** (Hard constraints, SDD workflow, Database layout, Stop conditions) mirror
+> `CLAUDE.md` and must stay in sync with it — change one, change both. The **orientation sections**
+> (What this is, Section map, Shipped architecture, Repo map) are additive project context.
+> `CLAUDE.md` "Code conventions" remains authoritative for style.
 
-## Mission
+## What this is
 
-Implement **AI Operations Hub** strictly from the specification in `/specs`. You are a senior engineer, not a code generator: prefer fewer, correct, tested changes over volume.
+**AI Operations Hub** — one multi-tenant, AI-native operations platform that reshapes itself per
+company through **configuration, not code forks**. A hotel, an IT/MSP and a law firm run the *same
+build* with different modules, menus, permissions, and AI agents, all derived at runtime from a
+tenant row (`activeModules`) + `config/*.json`. Vision: *"One platform. Every industry. Configured,
+not customized."* Full product intent in `specs/0001-spec.md`.
 
-## Workflow contract (Spec-Driven Development)
+You are a senior engineer, not a code generator: prefer fewer, correct, tested changes over volume.
+
+## SDD workflow (Spec-Driven Development)
 
 ```
 SPEC  →  PLAN  →  TASKS  →  IMPLEMENT  →  VERIFY  →  CHECK OFF
 ```
 
-1. **SPEC** — `specs/0001-spec.md` is *what* and *why*. Never contradict it.
-2. **PLAN** — `specs/0004-plan.md` is the milestone order. Do milestones in sequence.
-3. **TASKS** — `specs/0005-tasks.md` is the atomic unit of work. Take the top unchecked task in the current milestone.
+1. **SPEC** — `specs/0001-spec.md` (product) is *what/why*; `0002-architecture.md` is *how*. Never contradict them; if code and spec disagree, the spec wins and the code is a bug.
+2. **PLAN** — `specs/0004-plan.md` is milestone order. `specs/0006-improvements.md` is the current audit-driven wave.
+3. **TASKS** — `specs/0005-tasks.md` is the atomic unit. Take the top unchecked task in the active milestone.
 4. **IMPLEMENT** — smallest change that satisfies the task.
-5. **VERIFY** — `pnpm verify` MUST pass. Includes an `rls-check` that fails the build if any tenant table lacks a policy.
-6. **CHECK OFF** — mark the task done with the commit SHA. Do not batch multiple tasks silently.
+5. **VERIFY** — `pnpm verify` (typecheck + eslint + vitest + `rls-check`) MUST pass.
+6. **CHECK OFF** — mark the task done in `0005-tasks.md` with the commit SHA. One task per commit; don't batch silently.
+
+Architecture-level decisions are recorded as ADRs in `specs/adr/` (e.g. ADR-001 = the queue pivot).
+
+## Section map — what is real vs scaffolding (as of 2026-07-07, HEAD 2de8c28)
+
+The dynamic menu (`resolveNavigation`) is complete, but most destinations are not built yet. Know
+what exists before you touch it:
+
+| Area | Route | State |
+|---|---|---|
+| Access gate | `/gate` | ✅ real — demo-mode protection until SSO (T-0105) |
+| Dashboard | `/app/[tenant]/dashboard` | ⚠️ stub (M2-era) — being replaced (T-0906) |
+| ITSM Tickets | `/app/[tenant]/itsm/tickets` (+`/new`, `/[id]`) | ✅ real — the reference module |
+| ITSM Assets | `/app/[tenant]/itsm/assets` | ❌ not built (entity exists) |
+| Copilot | `/app/[tenant]/ai/copilot` | ✅ real — streaming, grounded |
+| Workflows | `/app/[tenant]/ai/workflows` (+`/[id]`) | ✅ real — builder + runs (Postgres queue) |
+| AI Agents | `/app/[tenant]/ai/agents` | ❌ not built — this is **M6** |
+| Marketplace | `/app/[tenant]/marketplace` | ✅ real — activate/deactivate modules |
+| Admin (Users/Audit/Settings) | `/app/[tenant]/admin/*` | ❌ not built (Audit UI = T-0905, rest = M7) |
+| CRM / Documents / Knowledge / Finance / Hotel / Legal / HR / ERP / Logistics / Projects / Procurement / Analytics | various | ❌ manifest + nav entry only, **0 pages** |
+
+**Rule for this wave (0006):** a nav entry a seeded tenant can see must never 404 — ship the page,
+ship a "coming soon" scaffold, or gate the entry out.
+
+## Shipped architecture (post ADR-001)
+
+- **Hosting:** Vercel (`ai-operations-hub-zeta.vercel.app`), root dir `apps/web`, Next.js 15 App Router (RSC + interactive islands).
+- **DB/Auth/Storage:** Supabase (Postgres 16 + pgvector). Auth is **not wired yet** — the app runs in demo-mode behind the access gate; real SSO is T-0105.
+- **Background jobs:** **Postgres queue + `pg_cron`**, NOT BullMQ/Redis/Railway. `hub.workflow_run.status` is the queue; `pg_cron` → `pg_net` POSTs to `/api/cron/workflow-runner` (HMAC-authed) every minute; retry/backoff, circuit breaker, zombie reaper, `/api/health/cron`. Full rationale in `specs/adr/ADR-001-postgres-queue-pg-cron.md`. (Older spec text mentioning BullMQ/Railway/S3/AWS-ECS is superseded by ADR-001.)
+- **AI:** provider-agnostic gateway `@hub/ai` → Anthropic (`claude-haiku-4-5` default). Every call is cost-tagged in `ai_cost_ledger`, rate-limited per tenant, and audited.
+- **Connection:** Supabase pooler port 6543 (transaction mode) → all `postgres.js` clients set `prepare: false`.
 
 ## Database layout — shared Supabase project (do not get this wrong)
 
-The database lives in Supabase project `focgfmhgfmhmcbywwsej` (eu-west-1). The account is a **Hobby plan (max 2 projects)**, so this Supabase project is **shared with other, unrelated applications** (Ticket System, among others) that own tables in `public` and other schemas.
+Supabase project `focgfmhgfmhmcbywwsej` (eu-west-1) is a **Hobby plan (max 2 projects)** **shared
+with other, unrelated apps** (Ticket System, …) that own `public` and other schemas.
 
-- **Every table of this project lives in the Postgres schema `hub`** (`pgSchema('hub')` in Drizzle). The schema name is the namespace alias that isolates us from the other apps.
-- **Never create, read, or migrate tables in `public`** or any schema other than `hub`. A table outside `hub` is a collision risk with the other apps sharing the database.
-- Migrations, RLS policies, `rls-check`, and seeds all target `hub.*` only. pg_cron/pg_net are database-global extensions — shared with the other apps; our cron job is named `workflow-runner`, do not touch jobs we did not create.
+- **Every table of this project lives in the Postgres schema `hub`** (`pgSchema('hub')` in Drizzle) — the namespace alias that isolates us.
+- **Never create, read, or migrate tables outside `hub`.** A table in `public` is a collision risk with the other apps.
+- Migrations, RLS policies, `rls-check`, seeds target `hub.*` only. `pg_cron`/`pg_net` are database-global (shared); our only job is `workflow-runner` — do not touch jobs you did not create.
 
 ## Hard constraints
 
-- **Tenant isolation via Postgres RLS.** Every tenant-scoped query executes with `SET LOCAL app.tenant_id`. Cross-tenant reads are P0 security defects.
-- **No industry branching in code.** All variation is data (`config/*.json` + DB). Search the diff for `industry ===` / `switch (industry)` and reject it.
-- **AI only via `@hub/ai`.** No direct provider SDK imports in features.
-- **Every mutation is audited.** Write to `audit_log` in the same transaction.
-- **Config is validated.** All JSON config files load through a Zod schema at boot; an invalid config fails startup loudly.
+- **Tenant isolation via Postgres RLS.** Every tenant-scoped query runs inside a tx with `SET LOCAL app.tenant_id` (use `withTenant()`). Cross-tenant reads are P0 security defects.
+- **No industry branching in code.** All variation is data (`config/*.json` + DB). Reject any `industry ===` / `switch (industry)` in feature code.
+- **AI only via `@hub/ai`.** No direct provider SDK imports in features (lint enforces this outside `packages/ai/**`).
+- **Every mutation is audited.** Write to `audit_log` in the same transaction as the change.
+- **Config is validated.** Every `config/*.json` loads through a Zod schema at boot; invalid config fails startup loudly. Every `requiredPermission` in a manifest must exist in `config/rbac.json`.
+- **Design tokens only.** Tailwind + `design/tokens.json`; no hardcoded hex in components.
+
+## Repo map
+
+```
+specs/            SDD contract (0000 overview → 0006 improvements) + adr/ + OPEN-QUESTIONS.md
+config/           module.registry.json · industry.templates.json · nav.order.json · rbac.json (Zod-validated)
+design/           tokens.json (design system source of truth)
+apps/web/         Next.js app — src/app (routes), src/server (tRPC), src/lib (db/ai/workflow), src/middleware.ts (gate)
+packages/db/      Drizzle schema, queries, RLS policies, rls-check, seed  (schema 'hub')
+packages/ai/      @hub/ai gateway (complete/stream/embed/extract), cost, workflow engine
+packages/modules/ ModuleManifest, registry, resolveNavigation()
+packages/core/    config loader, rbac (hasPermission), i18n
+packages/ui/      shared components (design tokens)
+```
+
+## Commands
+
+```bash
+pnpm verify     # typecheck + lint + test + rls-check — must pass before any commit
+pnpm test       # vitest
+pnpm rls-check  # RLS introspection + cross-tenant red-team
+pnpm db:seed    # 3 demo tenants: grand-vista-hotel, novatech-msp, lex-partners-legal
+```
 
 ## Stop conditions
 
-Halt and write to `specs/OPEN-QUESTIONS.md` (do not improvise) when:
+Halt and append to `specs/OPEN-QUESTIONS.md` (do not improvise) when:
 - A spec section is `DRAFT` or missing for what you're about to build.
-- Two spec files disagree.
-- A task requires a third-party credential or decision not in the spec.
-
-## Style
-
-TypeScript strict, RSC-first, Zod at boundaries, Drizzle repositories only, Tailwind + `design/tokens.json`. See `CLAUDE.md` "Code conventions" for the full list — it is authoritative.
+- Two spec files disagree (and it isn't already resolved by an ADR).
+- A task needs a third-party credential or a decision not in the spec.

@@ -47,6 +47,12 @@ The sidebar is rendered from `resolveNavigation({ tenant, user })` in `packages/
 
 There is **no per-industry menu file**. Industry only selects *which modules are active by default*.
 
+Every `requiredPermission` a manifest nav entry references **must exist in `config/rbac.json`** — a
+manifest may not reference an undefined permission (enforced by a test in `pnpm verify`). A nav entry
+a seeded tenant can see must resolve to a real screen, never a 404 (ship it, scaffold "coming soon",
+or gate it out). See `AGENTS.md` for the full section map (what is real vs scaffolding) and the
+shipped architecture (Postgres queue + pg_cron per ADR-001, not BullMQ/Railway).
+
 ## Security checklist (run mentally on every PR)
 
 - Does this query set `app.tenant_id`? Is the table RLS-protected?
