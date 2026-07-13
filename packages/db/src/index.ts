@@ -22,3 +22,8 @@ export {
   findRunningRuns, reapStaleRun,
 } from './queries/workflow.js';
 export type { ClaimedRun, CronHealthSnapshot } from './queries/workflow.js';
+export {
+  listAgents, getAgent, createAgent, updateAgent, archiveAgent,
+  createAgentRun, listAgentRuns, getAgentRunStats,
+} from './queries/agent.js';
+export type { AgentRunStats } from './queries/agent.js';

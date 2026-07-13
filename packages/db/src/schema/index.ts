@@ -29,3 +29,9 @@ export type {
   Workflow, NewWorkflow,
   WorkflowRun, NewWorkflowRun,
 } from './workflow.js';
+
+export { aiAgent, aiAgentRun } from './agent.js';
+export type {
+  AiAgent, NewAiAgent,
+  AiAgentRun, NewAiAgentRun,
+} from './agent.js';

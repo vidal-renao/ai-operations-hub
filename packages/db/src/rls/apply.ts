@@ -25,4 +25,6 @@ console.log('  hub.ai_cost_ledger — ENABLE + FORCE + tenant_isolation  (migrat
 console.log('  hub.embedding      — ENABLE + FORCE + tenant_isolation  (migration 005)');
 console.log('  hub.workflow       — ENABLE + FORCE + tenant_isolation  (migration 006)');
 console.log('  hub.workflow_run   — ENABLE + FORCE + tenant_isolation  (migration 006)');
+console.log('  hub.ai_agent       — ENABLE + FORCE + tenant_isolation  (migration 009)');
+console.log('  hub.ai_agent_run   — ENABLE + FORCE + tenant_isolation  (migration 009)');
 console.log('[rls:apply] New @tenant tables must add their RLS via a numbered migration.');
