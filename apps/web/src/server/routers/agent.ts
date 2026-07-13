@@ -7,8 +7,12 @@ import {
   writeCostEntry, getDailyTokenUsage, retrieveContext,
 } from '@hub/db';
 import { complete, embed } from '@hub/ai';
+import type { AiUsage } from '@hub/ai';
+import type { HubDb } from '@hub/db';
 import { router, permissionProcedure } from '../trpc.js';
 import { allowedTools, buildAgentSystemPrompt, AgentToolsSchema } from '@/lib/agent/runtime';
+import { resolveGrounding } from '@/lib/agent/grounding';
+import { embedBreaker } from '@/lib/workflow/llm-guard';
 
 const TenantInput = z.object({ tenantSlug: z.string().min(1) });
 
@@ -37,6 +41,16 @@ async function resolveTenantId(slug: string): Promise<string> {
   const org = await getOrganizationBySlug(slug);
   if (!org) throw new TRPCError({ code: 'NOT_FOUND', message: `Tenant '${slug}' not found` });
   return org.id;
+}
+
+/** Ledger entry for a grounding embed call (B.4 — tag `agent:<id>:embed`, same tx as the run). */
+async function writeEmbedCost(db: HubDb, tenantId: string, agentId: string, usage: AiUsage): Promise<void> {
+  await writeCostEntry(db, {
+    tenantId, agentId, model: usage.model,
+    promptTokens: usage.promptTokens, completionTokens: usage.completionTokens,
+    totalTokens: usage.totalTokens, estimatedCostUsd: usage.estimatedCostUsd,
+    costTag: `agent:${agentId}:embed`,
+  });
 }
 
 export const agentRouter = router({
@@ -173,18 +187,22 @@ export const agentRouter = router({
 
       const steps: Array<Record<string, unknown>> = [];
 
-      // RAG — only when a real embedding provider is configured.
-      const emb = await embed({
-        tenantId, agentId: agent.id, costTag: `agent:${agent.id}:embed`, input: input.input,
+      // RAG grounding — real Voyage embeddings when configured (ADR-005). Degradation contract
+      // (B.3): stub, provider failure, or open breaker → skip grounding, never fail the run.
+      // resolveGrounding never throws; embedBreaker = M5 CircuitBreaker (embeddings domain).
+      const grounding = await resolveGrounding({
+        embed: () => embed({
+          tenantId, agentId: agent.id, costTag: `agent:${agent.id}:embed`,
+          input: input.input, inputType: 'query',
+        }),
+        retrieve: async (vector) => {
+          const rows = await withTenant(tenantId, (db) => retrieveContext(db, tenantId, vector, 5));
+          return rows.map((r) => r.content);
+        },
+        breaker: embedBreaker,
       });
-      let contextChunks: string[] = [];
-      if (emb.usage.model === 'stub-zero-vector') {
-        steps.push({ step: 'retrieve', skipped: 'embeddings not configured' });
-      } else {
-        const rows = await withTenant(tenantId, (db) => retrieveContext(db, tenantId, emb.vector, 5));
-        contextChunks = rows.map((r) => r.content);
-        steps.push({ step: 'retrieve', chunks: contextChunks.length });
-      }
+      const { contextChunks, embedUsage } = grounding;
+      steps.push(grounding.step);
 
       const system = buildAgentSystemPrompt(agent, toolNames, contextChunks);
 
@@ -200,10 +218,14 @@ export const agentRouter = router({
         usage = res.usage;
         steps.push({ step: 'complete', model: usage.model, tools: toolNames });
       } catch (err) {
-        await withTenant(tenantId, (db) => createAgentRun(db, {
-          tenantId, agentId: agent.id, input: input.input, output: null,
-          status: 'failed', steps: [...steps, { step: 'complete', error: err instanceof Error ? err.message : 'error' }],
-        }));
+        await withTenant(tenantId, async (db) => {
+          await createAgentRun(db, {
+            tenantId, agentId: agent.id, input: input.input, output: null,
+            status: 'failed', steps: [...steps, { step: 'complete', error: err instanceof Error ? err.message : 'error' }],
+          });
+          // The embed call succeeded and cost real tokens even though the LLM failed — track it.
+          if (embedUsage) await writeEmbedCost(db, tenantId, agent.id, embedUsage);
+        });
         throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Agent run failed' });
       }
 
@@ -225,6 +247,7 @@ export const agentRouter = router({
           totalTokens: usage.totalTokens, estimatedCostUsd: usage.estimatedCostUsd,
           costTag: `agent:${agent.id}:test`,
         });
+        if (embedUsage) await writeEmbedCost(db, tenantId, agent.id, embedUsage);
         return r;
       });
 

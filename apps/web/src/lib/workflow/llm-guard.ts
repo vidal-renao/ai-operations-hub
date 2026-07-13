@@ -73,3 +73,10 @@ export class CircuitBreaker {
 
 /** Shared breaker for all workflow LLM calls in this lambda instance. */
 export const llmBreaker = new CircuitBreaker();
+
+/**
+ * Shared breaker for embedding calls (ADR-005) — same M5 mechanism, separate failure domain:
+ * Voyage being down must not open the Anthropic breaker or vice versa. Timeout is handled
+ * natively inside the Voyage client (AbortSignal — real cancellation), so no withTimeout here.
+ */
+export const embedBreaker = new CircuitBreaker();
