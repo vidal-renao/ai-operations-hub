@@ -21,7 +21,7 @@
 - **workflow_run** `@tenant` — `workflow_id`, `status`, `steps jsonb` (per-step log), `started_at`, `finished_at`.
 - **knowledge_source** `@tenant` — `type` (pdf|sharepoint|confluence|notion|gdrive|onedrive|web|faq|db), `config jsonb`, `sync_status`.
 - **document** `@tenant` — `source_id`, `filename`, `mime`, `s3_key`, `doc_type` (classified), `extracted jsonb`, `status`.
-- **embedding** `@tenant` — `owner_type`, `owner_id`, `chunk text`, `vector vector(1536)`. IVFFlat index; queries always filtered by `tenant_id`.
+- **embedding** `@tenant` — `owner_type`, `owner_id`, `chunk text`, `vector vector(1024)` (Voyage `voyage-4-lite`, ADR-005, migration 010; HNSW cosine index). Queries always filtered by `tenant_id`.
 
 ## Example module tables
 

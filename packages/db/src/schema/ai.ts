@@ -5,9 +5,10 @@ import { organization } from './organization.js';
 
 const hubSchema = pgSchema('hub');
 
-// Custom column type for pgvector
-const vector1536 = customType<{ data: number[]; driverData: string }>({
-  dataType() { return 'extensions.vector(1536)'; },
+// Custom column type for pgvector.
+// 1024 dims = Voyage voyage-4-lite default (ADR-005, migration 010; was 1536 pre-Voyage, never populated).
+const vector1024 = customType<{ data: number[]; driverData: string }>({
+  dataType() { return 'extensions.vector(1024)'; },
   toDriver(value: number[]) { return `[${value.join(',')}]`; },
   fromDriver(value: string) { return JSON.parse(value) as number[]; },
 });
@@ -37,7 +38,7 @@ export const embedding = hubSchema.table('embedding', {
   sourceType: text('source_type').notNull(),
   sourceId:   text('source_id').notNull(),
   content:    text('content').notNull(),
-  embedding:  vector1536('embedding'),
+  embedding:  vector1024('embedding'),
   createdAt:  timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
