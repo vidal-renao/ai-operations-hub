@@ -1,6 +1,9 @@
 # 0008 — M6: Agent Builder & Document Intelligence
 
-**Status:** GATE REVIEW · **Owner:** CTO / Principal engineer · **Last updated:** 2026-07-13
+**Status:** M6a APPROVED (Agent Builder) · M6b DEFERRED (Document Intelligence — pending CTO ADR-004) · **Owner:** CTO / Principal engineer · **Last updated:** 2026-07-13
+
+> **CTO decision 2026-07-13:** proceed with **M6a only** (Agent Builder, T-0601/02/03). M6b (Document
+> Intelligence, T-0604/06) is deferred as a separate decision; do not start it in this batch.
 **Requirements:** FR-AI-02 (Agent Builder), FR-AI-05 (Document Intelligence), FR-AI-04 (cost ledger, already shipped)
 **Tasks:** T-0601..T-0606 (see `0005-tasks.md`)
 

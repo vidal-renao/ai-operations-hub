@@ -80,12 +80,14 @@
 - [x] T-1003 Auth seam (FR-HARD-03): single `getSession()` in `apps/web/src/lib/auth.ts`; tRPC context + tenant layout both consume it; documented T-0105 drop-in; no runtime change. [558d0d7]
 - [x] T-1004 Observability (FR-HARD-04): structured JSON logger `apps/web/src/lib/log.ts` with `traceId`/`tenantId`; error boundaries + tRPC/API error paths log through it; user-visible id == log id. [be7dc08]
 
-## M6 — Agent Builder + Document Intelligence  (FR-AI-02/05)
-- [ ] T-0601 `ai_agent` table + agent runtime (tools gated by agent RBAC).
-- [ ] T-0602 Agent Builder UI: identity/objective/tools/docs/prompts/model/permissions/channels tabs.
-- [ ] T-0603 Agent testing panel + analytics (runs, cost, success).
-- [ ] T-0604 `document` + `knowledge_source` tables; upload → S3.
-- [ ] T-0605 OCR + classify + `extract(schema)` pipeline in workers.
+## M6 — Agent Builder + Document Intelligence  (FR-AI-02/05)  — see 0008-m6-agents-and-docs.md
+### M6a — Agent Builder (APPROVED 2026-07-13)
+- [x] T-0601 `ai_agent` + `ai_agent_run` tables (migration 009, @tenant RLS) + agent runtime with permission ceiling (caller ∩ agent); 9 unit tests. [7d13ceb]
+- [x] T-0602 Agent Builder UI: identity/objective/model/system-prompt/permissions/tools/channels + agent tRPC router (CRUD/test/analytics), EN+ES i18n. [2420dca]
+- [x] T-0603 Agent test panel + per-agent analytics (runs, success rate, cost, tokens) from `ai_agent_run`. [1cd783f]
+### M6b — Document Intelligence (DEFERRED — pending CTO ADR-004 storage decision)
+- [ ] T-0604 `document` + `knowledge_source` tables; upload → Supabase Storage (ADR-004, supersedes S3).
+- [ ] T-0605 OCR + classify + `extract(schema)` pipeline on the workflow_run queue (Anthropic vision).
 - [ ] T-0606 `KnowledgeSource` interface + PDF & web implementations; others stubbed.
 
 ## M7 — Admin / settings / billing / integrations
