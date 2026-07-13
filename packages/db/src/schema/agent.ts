@@ -16,7 +16,7 @@ export const aiAgent = hubSchema.table('ai_agent', {
   name:               text('name').notNull(),
   specialty:          text('specialty'),
   objective:          text('objective'),
-  model:              text('model').notNull().default('claude-haiku-4-5'),
+  model:              text('model').notNull().default('claude-haiku-4-5-20251001'),
   systemPrompt:       text('system_prompt'),
   tools:              jsonb('tools').notNull().default([]),
   // References hub.knowledge_source (created in M6b); no FK until then — empty in M6a.
