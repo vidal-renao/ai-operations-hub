@@ -129,5 +129,72 @@
       "title": "Activos",
       "empty": "No hay activos registrados."
     }
+  },
+  "agents": {
+    "title": "Agentes IA",
+    "subtitle": "Agentes de {tenant}",
+    "empty": "Aún no hay agentes — crea tu primer agente para empezar.",
+    "new": "Nuevo agente",
+    "created_on": "Creado {date}",
+    "status": {
+      "draft": "Borrador",
+      "active": "Activo",
+      "archived": "Archivado"
+    },
+    "form": {
+      "new_title": "Nuevo agente",
+      "edit_title": "Editar agente",
+      "name": "Nombre",
+      "name_ph": "p. ej. Deskbot de Soporte",
+      "specialty": "Especialidad",
+      "specialty_ph": "p. ej. agente de soporte IT",
+      "objective": "Objetivo",
+      "objective_ph": "¿Qué debe conseguir este agente?",
+      "model": "Modelo",
+      "system_prompt": "Prompt de sistema",
+      "system_prompt_ph": "Instrucciones adicionales para el agente (opcional)",
+      "permissions": "Permisos de acción",
+      "permissions_hint": "Claves de permiso que el agente puede usar (separadas por comas). Un agente nunca puede exceder los permisos del propio usuario.",
+      "tools": "Herramientas",
+      "tools_hint": "Una por línea como nombre|permiso (p. ej. itsm.create_ticket|itsm.ticket.create).",
+      "channels": "Canales",
+      "channels_hint": "Separados por comas (p. ej. web). Los canales externos aún no están conectados.",
+      "create": "Crear agente",
+      "save": "Guardar cambios",
+      "saved": "Guardado",
+      "error": "No se pudo guardar el agente.",
+      "cancel": "Cancelar",
+      "archive": "Archivar",
+      "archived_ok": "Agente archivado."
+    },
+    "test": {
+      "title": "Probar agente",
+      "input": "Mensaje",
+      "input_ph": "Pregunta algo al agente…",
+      "run": "Ejecutar",
+      "running": "Ejecutando…",
+      "output": "Respuesta",
+      "tools_used": "Herramientas disponibles en esta ejecución",
+      "no_tools": "Sin herramientas de acción — responde solo con conocimiento.",
+      "tokens": "Tokens",
+      "cost": "Coste",
+      "rate_limited": "Límite diario de tokens IA alcanzado para este inquilino.",
+      "error": "La ejecución del agente falló.",
+      "empty": "Ejecuta el agente para ver su respuesta."
+    },
+    "runs": {
+      "title": "Ejecuciones recientes",
+      "empty": "Aún no hay ejecuciones.",
+      "succeeded": "Correcta",
+      "failed": "Fallida"
+    },
+    "analytics": {
+      "title": "Analítica",
+      "runs": "Ejecuciones",
+      "success": "Tasa de éxito",
+      "spend": "Gasto total",
+      "tokens": "Tokens totales"
+    },
+    "back": "Volver a Agentes IA"
   }
 }

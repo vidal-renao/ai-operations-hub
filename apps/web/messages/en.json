@@ -129,5 +129,72 @@
       "title": "Assets",
       "empty": "No assets registered."
     }
+  },
+  "agents": {
+    "title": "AI Agents",
+    "subtitle": "Agents for {tenant}",
+    "empty": "No agents yet — create your first agent to get started.",
+    "new": "New agent",
+    "created_on": "Created {date}",
+    "status": {
+      "draft": "Draft",
+      "active": "Active",
+      "archived": "Archived"
+    },
+    "form": {
+      "new_title": "New agent",
+      "edit_title": "Edit agent",
+      "name": "Name",
+      "name_ph": "e.g. Support Deskbot",
+      "specialty": "Specialty",
+      "specialty_ph": "e.g. IT support agent",
+      "objective": "Objective",
+      "objective_ph": "What should this agent accomplish?",
+      "model": "Model",
+      "system_prompt": "System prompt",
+      "system_prompt_ph": "Extra instructions for the agent (optional)",
+      "permissions": "Action permissions",
+      "permissions_hint": "Permission keys the agent may use (comma-separated). An agent can never exceed the caller’s own permissions.",
+      "tools": "Tools",
+      "tools_hint": "One per line as name|permission (e.g. itsm.create_ticket|itsm.ticket.create).",
+      "channels": "Channels",
+      "channels_hint": "Comma-separated (e.g. web). External channels are not wired yet.",
+      "create": "Create agent",
+      "save": "Save changes",
+      "saved": "Saved",
+      "error": "Could not save the agent.",
+      "cancel": "Cancel",
+      "archive": "Archive",
+      "archived_ok": "Agent archived."
+    },
+    "test": {
+      "title": "Test agent",
+      "input": "Message",
+      "input_ph": "Ask the agent something…",
+      "run": "Run",
+      "running": "Running…",
+      "output": "Response",
+      "tools_used": "Tools available to this run",
+      "no_tools": "No action tools — answers from knowledge only.",
+      "tokens": "Tokens",
+      "cost": "Cost",
+      "rate_limited": "Daily AI token limit reached for this tenant.",
+      "error": "The agent run failed.",
+      "empty": "Run the agent to see its response."
+    },
+    "runs": {
+      "title": "Recent runs",
+      "empty": "No runs yet.",
+      "succeeded": "Succeeded",
+      "failed": "Failed"
+    },
+    "analytics": {
+      "title": "Analytics",
+      "runs": "Runs",
+      "success": "Success rate",
+      "spend": "Total spend",
+      "tokens": "Total tokens"
+    },
+    "back": "Back to AI Agents"
   }
 }
