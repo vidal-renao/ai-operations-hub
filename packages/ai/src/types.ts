@@ -31,6 +31,8 @@ export interface AiStreamOptions extends AiCompleteOptions {
 
 export interface AiEmbedOptions extends AiCallMeta {
   input: string;
+  /** Voyage asymmetric embedding hint: 'query' for searches, 'document' for indexed content. */
+  inputType?: 'query' | 'document';
 }
 
 export interface AiExtractOptions extends AiCallMeta {

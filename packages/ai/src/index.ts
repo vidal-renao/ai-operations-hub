@@ -1,5 +1,10 @@
-// T-0401: @hub/ai gateway — complete/stream/embed/extract + provider adapters (Anthropic)
-export { complete, stream, embed, extract } from './gateway.js';
+// @hub/ai gateway — complete/stream/embed/extract + provider adapters (Anthropic LLM, Voyage embeddings)
+export { complete, stream, embed, embedMany, extract } from './gateway.js';
+export {
+  EmbedTimeoutError, EmbedHttpError,
+  VOYAGE_DEFAULT_MODEL, EMBEDDING_DIMENSIONS, embedTimeoutMs,
+} from './voyage.js';
+export type { EmbedInputType } from './voyage.js';
 export type {
   AiMessage,
   AiCallMeta,

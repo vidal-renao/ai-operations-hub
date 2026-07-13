@@ -1,11 +1,13 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type {
+  AiCallMeta,
   AiCompleteOptions,
   AiStreamOptions,
   AiEmbedOptions,
   AiExtractOptions,
   AiUsage,
 } from './types.js';
+import { voyageEmbed, voyageApiKey, EMBEDDING_DIMENSIONS } from './voyage.js';
 
 const MODEL_PRICING: Record<string, { input: number; output: number }> = {
   'claude-haiku-4-5-20251001': { input: 0.80 / 1_000_000, output: 4.00 / 1_000_000 },
@@ -92,21 +94,44 @@ export async function stream(opts: AiStreamOptions): Promise<AiUsage> {
 }
 
 /**
- * Returns a zero-vector stub (1536 dims). Replace with a real embedding provider
- * (e.g. OpenAI text-embedding-3-small) when OPENAI_API_KEY is set.
- * The hub.embedding table and RLS isolation work regardless of this stub.
+ * Real embeddings via Voyage AI (`voyage-4-lite`, 1024 dims — ADR-005, migration 010).
+ *
+ * Contract preserved from the M4 stub era:
+ * - `VOYAGE_API_KEY` unset → returns the zero-vector stub with `usage.model='stub-zero-vector'`.
+ *   Callers already branch on that marker to skip grounding; unconfigured envs keep working.
+ * - Key set → real call. Provider failures throw TYPED errors (EmbedTimeoutError/EmbedHttpError)
+ *   so callers can count them in the M5 circuit breaker and degrade to skip-grounding.
  */
 export async function embed(opts: AiEmbedOptions): Promise<{ vector: number[]; usage: AiUsage }> {
-  // Stub — opts.input available for a real provider when OPENAI_API_KEY is added.
-  void opts;
-  const usage: AiUsage = {
-    model: 'stub-zero-vector',
-    promptTokens: 0,
-    completionTokens: 0,
-    totalTokens: 0,
-    estimatedCostUsd: 0,
-  };
-  return { vector: new Array(1536).fill(0) as number[], usage };
+  if (!voyageApiKey()) {
+    const usage: AiUsage = {
+      model: 'stub-zero-vector',
+      promptTokens: 0,
+      completionTokens: 0,
+      totalTokens: 0,
+      estimatedCostUsd: 0,
+    };
+    return { vector: new Array(EMBEDDING_DIMENSIONS).fill(0) as number[], usage };
+  }
+
+  const result = await voyageEmbed([opts.input], {
+    inputType: opts.inputType ?? 'query',
+    ...(opts.model !== undefined ? { model: opts.model } : {}),
+  });
+  return { vector: result.vectors[0]!, usage: result.usage };
+}
+
+/**
+ * Batched embeddings (one Voyage call for up to 128 texts) — used by indexing/reindexing paths.
+ * Requires VOYAGE_API_KEY (no stub: indexing zero vectors would poison the store).
+ */
+export async function embedMany(
+  opts: AiCallMeta & { inputs: string[]; inputType?: 'query' | 'document' },
+): Promise<{ vectors: number[][]; usage: AiUsage }> {
+  return voyageEmbed(opts.inputs, {
+    inputType: opts.inputType ?? 'document',
+    ...(opts.model !== undefined ? { model: opts.model } : {}),
+  });
 }
 
 /** Structured JSON extraction via tool use. */
