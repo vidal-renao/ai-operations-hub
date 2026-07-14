@@ -108,6 +108,21 @@ Audited as `workflow.run.reap_requeued` / `workflow.run.reap_failed`; logged as
 Vercel → project → Logs, filter `"src":"workflow-runner"`. One JSON line per event:
 `run succeeded` / `run requeued with backoff` / `run failed permanently` / `unauthorized cron request rejected`.
 
+## Embeddings / RAG (Voyage AI — ADR-005)
+
+- Provider `voyage-4-lite` (1024-dim) behind `embed()`/`embedMany()` in `@hub/ai`.
+  `VOYAGE_API_KEY` lives in Vercel Production as a **sensitive** var (not pullable).
+- **Degradation contract:** if the key is missing, Voyage is down, or the embed breaker is
+  open, grounding is *skipped* (reason recorded in the run's `steps`) — agent/copilot runs
+  never fail because of embeddings. A run with `steps[0].chunks: 0` after indexing usually
+  means embedding degradation, not empty data.
+- Cost ledger tags: `agent:<id>:embed` (query-time, same tx as the run row — written on
+  success AND on LLM-failure paths) and `embed:reindex` (indexing). Sanity query:
+  `SELECT cost_tag, model, total_tokens FROM hub.ai_cost_ledger WHERE model LIKE 'voyage%' ORDER BY created_at DESC;`
+- Re-index demo tickets (verification only, demo tenants hard-allowlisted):
+  `pnpm --filter @hub/web verify:index-demo` — needs `DATABASE_URL` + `VOYAGE_API_KEY`
+  in `.env.local`. Idempotent (upserts).
+
 ## Hard rules (unchanged)
 Tenant isolation via Postgres RLS — no cross-tenant reads, ever. Configuration over customization — no industry branches. AI only through `@hub/ai`, cost-tagged + audited. Every mutation audited. If anything is ambiguous, append to `specs/OPEN-QUESTIONS.md` and stop that thread — don't guess.
 
