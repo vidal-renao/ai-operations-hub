@@ -126,4 +126,13 @@ Vercel → project → Logs, filter `"src":"workflow-runner"`. One JSON line per
 ## Hard rules (unchanged)
 Tenant isolation via Postgres RLS — no cross-tenant reads, ever. Configuration over customization — no industry branches. AI only through `@hub/ai`, cost-tagged + audited. Every mutation audited. If anything is ambiguous, append to `specs/OPEN-QUESTIONS.md` and stop that thread — don't guess.
 
+**New production endpoints require CTO approval — no exceptions for "temporary".**
+If a task is blocked because sensitive env vars (`DATABASE_URL`, `VOYAGE_API_KEY`, …)
+cannot be pulled to a local environment, the resolution is to ASK the CTO (provide the
+secret locally, run it from an environment that has it, or explicitly approve an
+endpoint) — never to unilaterally expose new functionality through a production route,
+however gated or short-lived. Precedent: `/api/admin/verify-index` (2026-07-14, live
+5m58s, only operator traffic — verified via runtime logs) worked, but the decision was
+not the implementer's to make.
+
 Begin with Phase A and show me your M0 plan first.
