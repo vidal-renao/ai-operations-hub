@@ -41,3 +41,21 @@ export interface AiExtractOptions extends AiCallMeta {
   system?:    string;
   maxTokens?: number;
 }
+
+/** Inline media payload for document extraction (ADR-004 — base64 per request, never persisted). */
+export interface AiMediaInput {
+  kind:      'pdf' | 'image';
+  /** e.g. 'application/pdf', 'image/jpeg', 'image/png'. */
+  mediaType: string;
+  /** Raw base64 (no data: prefix). Caller enforces the ADR-004 size caps. */
+  base64:    string;
+}
+
+export interface AiExtractDocumentOptions extends AiCallMeta {
+  media:      AiMediaInput;
+  /** Instruction sent alongside the document. */
+  prompt:     string;
+  schema:     Record<string, unknown>;
+  system?:    string;
+  maxTokens?: number;
+}

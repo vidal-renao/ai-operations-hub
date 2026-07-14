@@ -1,5 +1,5 @@
 // @hub/ai gateway — complete/stream/embed/extract + provider adapters (Anthropic LLM, Voyage embeddings)
-export { complete, stream, embed, embedMany, extract } from './gateway.js';
+export { complete, stream, embed, embedMany, extract, extractDocument } from './gateway.js';
 export {
   EmbedTimeoutError, EmbedHttpError,
   VOYAGE_DEFAULT_MODEL, EMBEDDING_DIMENSIONS, embedTimeoutMs,
@@ -13,4 +13,6 @@ export type {
   AiStreamOptions,
   AiEmbedOptions,
   AiExtractOptions,
+  AiExtractDocumentOptions,
+  AiMediaInput,
 } from './types.js';

@@ -5,6 +5,7 @@ import type {
   AiStreamOptions,
   AiEmbedOptions,
   AiExtractOptions,
+  AiExtractDocumentOptions,
   AiUsage,
 } from './types.js';
 import { voyageEmbed, voyageApiKey, EMBEDDING_DIMENSIONS } from './voyage.js';
@@ -132,6 +133,62 @@ export async function embedMany(
     inputType: opts.inputType ?? 'document',
     ...(opts.model !== undefined ? { model: opts.model } : {}),
   });
+}
+
+/**
+ * Structured extraction FROM a document/image (M6b, ADR-004).
+ *
+ * Sends the file inline (base64) as a native `document`/`image` content block — Claude
+ * reads PDFs and images without a separate OCR engine. Content is never persisted at the
+ * provider (no Files API — ADR-004 §4). Caller enforces the ADR-004 size/page caps and
+ * wraps the call in the M5 breaker+timeout.
+ */
+export async function extractDocument(
+  opts: AiExtractDocumentOptions,
+): Promise<{ data: unknown; usage: AiUsage }> {
+  const model = opts.model ?? DEFAULT_MODEL;
+  const client = getClient();
+
+  const mediaBlock: Anthropic.ContentBlockParam =
+    opts.media.kind === 'pdf'
+      ? {
+          type: 'document',
+          source: { type: 'base64', media_type: 'application/pdf', data: opts.media.base64 },
+        }
+      : {
+          type: 'image',
+          source: {
+            type: 'base64',
+            media_type: opts.media.mediaType as Anthropic.Base64ImageSource['media_type'],
+            data: opts.media.base64,
+          },
+        };
+
+  const params: Anthropic.MessageCreateParamsNonStreaming = {
+    model,
+    max_tokens: opts.maxTokens ?? 2048,
+    messages: [{ role: 'user', content: [mediaBlock, { type: 'text', text: opts.prompt }] }],
+    tools: [
+      {
+        name:         'extract',
+        description:  'Extract structured data matching the provided schema.',
+        input_schema: { type: 'object', ...opts.schema } as Anthropic.Tool['input_schema'],
+      },
+    ],
+    tool_choice: { type: 'tool', name: 'extract' },
+    ...(opts.system !== undefined ? { system: opts.system } : {}),
+  };
+
+  const response = await client.messages.create(params);
+
+  const toolUse = response.content.find(
+    (b): b is Anthropic.ToolUseBlock => b.type === 'tool_use',
+  );
+
+  return {
+    data:  toolUse?.input ?? null,
+    usage: buildUsage(model, response.usage.input_tokens, response.usage.output_tokens),
+  };
 }
 
 /** Structured JSON extraction via tool use. */
