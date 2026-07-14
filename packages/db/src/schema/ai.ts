@@ -37,6 +37,8 @@ export const embedding = hubSchema.table('embedding', {
   tenantId:   uuid('tenant_id').notNull().references(() => organization.id, { onDelete: 'cascade' }),
   sourceType: text('source_type').notNull(),
   sourceId:   text('source_id').notNull(),
+  // Multi-chunk sources (documents, migration 011) — unique per (tenant, source_type, source_id, chunk_index).
+  chunkIndex: integer('chunk_index').notNull().default(0),
   content:    text('content').notNull(),
   embedding:  vector1024('embedding'),
   createdAt:  timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

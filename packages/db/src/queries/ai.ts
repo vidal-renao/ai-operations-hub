@@ -45,9 +45,30 @@ export async function upsertEmbedding(
     .insert(embedding)
     .values(entry)
     .onConflictDoUpdate({
-      target: [embedding.tenantId, embedding.sourceType, embedding.sourceId],
+      // chunkIndex defaults to 0 — single-chunk sources (tickets) keep their old key shape.
+      target: [embedding.tenantId, embedding.sourceType, embedding.sourceId, embedding.chunkIndex],
       set:    updateSet,
     });
+}
+
+/**
+ * Removes chunks past the new chunk count when a source is re-indexed shorter
+ * (otherwise stale tail chunks would keep matching retrieval).
+ */
+export async function deleteEmbeddingsBeyond(
+  db: HubDb,
+  tenantId: string,
+  sourceType: string,
+  sourceId: string,
+  keepCount: number,
+): Promise<void> {
+  await db.execute(sql`
+    DELETE FROM hub.embedding
+    WHERE  tenant_id = ${tenantId}::uuid
+    AND    source_type = ${sourceType}
+    AND    source_id = ${sourceId}
+    AND    chunk_index >= ${keepCount}
+  `);
 }
 
 /**
@@ -63,7 +84,7 @@ export async function retrieveContext(
   const vectorLiteral = `[${queryVector.join(',')}]`;
   // Use raw SQL for the <=> operator (cosine distance) — Drizzle has no built-in vector ops.
   const rows = await db.execute<Embedding>(sql`
-    SELECT id, tenant_id, source_type, source_id, content, embedding::text, created_at
+    SELECT id, tenant_id, source_type, source_id, chunk_index, content, embedding::text, created_at
     FROM   hub.embedding
     WHERE  tenant_id = ${tenantId}::uuid
     ORDER  BY embedding <=> ${vectorLiteral}::extensions.vector

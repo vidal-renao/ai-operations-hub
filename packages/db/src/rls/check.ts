@@ -25,6 +25,7 @@ const TENANT_TABLES = [
   'ai_cost_ledger', 'embedding',
   'workflow', 'workflow_run',
   'ai_agent', 'ai_agent_run',
+  'knowledge_source', 'document',
 ] as const;
 
 const DATABASE_URL = process.env['DATABASE_URL'];

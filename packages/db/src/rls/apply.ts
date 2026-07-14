@@ -27,4 +27,6 @@ console.log('  hub.workflow       — ENABLE + FORCE + tenant_isolation  (migrat
 console.log('  hub.workflow_run   — ENABLE + FORCE + tenant_isolation  (migration 006)');
 console.log('  hub.ai_agent       — ENABLE + FORCE + tenant_isolation  (migration 009)');
 console.log('  hub.ai_agent_run   — ENABLE + FORCE + tenant_isolation  (migration 009)');
+console.log('  hub.knowledge_source — ENABLE + FORCE + tenant_isolation  (migration 011)');
+console.log('  hub.document       — ENABLE + FORCE + tenant_isolation  (migration 011)');
 console.log('[rls:apply] New @tenant tables must add their RLS via a numbered migration.');

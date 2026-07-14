@@ -19,9 +19,9 @@
 - **ai_cost_ledger** `@tenant` — `agent_id`, `model`, `input_tokens`, `output_tokens`, `cost_usd`, `cost_tag`, `trace_id`.
 - **workflow** `@tenant` — `name`, `status`, `graph jsonb` (nodes+edges), `trigger jsonb`.
 - **workflow_run** `@tenant` — `workflow_id`, `status`, `steps jsonb` (per-step log), `started_at`, `finished_at`.
-- **knowledge_source** `@tenant` — `type` (pdf|sharepoint|confluence|notion|gdrive|onedrive|web|faq|db), `config jsonb`, `sync_status`.
-- **document** `@tenant` — `source_id`, `filename`, `mime`, `s3_key`, `doc_type` (classified), `extracted jsonb`, `status`.
-- **embedding** `@tenant` — `owner_type`, `owner_id`, `chunk text`, `vector vector(1024)` (Voyage `voyage-4-lite`, ADR-005, migration 010; HNSW cosine index). Queries always filtered by `tenant_id`.
+- **knowledge_source** `@tenant` — `type` (pdf|sharepoint|confluence|notion|gdrive|onedrive|web|faq|db), `config jsonb`, `sync_status`. (Migration 011.)
+- **document** `@tenant` — `source_id` (nullable → knowledge_source), `filename`, `mime`, `size_bytes`, `storage_key` (Supabase Storage `hub-documents`, ADR-004 — supersedes the pre-ADR-001 `s3_key`), `doc_type` (classified), `extracted jsonb` (summary/entities/counts — full text lives in embedding chunks), `status` (uploaded|extracting|indexed|failed), `error`, `created_by`. (Migration 011.)
+- **embedding** `@tenant` — `source_type`, `source_id`, `chunk_index` (unique per tenant+source+chunk, migration 011 — multi-chunk documents), `content text`, `embedding vector(1024)` (Voyage `voyage-4-lite`, ADR-005, migration 010; HNSW cosine index). Queries always filtered by `tenant_id`.
 
 ## Example module tables
 

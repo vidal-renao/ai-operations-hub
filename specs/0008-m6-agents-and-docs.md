@@ -1,9 +1,15 @@
 # 0008 — M6: Agent Builder & Document Intelligence
 
-**Status:** M6a APPROVED (Agent Builder) · M6b DEFERRED (Document Intelligence — pending CTO ADR-004) · **Owner:** CTO / Principal engineer · **Last updated:** 2026-07-13
+**Status:** M6a SHIPPED (Agent Builder) · M6b APPROVED (Document Intelligence — CTO mission 2026-07-14, ADR-004 accepted) · **Owner:** CTO / Principal engineer · **Last updated:** 2026-07-14
 
 > **CTO decision 2026-07-13:** proceed with **M6a only** (Agent Builder, T-0601/02/03). M6b (Document
 > Intelligence, T-0604/06) is deferred as a separate decision; do not start it in this batch.
+> **CTO decision 2026-07-14 (supersedes the deferral):** M6b proceeds with ADR-004 accepted and an
+> **amended scope**: v1 covers **PDF + images + Office (docx/xlsx)** — Office via local pure-JS
+> parsing (`mammoth`, `xlsx`), never sending binaries to the LLM. The "Office out of scope" line
+> below is superseded. Storage/extraction/no-Files-API decisions are recorded in ADR-004.
+> Migration numbering note: 010 was taken by the Voyage dimension change (ADR-005), so M6b tables
+> ship as migration **011**.
 **Requirements:** FR-AI-02 (Agent Builder), FR-AI-05 (Document Intelligence), FR-AI-04 (cost ledger, already shipped)
 **Tasks:** T-0601..T-0606 (see `0005-tasks.md`)
 

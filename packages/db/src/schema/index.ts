@@ -35,3 +35,9 @@ export type {
   AiAgent, NewAiAgent,
   AiAgentRun, NewAiAgentRun,
 } from './agent.js';
+
+export { knowledgeSource, document } from './document.js';
+export type {
+  KnowledgeSource, NewKnowledgeSource,
+  Document, NewDocument,
+} from './document.js';
