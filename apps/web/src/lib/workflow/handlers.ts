@@ -7,6 +7,7 @@ import { interpolate, interpolateParams, resolvePath } from '@hub/workflow';
 import type { ActionNode, AiNode, NotifyNode, EngineHandlers, RunContext, StepRecord } from '@hub/workflow';
 import { llmBreaker, withTimeout, llmTimeoutMs } from './llm-guard';
 import { runnerLog } from './log';
+import { processDocument } from '../documents/process';
 
 /** All @hub/ai calls flow through the breaker + timeout (fail fast, never hang the tick). */
 function guardedLlm<T>(label: string, call: () => Promise<T>): Promise<T> {
@@ -88,6 +89,14 @@ async function runAction(node: ActionNode, ctx: RunContext, deps: HandlerDeps): 
         });
         return ticket;
       });
+    }
+
+    case 'doc.process': {
+      // M6b Document Intelligence (ADR-004): extract + chunk + index one document.
+      // processDocument owns status transitions, costs and audits; the M5 guard is
+      // injected here so extraction shares the workflow LLM breaker + timeout.
+      const documentId = requireString(params, 'documentId');
+      return processDocument(deps.tenantId, documentId, { guard: guardedLlm });
     }
 
     case 'email.respond': {

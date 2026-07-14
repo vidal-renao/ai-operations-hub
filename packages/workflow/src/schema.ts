@@ -31,6 +31,7 @@ export const ActionNodeSchema = NodeBase.extend({
       'itsm.create_ticket',
       'itsm.assign_ticket',
       'email.respond',
+      'doc.process',
     ]),
     /** Handler params. String values support {{dot.path}} interpolation. */
     params: z.record(z.unknown()).default({}),
