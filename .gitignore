@@ -20,3 +20,5 @@ coverage/
 
 # Claude Code local state (skill symlinks, etc.)
 .claude/
+ACCESS_KEY.txt
+*.key
