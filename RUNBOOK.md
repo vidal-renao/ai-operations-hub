@@ -123,6 +123,40 @@ Vercel → project → Logs, filter `"src":"workflow-runner"`. One JSON line per
   `pnpm --filter @hub/web verify:index-demo` — needs `DATABASE_URL` + `VOYAGE_API_KEY`
   in `.env.local`. Idempotent (upserts).
 
+## Document Intelligence (M6b — ADR-004)
+
+Upload → extract → index pipeline for PDF / JPG / PNG / DOCX / XLSX at `/documents`.
+
+- **Limits (enforced at `document.createUploadUrl`, mirrored in the UI picker):**
+  PDF ≤ 20MB (≤100 pages effective), JPG/PNG ≤ 5MB, DOCX/XLSX ≤ 15MB. MIME and
+  extension must both match the whitelist; everything else is rejected before a
+  signed URL exists. Bucket `hub-documents` (private, 32MB hard cap, created via SQL).
+- **Env:** requires `SUPABASE_SERVICE_ROLE_KEY` (server-only) besides the existing vars —
+  signed upload/download URLs and pipeline downloads fail closed without it.
+- **Flow:** browser PUTs directly to Storage via signed URL (bytes never cross Vercel) →
+  `document.confirmUpload` verifies the object and enqueues a run of the per-tenant
+  system workflow `document-processing` (`doc.process` node) on the M5 queue → the cron
+  runner extracts (Claude native for pdf/image; local mammoth/SheetJS for Office),
+  chunks (1200/200), embeds via Voyage, and flips the document to `indexed`.
+- **Diagnosing `failed`:** the reason is on the document row (`error`, also shown in the
+  UI) and in the run's step log:
+  `SELECT status, error, steps FROM hub.workflow_run WHERE workflow_id IN (SELECT id FROM hub.workflow WHERE name='document-processing') ORDER BY created_at DESC LIMIT 5;`
+  Typical causes: LLM timeout on a heavy PDF (30s `LLM_TIMEOUT_MS` — known v1 limit),
+  open breaker (Anthropic or Voyage — separate domains), missing `VOYAGE_API_KEY`
+  (indexing NEVER silently skips — a doc that can't embed is `failed`, by design).
+  Billable usage already incurred is still ledgered on failure (`doc:extract:*`).
+- **Re-process:** UI button on a failed document, or `document.reprocess` (docs.manage) —
+  re-enqueues the same document; chunks upsert idempotently, stale tails are pruned.
+- **Cost tags:** `doc:extract:<pdf|image|docx|xlsx>:workflow`, `doc:index:workflow`.
+  Audits: `document.upload`, `document.extract`, `document.index`, `document.reprocess`
+  (metadata only — content and vectors are never logged).
+- **Who sees document content:** agents only with the `read_documents` tool cleared by
+  BOTH caller and agent permissions (`docs.view`) — without it, document chunks are
+  excluded from retrieval at the SQL level. The Copilot panel still grounds on the
+  recent-tickets list (M4 design, not embedding-based), so its "grounded on N sources"
+  does NOT include documents yet — that lands with the Copilot RAG refactor, documented
+  here deliberately (E.3).
+
 ## Hard rules (unchanged)
 Tenant isolation via Postgres RLS — no cross-tenant reads, ever. Configuration over customization — no industry branches. AI only through `@hub/ai`, cost-tagged + audited. Every mutation audited. If anything is ambiguous, append to `specs/OPEN-QUESTIONS.md` and stop that thread — don't guess.
 

@@ -86,9 +86,9 @@
 - [x] T-0602 Agent Builder UI: identity/objective/model/system-prompt/permissions/tools/channels + agent tRPC router (CRUD/test/analytics), EN+ES i18n. [2420dca]
 - [x] T-0603 Agent test panel + per-agent analytics (runs, success rate, cost, tokens) from `ai_agent_run`. [1cd783f]
 ### M6b — Document Intelligence (APPROVED 2026-07-14 — CTO mission, ADR-004; scope amended: +Office docx/xlsx via local parse)
-- [ ] T-0604 ADR-004 + `document`/`knowledge_source` tables (migration 011, @tenant RLS) + Storage bucket `hub-documents` (private, 32MB) + `embedding.chunk_index` for multi-chunk sources.
-- [ ] T-0605 Extraction pipeline on the workflow_run queue (`doc.process` action): PDF/images via Claude native (`extractDocument` in `@hub/ai`), docx/xlsx via local parse (`mammoth`/`xlsx`), M5 breaker+timeout, `doc:extract:*`/`doc:index:*` cost tags + audits, chunk (1200/200) + Voyage indexing.
-- [ ] T-0606 `document` tRPC router (signed-URL direct upload, `docs.view`/`docs.manage`) + `/documents` UI + `read_documents` agent tool (deny-by-default) + prod E2E evidence for the 4 file types. `KnowledgeSource` connector interface: `pdf` (upload) concrete, rest declared/stubbed (M7 T-0705).
+- [x] T-0604 ADR-004 + `document`/`knowledge_source` tables (migration 011, @tenant RLS) + Storage bucket `hub-documents` (private, 32MB) + `embedding.chunk_index` for multi-chunk sources. [1ca1bf0]
+- [x] T-0605 Extraction pipeline on the workflow_run queue (`doc.process` action): PDF/images via Claude native (`extractDocument` in `@hub/ai`), docx/xlsx via local parse (`mammoth`/`xlsx`), M5 breaker+timeout, `doc:extract:*`/`doc:index:*` cost tags + audits, chunk (1200/200) + Voyage indexing. [69f8458 + d4501e3]
+- [ ] T-0606 `document` tRPC router (signed-URL direct upload, `docs.view`/`docs.manage`) + `/documents` UI + `read_documents` agent tool (deny-by-default) [e511cf1] — pending: prod E2E evidence for the 4 file types (blocked on `SUPABASE_SERVICE_ROLE_KEY` in Vercel, CTO checkpoint). `KnowledgeSource` connector interface: `pdf` (upload) concrete, rest declared/stubbed (M7 T-0705).
 
 ## M7 — Admin / settings / billing / integrations
 - [ ] T-0701 Users & Roles & Permissions admin UI (RBAC editor).
