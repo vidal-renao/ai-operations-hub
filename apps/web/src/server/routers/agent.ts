@@ -190,13 +190,18 @@ export const agentRouter = router({
       // RAG grounding — real Voyage embeddings when configured (ADR-005). Degradation contract
       // (B.3): stub, provider failure, or open breaker → skip grounding, never fail the run.
       // resolveGrounding never throws; embedBreaker = M5 CircuitBreaker (embeddings domain).
+      // M6b: 'document' chunks are gated by the read_documents tool (caller ∩ agent —
+      // deny by default): without it, document content never reaches the prompt.
+      const canReadDocuments = toolNames.includes('read_documents');
       const grounding = await resolveGrounding({
         embed: () => embed({
           tenantId, agentId: agent.id, costTag: `agent:${agent.id}:embed`,
           input: input.input, inputType: 'query',
         }),
         retrieve: async (vector) => {
-          const rows = await withTenant(tenantId, (db) => retrieveContext(db, tenantId, vector, 5));
+          const rows = await withTenant(tenantId, (db) =>
+            retrieveContext(db, tenantId, vector, 5, canReadDocuments ? [] : ['document']),
+          );
           return rows.map((r) => r.content);
         },
         breaker: embedBreaker,

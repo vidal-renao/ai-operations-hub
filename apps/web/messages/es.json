@@ -156,7 +156,7 @@
       "permissions": "Permisos de acción",
       "permissions_hint": "Claves de permiso que el agente puede usar (separadas por comas). Un agente nunca puede exceder los permisos del propio usuario.",
       "tools": "Herramientas",
-      "tools_hint": "Una por línea como nombre|permiso (p. ej. itsm.create_ticket|itsm.ticket.create).",
+      "tools_hint": "Uno por línea: nombre|permisoRequerido. Disponibles: itsm.create_ticket|itsm.ticket.create, read_documents|docs.view (da acceso al contenido de documentos indexados). Denegado por defecto: el caller Y el agente deben tener el permiso.",
       "channels": "Canales",
       "channels_hint": "Separados por comas (p. ej. web). Los canales externos aún no están conectados.",
       "create": "Crear agente",
@@ -196,5 +196,34 @@
       "tokens": "Tokens totales"
     },
     "back": "Volver a Agentes IA"
+  },
+  "documents": {
+    "title": "Documentos",
+    "subtitle": "Documentos de {tenant}",
+    "empty": "Aún no hay documentos — sube el primero para empezar.",
+    "upload": "Subir documento",
+    "uploading": "Subiendo…",
+    "processing": "En cola de procesamiento…",
+    "refresh": "Actualizar",
+    "reprocess": "Reprocesar",
+    "download": "Descargar",
+    "uploaded_ok": "Subido — la extracción y el indexado se ejecutan en segundo plano (aprox. un minuto).",
+    "upload_failed": "Error al subir",
+    "limits": "PDF hasta 20MB · JPG/PNG hasta 5MB · DOCX/XLSX hasta 15MB",
+    "status": {
+      "uploaded": "Subido",
+      "extracting": "Extrayendo",
+      "indexed": "Indexado",
+      "failed": "Fallido"
+    },
+    "fields": {
+      "type": "Tipo",
+      "size": "Tamaño",
+      "status": "Estado",
+      "summary": "Resumen",
+      "entities": "Entidades",
+      "chunks": "Chunks indexados",
+      "error": "Error"
+    }
   }
 }

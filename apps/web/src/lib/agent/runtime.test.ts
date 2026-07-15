@@ -63,3 +63,29 @@ describe('AgentToolsSchema', () => {
     expect(() => AgentToolsSchema.parse([{ name: '', requiredPermission: 'x' }])).toThrow();
   });
 });
+
+describe('read_documents escalation (M6b — deny by default)', () => {
+  const readDocs = { name: 'read_documents', requiredPermission: 'docs.view' };
+
+  it('agent without docs.view never gets read_documents, even if the caller has it', () => {
+    const allowed = allowedTools([readDocs], ['docs.view', 'ai.action.execute'], ['ai.action.execute']);
+    expect(allowed).toEqual([]);
+  });
+
+  it('caller without docs.view never gets read_documents, even if the agent has it', () => {
+    const allowed = allowedTools([readDocs], ['ai.action.execute'], ['docs.view']);
+    expect(allowed).toEqual([]);
+  });
+
+  it('grants read_documents only when BOTH sides hold docs.view', () => {
+    const allowed = allowedTools([readDocs], ['docs.view'], ['docs.view']);
+    expect(allowed.map((t) => t.name)).toEqual(['read_documents']);
+  });
+
+  it('declaring the tool without permission backing is inert (prompt-injection cannot enable it)', () => {
+    // A malicious prompt could ask the agent to "use read_documents", but the ceiling
+    // is data: the tool never enters the allowed set, so document chunks are never retrieved.
+    const allowed = allowedTools([readDocs], [], []);
+    expect(allowed).toEqual([]);
+  });
+});

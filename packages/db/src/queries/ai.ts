@@ -74,19 +74,27 @@ export async function deleteEmbeddingsBeyond(
 /**
  * Retrieves the top-K most similar embeddings for a tenant using pgvector cosine search.
  * Always filtered by tenant_id (RLS + explicit filter — defense in depth).
+ *
+ * `excludeSourceTypes` gates whole content classes out of retrieval — e.g. agents
+ * without the `read_documents` tool never see 'document' chunks (M6b, deny by default).
  */
 export async function retrieveContext(
   db: HubDb,
   tenantId: string,
   queryVector: number[],
   topK = 5,
+  excludeSourceTypes: readonly string[] = [],
 ): Promise<Embedding[]> {
   const vectorLiteral = `[${queryVector.join(',')}]`;
+  const exclusion = excludeSourceTypes.length > 0
+    ? sql`AND source_type <> ALL(${[...excludeSourceTypes]}::text[])`
+    : sql``;
   // Use raw SQL for the <=> operator (cosine distance) — Drizzle has no built-in vector ops.
   const rows = await db.execute<Embedding>(sql`
     SELECT id, tenant_id, source_type, source_id, chunk_index, content, embedding::text, created_at
     FROM   hub.embedding
     WHERE  tenant_id = ${tenantId}::uuid
+    ${exclusion}
     ORDER  BY embedding <=> ${vectorLiteral}::extensions.vector
     LIMIT  ${topK}
   `);

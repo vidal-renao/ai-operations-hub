@@ -156,7 +156,7 @@
       "permissions": "Action permissions",
       "permissions_hint": "Permission keys the agent may use (comma-separated). An agent can never exceed the caller’s own permissions.",
       "tools": "Tools",
-      "tools_hint": "One per line as name|permission (e.g. itsm.create_ticket|itsm.ticket.create).",
+      "tools_hint": "One per line: name|requiredPermission. Available: itsm.create_ticket|itsm.ticket.create, read_documents|docs.view (grants access to indexed document content). Denied by default: the caller AND the agent must both hold the permission.",
       "channels": "Channels",
       "channels_hint": "Comma-separated (e.g. web). External channels are not wired yet.",
       "create": "Create agent",
@@ -196,5 +196,34 @@
       "tokens": "Total tokens"
     },
     "back": "Back to AI Agents"
+  },
+  "documents": {
+    "title": "Documents",
+    "subtitle": "Documents for {tenant}",
+    "empty": "No documents yet — upload your first document to get started.",
+    "upload": "Upload document",
+    "uploading": "Uploading…",
+    "processing": "Queued for processing…",
+    "refresh": "Refresh",
+    "reprocess": "Reprocess",
+    "download": "Download",
+    "uploaded_ok": "Uploaded — extraction and indexing run in the background (about a minute).",
+    "upload_failed": "Upload failed",
+    "limits": "PDF up to 20MB · JPG/PNG up to 5MB · DOCX/XLSX up to 15MB",
+    "status": {
+      "uploaded": "Uploaded",
+      "extracting": "Extracting",
+      "indexed": "Indexed",
+      "failed": "Failed"
+    },
+    "fields": {
+      "type": "Type",
+      "size": "Size",
+      "status": "Status",
+      "summary": "Summary",
+      "entities": "Entities",
+      "chunks": "Indexed chunks",
+      "error": "Error"
+    }
   }
 }
