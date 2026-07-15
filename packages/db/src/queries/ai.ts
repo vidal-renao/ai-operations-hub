@@ -86,8 +86,10 @@ export async function retrieveContext(
   excludeSourceTypes: readonly string[] = [],
 ): Promise<Embedding[]> {
   const vectorLiteral = `[${queryVector.join(',')}]`;
+  // Each excluded type is an individual bound parameter — postgres.js in transaction
+  // mode (prepare:false) rejects drizzle's array-typed params, so no `::text[]` here.
   const exclusion = excludeSourceTypes.length > 0
-    ? sql`AND source_type <> ALL(${[...excludeSourceTypes]}::text[])`
+    ? sql`AND source_type NOT IN (${sql.join(excludeSourceTypes.map((t) => sql`${t}`), sql`, `)})`
     : sql``;
   // Use raw SQL for the <=> operator (cosine distance) — Drizzle has no built-in vector ops.
   const rows = await db.execute<Embedding>(sql`
