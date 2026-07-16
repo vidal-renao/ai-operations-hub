@@ -65,13 +65,15 @@ describe('resolveGrounding degradation contract (B.3/B.5 — never throws)', () 
     expect(out.step).toMatchObject({ skipped: 'embedding provider unavailable', reason: 'LlmCircuitOpenError' });
   });
 
-  it('retrieve failure after a billable embed also degrades without throwing', async () => {
+  it('retrieve failure after a billable embed degrades WITHOUT losing the billable usage (T-0607)', async () => {
     const out = await resolveGrounding({
       embed: async () => ({ vector: [0.5], usage: realUsage }),
       retrieve: async () => { throw new Error('db unavailable'); },
       breaker: passthroughBreaker,
     });
     expect(out.contextChunks).toEqual([]);
-    expect(out.step).toMatchObject({ skipped: 'embedding provider unavailable' });
+    // The Voyage call happened and cost tokens — the caller must still ledger it.
+    expect(out.embedUsage).toEqual(realUsage);
+    expect(out.step).toMatchObject({ skipped: 'retrieval failed', reason: 'Error' });
   });
 });

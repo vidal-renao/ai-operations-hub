@@ -29,11 +29,27 @@ export interface GroundingResult {
 }
 
 export async function resolveGrounding(deps: GroundingDeps): Promise<GroundingResult> {
+  let emb: { vector: number[]; usage: AiUsage };
   try {
-    const emb = await deps.breaker.exec(deps.embed);
-    if (emb.usage.model === 'stub-zero-vector') {
-      return { contextChunks: [], embedUsage: null, step: { step: 'retrieve', skipped: 'embeddings not configured' } };
-    }
+    emb = await deps.breaker.exec(deps.embed);
+  } catch (err) {
+    // Embed itself failed (or breaker open) — nothing billable happened.
+    return {
+      contextChunks: [],
+      embedUsage: null,
+      step: {
+        step: 'retrieve',
+        skipped: 'embedding provider unavailable',
+        reason: err instanceof Error ? err.name : 'error',
+      },
+    };
+  }
+
+  if (emb.usage.model === 'stub-zero-vector') {
+    return { contextChunks: [], embedUsage: null, step: { step: 'retrieve', skipped: 'embeddings not configured' } };
+  }
+
+  try {
     const contextChunks = await deps.retrieve(emb.vector);
     return {
       contextChunks,
@@ -41,12 +57,15 @@ export async function resolveGrounding(deps: GroundingDeps): Promise<GroundingRe
       step: { step: 'retrieve', chunks: contextChunks.length, model: emb.usage.model },
     };
   } catch (err) {
+    // T-0607: the embed already happened and cost real tokens — its usage MUST
+    // survive a retrieval failure so the caller still ledgers it. Distinct step
+    // label: this is a DB/retrieval problem, not an embedding-provider one.
     return {
       contextChunks: [],
-      embedUsage: null,
+      embedUsage: emb.usage,
       step: {
         step: 'retrieve',
-        skipped: 'embedding provider unavailable',
+        skipped: 'retrieval failed',
         reason: err instanceof Error ? err.name : 'error',
       },
     };
