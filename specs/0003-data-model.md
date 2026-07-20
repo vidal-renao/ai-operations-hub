@@ -7,9 +7,11 @@
 ## Platform (global) tables
 
 - **organization** — a tenant. `id`, `name`, `slug`, `industry` (fk template id), `active_modules text[]`, `plan`, `status`, `region`.
-- **user** — global identity. `id`, `email`, `name`, `avatar_url`, `locale`, `sso_subject`.
-- **membership** `@tenant` — links user↔organization with a role. `user_id`, `tenant_id`, `role_id`, `status`.
+- **user** — global identity. `id`, `email`, `name`, `avatar_url`, `locale`, `sso_subject` (deprecated, T-0105), `provider`, `provider_account_id` (unique pair — T-0105, ADR-006).
+- **membership** `@tenant` — links user↔organization with a role. `user_id`, `tenant_id`, `role_id`, `status`. Source of truth for which tenants a session may act as (T-0105).
 - **role** `@tenant` — `name`, `permissions text[]` (permission keys from `config/rbac.json`).
+- **account** — Auth.js OAuth link (T-0105, migration 012). `user_id`, `provider`, `provider_account_id`, tokens. Not `@tenant`; RLS `service_role_only` (see ADR-006 §4).
+- **session** — Auth.js persisted session (T-0105, migration 012). `user_id`, `session_token`, `expires_at`. Not `@tenant`; RLS `service_role_only`.
 - **api_key** `@tenant` — hashed key, `scopes text[]`, `last_used_at`.
 - **audit_log** `@tenant` — append-only. `actor_user_id`, `action`, `entity_type`, `entity_id`, `diff jsonb`, `ip`, `trace_id`. No updates/deletes.
 

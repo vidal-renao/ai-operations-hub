@@ -12,7 +12,7 @@
 |---|---|---|
 | Hosting (web) | **Vercel** | Next.js app + serverless API routes; preview deploys per PR |
 | Database | **Supabase Postgres 16 + pgvector** | RLS is native here — the platform is built on it; schema `hub` (shared project) |
-| Auth | Demo-mode access gate today → **Supabase Auth** (email/OIDC/SAML) at T-0105 | JWT will carry `sub` |
+| Auth | Demo-mode access gate today → **Auth.js v5 + Microsoft Entra ID** at T-0105 (ADR-006 supersedes the Supabase Auth line below — 0002 §6, `0009-real-auth.md`) | Sessions persisted in `hub.session`, not stateless-JWT-only |
 | File storage | **Supabase Storage** | replaces S3 for documents |
 | Background jobs | **Postgres queue (`hub.workflow_run`) + `pg_cron` → serverless `/api/cron/workflow-runner`** | ADR-001. No BullMQ/Redis, no standalone worker |
 | Source control | **GitHub** | CI via GitHub Actions running `pnpm verify` |
@@ -69,7 +69,11 @@ Supabase → Postgres 16 (+pgvector) · Auth · Storage · Edge Functions + pg_c
 
 ## 6. Security & compliance
 
-**Supabase Auth** (email + OIDC/SAML for enterprise SSO). RBAC in `@hub/core` driven by `config/rbac.json` + tenant role assignments. Secrets via Vercel + Supabase env vars (validated by Zod at boot) — never committed. The Supabase **service-role key lives only in server env**, never shipped to the client; the browser only sees the anon key. Immutable audit log. PII never in logs. Data residency: single Supabase region v1, pluggable later.
+> **ADR-006 supersedes the line below.** T-0105 shipped **Auth.js v5 + Microsoft Entra ID**
+> (OIDC), not Supabase Auth — see `specs/adr/ADR-006-real-auth-authjs-entra.md` and
+> `specs/0009-real-auth.md` for the decision and Current Truth.
+
+~~**Supabase Auth** (email + OIDC/SAML for enterprise SSO).~~ **Auth.js v5 + Microsoft Entra ID** (OIDC, multi-tenant app registration). RBAC in `@hub/core` driven by `config/rbac.json` + tenant role assignments. Secrets via Vercel + Supabase env vars (validated by Zod at boot) — never committed. The Supabase **service-role key lives only in server env**, never shipped to the client; the browser only sees the anon key. Immutable audit log. PII never in logs. Data residency: single Supabase region v1, pluggable later.
 
 ## 7. Observability
 

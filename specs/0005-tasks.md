@@ -18,7 +18,7 @@
 - [ ] T-0102 RLS helper: generate `ENABLE/FORCE RLS` + `tenant_isolation` policy for every `@tenant` table.
 - [ ] T-0103 DB request wrapper: open tx + `SET LOCAL app.tenant_id`; forbid tenant queries outside it (lint + runtime guard).
 - [ ] T-0104 `rls-check` script: assert every `@tenant` table has RLS; red-team cross-tenant read returns 0 rows. Add to `pnpm verify`.
-- [ ] T-0105 Auth.js + WorkOS SSO (OIDC/SAML); session carries `userId`.
+- [ ] T-0105 ~~Auth.js + WorkOS SSO~~ **Auth.js v5 + Microsoft Entra ID SSO** (ADR-006, `0009-real-auth.md`); session persisted in `hub.session`, carries real `userId` resolved via `hub.membership`. See M6.5 section below for the task breakdown.
 - [ ] T-0106 Org switcher UI + `setActiveOrg`; resolves `tenant_id` for the request.  (FR-PLAT-02)
 - [ ] T-0107 Seed script: tenants Hotel / IT / Legal + users + roles.  (Acceptance §1)
 
@@ -96,6 +96,13 @@
   **Reproducibility:** 2 confirmed prod occurrences on 2026-07-15 (runs `2d54e3e3`, `5c8749d4` — real Voyage embeds, 0 `agent:*:embed` ledger rows in the run tx), deterministic under the 07d7cdb array-param bug. Post-07d7cdb it is non-deterministic but real: any transient retrieval failure (pooler timeout, DB blip) after a successful embed reproduces it.
   **Severity: LOW (S3)** — cost under-reporting of query-time embeds (~$2e-7/occurrence) + marginal weakening of the daily token rate limit. No security or tenant-isolation impact; fails in the platform's favor billing-wise but against observability.
   **Disposition: fixed (trivial, self-contained)** — `resolveGrounding` now has separate failure domains: retrieve failure preserves `emb.usage` (both run-tx paths already ledger it) and records a distinct step `skipped: 'retrieval failed'` instead of mislabeling it as provider unavailability. Contract test updated to pin the billable-usage survival.
+
+## M6.5 — Real Authentication (T-0105, ADR-006)  — see 0009-real-auth.md
+- [ ] T-1051 Fase A: repo audit (auth code, `demo-user` sites, spec conflicts) + confirmed prod exposure probe. Reported to CTO before any architecture decision.
+- [ ] T-1052 Fase B: spec 0009 + ADR-006 (Auth.js v5 + Entra ID on existing `hub.user`/`membership`/`role`) + migration 012 (`hub.session`, `hub.account`, `user.provider`/`provider_account_id`) + Entra ID app registration instructions.
+- [ ] T-1053 Fase C: Auth.js login flow (Entra ID OIDC) + `getSession()` rewritten to resolve real permissions via `hub.membership`, deny-by-default; every `actorId`/`created_by` write repointed from `demo-user`; cross-tenant rejection test (closes the Fase A exposure).
+- [ ] T-1054 Fase D: cutover plan + rollback plan presented — **executed only after explicit CTO confirmation**.
+- [ ] T-1055 Fase E: RUNBOOK (add tenant/IdP, diagnose broken login, emergency rollback) + `pnpm verify` green with `hub.session`/`hub.account` in rls-check (documented non-`@tenant`).
 
 ## M7 — Admin / settings / billing / integrations
 - [ ] T-0701 Users & Roles & Permissions admin UI (RBAC editor).

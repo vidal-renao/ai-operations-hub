@@ -28,6 +28,14 @@ const TENANT_TABLES = [
   'knowledge_source', 'document',
 ] as const;
 
+/**
+ * NOT `@tenant` (T-0105, ADR-006 §4) — a session/account belongs to a user, not a
+ * single tenant. RLS is enabled for defense in depth but the applicable policy is
+ * `service_role_only` (`USING (false)`), not `tenant_isolation`. Asserted separately
+ * so these never get miscounted as tables "missing tenant isolation".
+ */
+const SERVICE_ROLE_ONLY_TABLES = ['account', 'session'] as const;
+
 const DATABASE_URL = process.env['DATABASE_URL'];
 
 if (!DATABASE_URL) {
@@ -105,6 +113,48 @@ async function checkSchema(): Promise<void> {
   }
 }
 
+async function checkServiceRoleOnly(): Promise<void> {
+  console.log('\n[service-role-only tables — not @tenant]');
+
+  for (const table of SERVICE_ROLE_ONLY_TABLES) {
+    const rows = await sql<{ relrowsecurity: boolean; relforcerowsecurity: boolean }[]>`
+      SELECT relrowsecurity, relforcerowsecurity
+      FROM   pg_class c
+      JOIN   pg_namespace n ON n.oid = c.relnamespace
+      WHERE  n.nspname = ${SCHEMA}
+      AND    c.relname = ${table}
+    `;
+
+    if (rows.length === 0) {
+      fail(`hub.${table} — table not found (run migrations first)`);
+      continue;
+    }
+
+    const row = rows[0]!;
+    if (!row.relrowsecurity || !row.relforcerowsecurity) {
+      fail(`hub.${table} — ENABLE + FORCE RLS required even for service-role-only tables`);
+    } else {
+      pass(`hub.${table} — ENABLE + FORCE RLS`);
+    }
+
+    const policies = await sql<{ policyname: string; qual: string | null }[]>`
+      SELECT policyname, qual::text
+      FROM   pg_policies
+      WHERE  schemaname = ${SCHEMA}
+      AND    tablename  = ${table}
+      AND    policyname = 'service_role_only'
+    `;
+
+    if (policies.length === 0) {
+      fail(`hub.${table} — service_role_only policy missing`);
+    } else if (policies[0]!.qual !== 'false') {
+      fail(`hub.${table} — service_role_only policy does not deny-all (expected USING (false))`);
+    } else {
+      pass(`hub.${table} — service_role_only policy present (USING (false))`);
+    }
+  }
+}
+
 async function crossTenantRedTeam(): Promise<void> {
   console.log('\n[cross-tenant red-team]');
 
@@ -159,6 +209,7 @@ async function main(): Promise<void> {
 
   try {
     await checkSchema();
+    await checkServiceRoleOnly();
     await crossTenantRedTeam();
   } finally {
     await sql.end();

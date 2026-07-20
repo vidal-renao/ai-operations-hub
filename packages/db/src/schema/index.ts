@@ -2,6 +2,9 @@ export { hubSchema, organization } from './organization.js';
 export type { Organization, NewOrganization } from './organization.js';
 
 export { user } from './user.js';
+
+export { account, session } from './auth.js';
+export type { Account, NewAccount, Session, NewSession } from './auth.js';
 export type { User, NewUser } from './user.js';
 
 export { role } from './role.js';
