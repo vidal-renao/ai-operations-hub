@@ -38,3 +38,11 @@ export {
   createAgentRun, listAgentRuns, getAgentRunStats,
 } from './queries/agent.js';
 export type { AgentRunStats } from './queries/agent.js';
+
+export {
+  listTenantMembers, listTenantRoles, createTenantRole, updateTenantRole, deleteTenantRole,
+  addRegisteredUserMembership, updateMembership, countOtherActiveOwners,
+  getOrganizationSettings, upsertOrganizationSettings, updateOrganizationProfile,
+  listApiKeys, insertApiKey, revokeApiKey, findActiveApiKeyByHash, touchApiKey,
+} from './queries/platform.js';
+export type { TenantMemberRow } from './queries/platform.js';
