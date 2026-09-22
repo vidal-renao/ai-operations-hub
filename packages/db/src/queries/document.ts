@@ -59,3 +59,7 @@ export async function updateDocumentPipeline(
     .returning();
   return rows[0];
 }
+
+export async function listKnowledgeSources(db: HubDb, tenantId: string): Promise<KnowledgeSource[]> {
+  return db.select().from(knowledgeSource).where(eq(knowledgeSource.tenantId, tenantId));
+}
