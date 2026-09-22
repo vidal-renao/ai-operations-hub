@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import {
+import { isLocale, LOCALE_COOKIE, localeCookieOptions } from '@/lib/locale';
   ACCESS_COOKIE,
   REFRESH_COOKIE,
   authCookieOptions,
@@ -47,6 +48,7 @@ export async function POST(req: Request): Promise<Response> {
         result.session.refresh_token,
         authCookieOptions(60 * 60 * 24 * 30),
       );
+      response.cookies.set(LOCALE_COOKIE, locale, localeCookieOptions());
       return response;
     }
 

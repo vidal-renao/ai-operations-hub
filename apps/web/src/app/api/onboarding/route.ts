@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { hubConfig } from '@hub/core';
 import { createOrganizationForUser } from '@hub/db';
 import { getSession } from '@/lib/auth';
+import { LOCALE_COOKIE, localeCookieOptions } from '@/lib/locale';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,7 +47,9 @@ export async function POST(req: Request): Promise<Response> {
       activeModules: template.defaultModules,
       locale,
     });
-    return NextResponse.json(result, { status: 201 });
+    const response = NextResponse.json(result, { status: 201 });
+    response.cookies.set(LOCALE_COOKIE, locale, localeCookieOptions());
+    return response;
   } catch (error) {
     const message = error instanceof Error ? error.message : '';
     if (/unique|duplicate/i.test(message)) {

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import {
+import { isLocale, LOCALE_COOKIE, localeCookieOptions } from '@/lib/locale';
   ACCESS_COOKIE,
   REFRESH_COOKIE,
   authCookieOptions,
@@ -42,7 +43,7 @@ export async function POST(req: Request): Promise<Response> {
 
   try {
     const session = await refreshAuthSession(body.refreshToken);
-    await getAuthUser(session.access_token);
+    const user = await getAuthUser(session.access_token);
 
     const response = NextResponse.json({ ok: true });
     response.cookies.set(ACCESS_COOKIE, session.access_token, authCookieOptions(session.expires_in));
@@ -51,6 +52,8 @@ export async function POST(req: Request): Promise<Response> {
       session.refresh_token,
       authCookieOptions(60 * 60 * 24 * 30),
     );
+    const preferred = user.user_metadata?.['locale'];
+    if (isLocale(preferred)) response.cookies.set(LOCALE_COOKIE, preferred, localeCookieOptions());
     return response;
   } catch {
     return NextResponse.json({ error: 'invalid_session' }, { status: 401 });
