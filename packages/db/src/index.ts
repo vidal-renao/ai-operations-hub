@@ -3,6 +3,15 @@ export { withTenant, requireTenantId, getDb } from './client.js';
 export type { HubDb } from './client.js';
 export { getOrganizationBySlug, updateOrganizationModules } from './queries/organization.js';
 export {
+  upsertHubUserFromAuth,
+  findHubUserByAuthId,
+  listUserTenantAccess,
+  getUserTenantAccess,
+  createOrganizationForUser,
+  setUserLocale,
+} from './queries/auth.js';
+export type { AuthUserInput, UserTenantAccess } from './queries/auth.js';
+export {
   listTickets, getTicket, createTicket, updateTicket,
   listAssets, createAsset,
   listComments, addComment,
