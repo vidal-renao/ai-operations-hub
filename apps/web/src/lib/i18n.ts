@@ -1,21 +1,35 @@
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import en from '../../messages/en.json';
 import es from '../../messages/es.json';
+import de from '../../messages/de.json';
 
 type Messages = typeof en;
-type Locale = 'en' | 'es';
+export type Locale = 'en' | 'es' | 'de';
+export const LOCALE_COOKIE = 'hub_locale';
 
-const catalog: Record<Locale, Messages> = { en, es };
+const catalog: Record<Locale, Messages> = { en, es, de };
 
-function detectLocale(acceptLanguage: string | null): Locale {
-  if (!acceptLanguage) return 'en';
-  return acceptLanguage.toLowerCase().startsWith('es') ? 'es' : 'en';
+export function normalizeLocale(value: string | null | undefined): Locale | null {
+  if (!value) return null;
+  const primary = value.trim().toLowerCase().split(/[-_]/)[0];
+  return primary === 'en' || primary === 'es' || primary === 'de' ? primary : null;
 }
 
-/**
- * Pure: resolve a dot-separated key within a pre-selected namespace object.
- * Exported for unit testing without Next.js runtime.
- */
+function detectHeaderLocale(acceptLanguage: string | null): Locale {
+  if (!acceptLanguage) return 'en';
+  const ordered = acceptLanguage
+    .split(',')
+    .map((part) => part.trim().split(';')[0] ?? '')
+    .map(normalizeLocale)
+    .filter((value): value is Locale => value !== null);
+  return ordered[0] ?? 'en';
+}
+
+async function resolveRequestLocale(): Promise<Locale> {
+  const [cookieStore, hdrs] = await Promise.all([cookies(), headers()]);
+  return normalizeLocale(cookieStore.get(LOCALE_COOKIE)?.value) ?? detectHeaderLocale(hdrs.get('accept-language'));
+}
+
 export function resolveKey(ns: Record<string, unknown>, key: string): string {
   const parts = key.split('.');
   let cur: unknown = ns;
@@ -26,10 +40,6 @@ export function resolveKey(ns: Record<string, unknown>, key: string): string {
   return typeof cur === 'string' ? cur : '';
 }
 
-/**
- * Pure: walk a dot-separated namespace path and return the sub-object.
- * Exported for unit testing without Next.js runtime.
- */
 export function getNamespace(
   messages: Record<string, unknown>,
   namespace: string,
@@ -46,7 +56,6 @@ export function getNamespace(
   return ns;
 }
 
-/** Pure translation helper — usable in tests and server utilities without next/headers. */
 export function translateFrom(
   messages: Record<string, unknown>,
   namespace: string,
@@ -55,35 +64,18 @@ export function translateFrom(
   return resolveKey(getNamespace(messages, namespace), key);
 }
 
-/** The catalog, exported for tests. */
 export const i18nCatalog: Record<Locale, Record<string, unknown>> = catalog as Record<
   Locale,
   Record<string, unknown>
 >;
 
-/**
- * Server-only. Returns a typed translation getter for the given namespace.
- * Locale is inferred from the Accept-Language header.
- *
- * Usage: const t = await getTranslations('itsm.tickets');
- *        t('status.open')  →  "Open" | "Abierto"
- */
 export async function getTranslations(namespace: string): Promise<(key: string) => string> {
-  const hdrs = await headers();
-  const locale = detectLocale(hdrs.get('accept-language'));
-  const messages = catalog[locale] as Record<string, unknown>;
-
-  const ns = getNamespace(messages as Record<string, unknown>, namespace);
+  const locale = await resolveRequestLocale();
+  const ns = getNamespace(catalog[locale] as Record<string, unknown>, namespace);
   return (key: string) => resolveKey(ns, key);
 }
 
-/**
- * Server-only. Returns the raw (nested) message object for a namespace so an
- * RSC can pass it to a client component as a serializable prop. Client side,
- * use msg() from '@/lib/i18n-client' to look keys up.
- */
 export async function getMessages(namespace: string): Promise<Record<string, unknown>> {
-  const hdrs = await headers();
-  const locale = detectLocale(hdrs.get('accept-language'));
+  const locale = await resolveRequestLocale();
   return getNamespace(catalog[locale] as Record<string, unknown>, namespace);
 }

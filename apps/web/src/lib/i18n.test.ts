@@ -93,7 +93,7 @@ describe('i18n catalog smoke', () => {
     });
   });
 
-  for (const locale of ['en', 'es'] as const) {
+  for (const locale of ['en', 'es', 'de'] as const) {
     describe(`locale: ${locale}`, () => {
       for (const { ns, key } of REQUIRED_KEYS) {
         it(`${ns} → ${key}`, () => {
