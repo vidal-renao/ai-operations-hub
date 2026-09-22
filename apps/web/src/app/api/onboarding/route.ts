@@ -1,0 +1,57 @@
+import { NextResponse } from 'next/server';
+import { hubConfig } from '@hub/core';
+import { createOrganizationForUser } from '@hub/db';
+import { getSession } from '@/lib/auth';
+
+export const dynamic = 'force-dynamic';
+
+const LOCALES = new Set(['en', 'es', 'de']);
+
+function slugify(value: string): string {
+  return value
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 63);
+}
+
+export async function POST(req: Request): Promise<Response> {
+  const session = await getSession();
+  if (!session) return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+  if (session.memberships.length > 0) {
+    return NextResponse.json({ error: 'User already belongs to an organization' }, { status: 409 });
+  }
+
+  const form = await req.formData();
+  const name = String(form.get('name') ?? '').trim();
+  const industry = String(form.get('industry') ?? '');
+  const localeRaw = String(form.get('locale') ?? 'en');
+  const locale = LOCALES.has(localeRaw) ? (localeRaw as 'en' | 'es' | 'de') : 'en';
+  const template = hubConfig.industryTemplates.templates.find((item) => item.id === industry);
+  const slug = slugify(name);
+
+  if (name.length < 2 || name.length > 120 || !slug || !template) {
+    return NextResponse.json({ error: 'Invalid organization details' }, { status: 400 });
+  }
+
+  try {
+    const result = await createOrganizationForUser({
+      userId: session.actorId,
+      name,
+      slug,
+      industry: template.id,
+      activeModules: template.defaultModules,
+      locale,
+    });
+    return NextResponse.json(result, { status: 201 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '';
+    if (/unique|duplicate/i.test(message)) {
+      return NextResponse.json({ error: 'That organization name is already in use.' }, { status: 409 });
+    }
+    return NextResponse.json({ error: 'Could not create the organization' }, { status: 500 });
+  }
+}
