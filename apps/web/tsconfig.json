@@ -28,6 +28,7 @@
     "src",
     "messages/en.json",
     "messages/es.json",
+    "messages/de.json",
     ".next/types/**/*.ts"
   ],
   "exclude": [
