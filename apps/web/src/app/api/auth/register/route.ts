@@ -5,7 +5,7 @@ import {
   authCookieOptions,
   signUpWithPassword,
 } from '@/lib/auth-api';
-import { isLocale, LOCALE_COOKIE, localeCookieOptions } from '@/lib/locale';
+import { LOCALE_COOKIE, localeCookieOptions } from '@/lib/locale';
 
 export const dynamic = 'force-dynamic';
 
