@@ -3,8 +3,15 @@ import { validateGraph } from '@hub/workflow';
 import { documentRouter, systemWorkflowGraph } from './document.js';
 import type { TrpcContext } from '../context.js';
 
+const TEST_TENANT_ID = '00000000-0000-4000-8000-000000000001';
+
 function caller(permissions: string[]): ReturnType<typeof documentRouter.createCaller> {
-  const ctx: TrpcContext = { tenantSlug: 'novatech-msp', userPermissions: permissions, actorId: 'test-user' };
+  const ctx: TrpcContext = {
+    tenantSlug: 'novatech-msp',
+    tenantId: TEST_TENANT_ID,
+    userPermissions: permissions,
+    actorId: 'test-user',
+  };
   return documentRouter.createCaller(ctx);
 }
 
@@ -24,6 +31,12 @@ describe('document router — permission gates (deny by default)', () => {
     await expect(
       c.reprocess({ tenantSlug: 'novatech-msp', id: '00000000-0000-4000-8000-000000000000' }),
     ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+
+  it('rejects a mismatched client tenant selector before any database access', async () => {
+    const c = caller(['docs.view']);
+    await expect(c.list({ tenantSlug: 'lex-partners-legal' }))
+      .rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 });
 
