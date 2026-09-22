@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getOrganizationBySlug, withTenant, listTickets } from '@hub/db';
 import { getTranslations } from '@/lib/i18n';
+import { requireTenantPermission } from '@/lib/authorization';
 
 interface Props {
   params: Promise<{ tenantSlug: string }>;
@@ -24,6 +25,7 @@ const PRIORITY_COLORS: Record<string, string> = {
 
 export default async function TicketListPage({ params, searchParams }: Props) {
   const { tenantSlug } = await params;
+  await requireTenantPermission(tenantSlug, 'itsm.ticket.view');
   const { status, priority } = await searchParams;
 
   const [t, org] = await Promise.all([

@@ -3,6 +3,7 @@ import { getOrganizationBySlug } from '@hub/db';
 import { getTranslations } from '@/lib/i18n';
 import { TrpcProvider } from '@/lib/trpc/provider';
 import { TicketForm } from '@/components/itsm/ticket-form';
+import { requireTenantPermission } from '@/lib/authorization';
 
 interface Props {
   params: Promise<{ tenantSlug: string }>;
@@ -10,6 +11,7 @@ interface Props {
 
 export default async function NewTicketPage({ params }: Props) {
   const { tenantSlug } = await params;
+  await requireTenantPermission(tenantSlug, 'itsm.ticket.create');
   const [t, org] = await Promise.all([
     getTranslations('itsm.tickets'),
     getOrganizationBySlug(tenantSlug),

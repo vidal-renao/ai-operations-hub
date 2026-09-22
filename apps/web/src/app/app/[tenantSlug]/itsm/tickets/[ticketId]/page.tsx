@@ -6,6 +6,7 @@ import { TrpcProvider } from '@/lib/trpc/provider';
 import { TicketForm } from '@/components/itsm/ticket-form';
 import { CommentThread } from '@/components/itsm/comment-thread';
 import { SummarizeButton } from '@/components/copilot/summarize-button';
+import { requireTenantPermission } from '@/lib/authorization';
 
 interface Props {
   params: Promise<{ tenantSlug: string; ticketId: string }>;
@@ -20,6 +21,7 @@ const STATUS_COLORS: Record<string, string> = {
 
 export default async function TicketDetailPage({ params }: Props) {
   const { tenantSlug, ticketId } = await params;
+  await requireTenantPermission(tenantSlug, 'itsm.ticket.view');
   const [t, org] = await Promise.all([
     getTranslations('itsm.tickets'),
     getOrganizationBySlug(tenantSlug),

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getOrganizationBySlug, withTenant, getDashboardMetrics, listAuditLog } from '@hub/db';
+import { requireTenantPermission } from '@/lib/authorization';
 
 interface DashboardPageProps {
   params: Promise<{ tenantSlug: string }>;
@@ -22,6 +23,7 @@ function relTime(d: Date): string {
 
 export default async function DashboardPage({ params }: DashboardPageProps): Promise<React.ReactElement> {
   const { tenantSlug } = await params;
+  await requireTenantPermission(tenantSlug, 'platform.dashboard.view');
   const org = await getOrganizationBySlug(tenantSlug);
   if (!org) notFound();
 

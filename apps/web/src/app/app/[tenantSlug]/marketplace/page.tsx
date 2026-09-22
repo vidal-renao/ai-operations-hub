@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { hubConfig } from '@hub/core';
 import { getOrganizationBySlug } from '@/lib/db';
 import { toggleModuleAction } from './actions';
+import { requireTenantPermission } from '@/lib/authorization';
 
 interface MarketplacePageProps {
   params: Promise<{ tenantSlug: string }>;
@@ -9,6 +10,7 @@ interface MarketplacePageProps {
 
 export default async function MarketplacePage({ params }: MarketplacePageProps) {
   const { tenantSlug } = await params;
+  await requireTenantPermission(tenantSlug, 'platform.marketplace.manage');
   const tenant = await getOrganizationBySlug(tenantSlug);
   if (!tenant) notFound();
 

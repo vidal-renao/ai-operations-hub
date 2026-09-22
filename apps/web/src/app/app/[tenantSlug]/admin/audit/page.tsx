@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getOrganizationBySlug, withTenant, listAuditLog } from '@hub/db';
+import { requireTenantPermission } from '@/lib/authorization';
 
 interface Props {
   params: Promise<{ tenantSlug: string }>;
@@ -12,6 +13,7 @@ const PAGE_SIZE = 50;
 /** Read-only, tenant-scoped audit trail (FR-IMP-05). Gated by platform.audit.view. */
 export default async function AuditLogPage({ params, searchParams }: Props): Promise<React.ReactElement> {
   const { tenantSlug } = await params;
+  await requireTenantPermission(tenantSlug, 'platform.audit.view');
   const { page: pageRaw } = await searchParams;
   const page = Math.max(0, Number.parseInt(pageRaw ?? '0', 10) || 0);
 
