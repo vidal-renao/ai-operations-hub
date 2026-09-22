@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import {
-import { isLocale, LOCALE_COOKIE, localeCookieOptions } from '@/lib/locale';
   ACCESS_COOKIE,
   REFRESH_COOKIE,
   authCookieOptions,
   signUpWithPassword,
 } from '@/lib/auth-api';
+import { isLocale, LOCALE_COOKIE, localeCookieOptions } from '@/lib/locale';
 
 export const dynamic = 'force-dynamic';
 
