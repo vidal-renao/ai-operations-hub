@@ -44,5 +44,6 @@ export {
   addRegisteredUserMembership, updateMembership, countOtherActiveOwners,
   getOrganizationSettings, upsertOrganizationSettings, updateOrganizationProfile,
   listApiKeys, insertApiKey, revokeApiKey, findActiveApiKeyByHash, touchApiKey,
+  consumeApiRateLimit, searchTenantContent,
 } from './queries/platform.js';
-export type { TenantMemberRow } from './queries/platform.js';
+export type { TenantMemberRow, TenantSearchResult } from './queries/platform.js';

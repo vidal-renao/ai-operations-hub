@@ -1,8 +1,8 @@
-import { and, eq, ne } from 'drizzle-orm';
+import { and, desc, eq, ilike, ne, or, sql } from 'drizzle-orm';
 import type { HubDb } from '../client.js';
 import { getDb } from '../client.js';
 import {
-  apiKey, membership, organization, organizationSettings, role, user,
+  apiKey, embedding, itsmTicket, membership, organization, organizationSettings, role, user,
   type ApiKey, type OrganizationSettings,
 } from '../schema/index.js';
 
@@ -256,4 +256,92 @@ export async function findActiveApiKeyByHash(keyHash: string): Promise<ApiKey | 
 export async function touchApiKey(id: string): Promise<void> {
   const db = getDb();
   await db.update(apiKey).set({ lastUsedAt: new Date(), updatedAt: new Date() }).where(eq(apiKey.id, id));
+}
+
+export async function consumeApiRateLimit(
+  db: HubDb,
+  tenantId: string,
+  apiKeyId: string,
+  limit = 60,
+): Promise<{ allowed: boolean; remaining: number }> {
+  const rows = (await db.execute(sql`
+    INSERT INTO hub.api_rate_limit (tenant_id, api_key_id, window_start, request_count)
+    VALUES (${tenantId}::uuid, ${apiKeyId}::uuid, date_trunc('minute', now()), 1)
+    ON CONFLICT (api_key_id, window_start)
+    DO UPDATE SET request_count = hub.api_rate_limit.request_count + 1
+    RETURNING request_count
+  `)) as Array<Record<string, unknown>>;
+  const count = Number(rows[0]?.['request_count'] ?? limit + 1);
+  return { allowed: count <= limit, remaining: Math.max(0, limit - count) };
+}
+
+export interface TenantSearchResult {
+  type: 'ticket' | 'document';
+  id: string;
+  title: string;
+  excerpt: string;
+  href: string | null;
+}
+
+export async function searchTenantContent(
+  db: HubDb,
+  tenantId: string,
+  query: string,
+  options: { tickets: boolean; documents: boolean; limit?: number },
+): Promise<TenantSearchResult[]> {
+  const value = query.trim();
+  if (!value) return [];
+  const limit = Math.min(Math.max(options.limit ?? 20, 1), 50);
+  const results: TenantSearchResult[] = [];
+
+  if (options.tickets) {
+    const tickets = await db
+      .select()
+      .from(itsmTicket)
+      .where(and(
+        eq(itsmTicket.tenantId, tenantId),
+        or(
+          ilike(itsmTicket.ticketNumber, `%${value}%`),
+          ilike(itsmTicket.title, `%${value}%`),
+          ilike(itsmTicket.description, `%${value}%`),
+        ),
+      ))
+      .orderBy(desc(itsmTicket.updatedAt))
+      .limit(limit);
+
+    for (const ticket of tickets) {
+      results.push({
+        type: 'ticket',
+        id: ticket.id,
+        title: `${ticket.ticketNumber} — ${ticket.title}`,
+        excerpt: ticket.description?.slice(0, 220) ?? '',
+        href: `/itsm/tickets/${ticket.id}`,
+      });
+    }
+  }
+
+  if (options.documents && results.length < limit) {
+    const chunks = await db
+      .select()
+      .from(embedding)
+      .where(and(
+        eq(embedding.tenantId, tenantId),
+        eq(embedding.sourceType, 'document'),
+        ilike(embedding.content, `%${value}%`),
+      ))
+      .orderBy(desc(embedding.createdAt))
+      .limit(limit - results.length);
+
+    for (const chunk of chunks) {
+      results.push({
+        type: 'document',
+        id: chunk.sourceId,
+        title: 'Document knowledge',
+        excerpt: chunk.content.slice(0, 220),
+        href: '/documents',
+      });
+    }
+  }
+
+  return results.slice(0, limit);
 }
