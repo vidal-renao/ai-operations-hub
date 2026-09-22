@@ -1,20 +1,34 @@
+import { TRPCError } from '@trpc/server';
 import { getSession } from '@/lib/auth';
 
 export interface TrpcContext {
-  tenantSlug:      string;
+  tenantSlug: string;
+  tenantId: string;
   userPermissions: readonly string[];
-  // actorId will be the authenticated user's ID once T-0105 (SSO) is done.
-  actorId:         string;
+  actorId: string;
 }
 
-/** Creates a tRPC context from a fetch Request.
- *  Reads x-tenant-slug from headers; authorization comes from the single `getSession()` seam.
+/**
+ * Creates authenticated tRPC context.
+ * x-tenant-slug is only a requested workspace selector; getSession proves membership server-side.
  */
-export function createContext(req: Request): TrpcContext {
-  const tenantSlug = req.headers.get('x-tenant-slug') ?? '';
-  const session = getSession({ tenantSlug });
+export async function createContext(req: Request): Promise<TrpcContext> {
+  const tenantSlug = req.headers.get('x-tenant-slug')?.trim() ?? '';
+  if (!tenantSlug) {
+    throw new TRPCError({ code: 'BAD_REQUEST', message: 'Tenant context is required' });
+  }
+
+  const session = await getSession({ tenantSlug });
+  if (!session) {
+    throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Authentication required' });
+  }
+  if (!session.tenantAuthorized || !session.tenantId) {
+    throw new TRPCError({ code: 'FORBIDDEN', message: 'No membership for this organization' });
+  }
+
   return {
     tenantSlug,
+    tenantId: session.tenantId,
     userPermissions: session.permissions,
     actorId: session.actorId,
   };

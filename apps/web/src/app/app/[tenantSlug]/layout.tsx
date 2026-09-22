@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { Sidebar } from '@/components/sidebar';
 import { resolveNavigation } from '@hub/modules';
 import { hubConfig } from '@hub/core';
@@ -13,16 +13,19 @@ interface TenantLayoutProps {
 
 export default async function TenantLayout({ children, params }: TenantLayoutProps) {
   const { tenantSlug } = await params;
+  const session = await getSession({ tenantSlug });
+
+  if (!session) {
+    redirect(`/login?next=${encodeURIComponent(`/app/${tenantSlug}/dashboard`)}`);
+  }
+  if (!session.tenantAuthorized) notFound();
+
   const tenant = await getOrganizationBySlug(tenantSlug);
-
   if (!tenant) notFound();
-
-  // Authorization comes from the single getSession() seam (demo owner until T-0105 SSO).
-  const { permissions: userPermissions } = getSession({ tenantSlug });
 
   const sections = resolveNavigation({
     activeModules: tenant.activeModules,
-    userPermissions,
+    userPermissions: session.permissions,
     config: hubConfig,
   });
 

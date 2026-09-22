@@ -1,37 +1,74 @@
-/**
- * The single authorization seam (FR-HARD-03).
- *
- * ┌─────────────────────────────────────────────────────────────────────────────┐
- * │  DEMO MODE — this is the ONLY place demo owner permissions are produced.      │
- * │  Every caller (tRPC context, tenant layout) goes through getSession().        │
- * │  Landing real SSO / per-user RBAC (T-0105) is a change to THIS function only. │
- * └─────────────────────────────────────────────────────────────────────────────┘
- *
- * Until SSO lands, the app is protected at the edge by the access gate
- * (`apps/web/src/middleware.ts`); inside the gate every request is treated as the tenant
- * owner (`['*']`). Do not reconstruct `['*']` anywhere else — grep for it and you should find
- * only this file. When T-0105 arrives, resolve the real user from the session cookie / IdP here
- * and return their actual permission set; no call site changes.
- */
+import { cookies } from 'next/headers';
+import {
+  findHubUserByAuthId,
+  listUserTenantAccess,
+  upsertHubUserFromAuth,
+  type UserTenantAccess,
+} from '@hub/db';
+import { ACCESS_COOKIE, getAuthUser } from './auth-api';
 
 export interface Session {
-  /** Stable id of the acting principal; written to the audit log. */
   actorId: string;
-  /** The caller's effective permission set (see `config/rbac.json`). */
+  email: string;
+  locale: string;
   permissions: readonly string[];
-  /** Tenant the session is scoped to, when known at the call site. */
   tenantSlug?: string | undefined;
+  tenantId?: string | undefined;
+  tenantAuthorized: boolean;
+  memberships: readonly UserTenantAccess[];
 }
 
 export interface GetSessionOptions {
   tenantSlug?: string | undefined;
 }
 
-/** Resolves the current session. DEMO: always the tenant owner until T-0105 (SSO). */
-export function getSession(opts: GetSessionOptions = {}): Session {
+/**
+ * Single authentication + authorization seam.
+ *
+ * Identity is verified by Supabase Auth. Tenant authority comes only from hub.membership/hub.role.
+ * A client slug is a selector, never proof of access.
+ */
+export async function getSession(opts: GetSessionOptions = {}): Promise<Session | null> {
+  const store = await cookies();
+  const accessToken = store.get(ACCESS_COOKIE)?.value;
+  if (!accessToken) return null;
+
+  let identity;
+  try {
+    identity = await getAuthUser(accessToken);
+  } catch {
+    return null;
+  }
+
+  if (!identity.id || !identity.email) return null;
+
+  let hubUser = await findHubUserByAuthId(identity.id);
+  if (!hubUser) {
+    const metadata = identity.user_metadata ?? {};
+    hubUser = await upsertHubUserFromAuth({
+      authUserId: identity.id,
+      email: identity.email,
+      name: typeof metadata['full_name'] === 'string' ? metadata['full_name'] : null,
+      locale:
+        metadata['locale'] === 'es' || metadata['locale'] === 'de' || metadata['locale'] === 'en'
+          ? metadata['locale']
+          : 'en',
+    });
+  }
+
+  const memberships = await listUserTenantAccess(hubUser.id);
+  const selected = opts.tenantSlug
+    ? memberships.find((m) => m.tenantSlug === opts.tenantSlug)
+    : undefined;
+
   return {
-    actorId: 'demo-user',
-    permissions: ['*'],
-    tenantSlug: opts.tenantSlug,
+    actorId: hubUser.id,
+    email: hubUser.email,
+    locale: hubUser.locale,
+    permissions: selected?.permissions ?? [],
+    tenantSlug: selected?.tenantSlug,
+    tenantId: selected?.tenantId,
+    tenantAuthorized: opts.tenantSlug ? Boolean(selected) : true,
+    memberships,
   };
 }
