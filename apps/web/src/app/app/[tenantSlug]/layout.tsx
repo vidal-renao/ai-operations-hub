@@ -31,7 +31,16 @@ export default async function TenantLayout({ children, params }: TenantLayoutPro
 
   return (
     <div className="flex min-h-screen">
-      <Sidebar sections={sections} tenantSlug={tenantSlug} tenantName={tenant.name} locale={session.locale === 'es' || session.locale === 'de' ? session.locale : 'en'} />
+      <Sidebar
+        sections={sections}
+        tenantSlug={tenantSlug}
+        tenantName={tenant.name}
+        locale={session.locale === 'es' || session.locale === 'de' ? session.locale : 'en'}
+        memberships={session.memberships.map((membership) => ({
+          tenantSlug: membership.tenantSlug,
+          tenantName: membership.tenantName,
+        }))}
+      />
       <main className="flex-1 bg-surface overflow-auto min-h-screen">
         {children}
       </main>

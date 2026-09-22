@@ -3,15 +3,17 @@ import type { NavSection } from '@hub/modules';
 import { NavIcon } from './nav-icon';
 import { LocaleSwitcher } from './locale-switcher';
 import type { Locale } from '@/lib/locale';
+import { OrganizationSwitcher } from './organization-switcher';
 
 interface SidebarProps {
   sections: NavSection[];
   tenantSlug: string;
   tenantName: string;
   locale: Locale;
+  memberships: readonly { tenantSlug: string; tenantName: string }[];
 }
 
-export function Sidebar({ sections, tenantSlug, tenantName, locale }: SidebarProps) {
+export function Sidebar({ sections, tenantSlug, tenantName, locale, memberships }: SidebarProps) {
   return (
     <nav
       className="w-60 min-h-screen bg-ink flex flex-col shrink-0"
@@ -23,6 +25,7 @@ export function Sidebar({ sections, tenantSlug, tenantName, locale }: SidebarPro
           {tenantName}
         </span>
         <span className="text-hub-slate-400 text-small">AI Operations Hub</span>
+        <OrganizationSwitcher current={tenantSlug} memberships={memberships} />
       </div>
 
       {/* Sections */}
