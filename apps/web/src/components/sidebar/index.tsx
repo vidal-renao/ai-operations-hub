@@ -1,14 +1,17 @@
 import Link from 'next/link';
 import type { NavSection } from '@hub/modules';
 import { NavIcon } from './nav-icon';
+import { LocaleSwitcher } from './locale-switcher';
+import type { Locale } from '@/lib/locale';
 
 interface SidebarProps {
   sections: NavSection[];
   tenantSlug: string;
   tenantName: string;
+  locale: Locale;
 }
 
-export function Sidebar({ sections, tenantSlug, tenantName }: SidebarProps) {
+export function Sidebar({ sections, tenantSlug, tenantName, locale }: SidebarProps) {
   return (
     <nav
       className="w-60 min-h-screen bg-ink flex flex-col shrink-0"
@@ -43,6 +46,13 @@ export function Sidebar({ sections, tenantSlug, tenantName }: SidebarProps) {
             ))}
           </div>
         ))}
+      </div>
+
+      <div className="border-t border-sidebar-active px-4 py-3">
+        <LocaleSwitcher locale={locale} />
+        <form method="post" action="/api/auth/logout" className="mt-2">
+          <button type="submit" className="text-small text-hub-slate-400 hover:text-white">Sign out</button>
+        </form>
       </div>
     </nav>
   );
