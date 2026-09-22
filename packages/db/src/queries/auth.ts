@@ -1,6 +1,6 @@
 import { and, eq, sql as drizzleSql } from 'drizzle-orm';
 import { getDb } from '../client.js';
-import { organization, membership, role, user } from '../schema/index.js';
+import { auditLog, organization, membership, role, user } from '../schema/index.js';
 
 export interface AuthUserInput {
   authUserId: string;
@@ -126,7 +126,7 @@ export async function createOrganizationForUser(input: {
 
     if (!org) throw new Error('organization insert failed');
 
-    // FORCE RLS applies to role/membership, so establish tenant context inside the same tx.
+    // FORCE RLS applies to role/membership/audit_log, so establish tenant context in this tx.
     await tx.execute(drizzleSql`SELECT set_config('app.tenant_id', ${org.id}, true)`);
 
     const [ownerRole] = await tx
@@ -147,6 +147,15 @@ export async function createOrganizationForUser(input: {
       .update(user)
       .set({ locale: input.locale, updatedAt: new Date() })
       .where(eq(user.id, input.userId));
+
+    await tx.insert(auditLog).values({
+      tenantId: org.id,
+      actorId: input.userId,
+      action: 'organization.create',
+      entityType: 'organization',
+      entityId: org.id,
+      payload: { industry: input.industry, activeModules: input.activeModules },
+    });
 
     return { tenantId: org.id, tenantSlug: org.slug };
   });
