@@ -4,6 +4,7 @@ import { getOrganizationBySlug, withTenant, listWorkflows } from '@hub/db';
 import { getTranslations } from '@/lib/i18n';
 import { TrpcProvider } from '@/lib/trpc/provider';
 import { InstallReferenceButton } from '@/components/workflows/install-reference-button';
+import { requireTenantPermission } from '@/lib/authorization';
 
 interface Props {
   params: Promise<{ tenantSlug: string }>;
@@ -17,6 +18,7 @@ const STATUS_STYLES: Record<string, string> = {
 
 export default async function WorkflowsPage({ params }: Props) {
   const { tenantSlug } = await params;
+  await requireTenantPermission(tenantSlug, 'ai.workflows.manage');
   const [t, org] = await Promise.all([
     getTranslations('workflows'),
     getOrganizationBySlug(tenantSlug),

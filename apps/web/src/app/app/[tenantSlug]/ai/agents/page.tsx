@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getOrganizationBySlug, withTenant, listAgents } from '@hub/db';
 import { getTranslations } from '@/lib/i18n';
+import { requireTenantPermission } from '@/lib/authorization';
 
 interface Props {
   params: Promise<{ tenantSlug: string }>;
@@ -15,6 +16,7 @@ const STATUS_STYLES: Record<string, string> = {
 
 export default async function AgentsPage({ params }: Props): Promise<React.ReactElement> {
   const { tenantSlug } = await params;
+  await requireTenantPermission(tenantSlug, 'ai.agents.manage');
   const [t, org] = await Promise.all([
     getTranslations('agents'),
     getOrganizationBySlug(tenantSlug),
