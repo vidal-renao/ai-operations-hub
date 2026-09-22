@@ -3,17 +3,11 @@ import en from '../../messages/en.json';
 import es from '../../messages/es.json';
 import de from '../../messages/de.json';
 
+import { LOCALE_COOKIE, normalizeLocale, type Locale } from './locale';
+
 type Messages = typeof en;
-export type Locale = 'en' | 'es' | 'de';
-export const LOCALE_COOKIE = 'hub_locale';
 
 const catalog: Record<Locale, Messages> = { en, es, de };
-
-export function normalizeLocale(value: string | null | undefined): Locale | null {
-  if (!value) return null;
-  const primary = value.trim().toLowerCase().split(/[-_]/)[0];
-  return primary === 'en' || primary === 'es' || primary === 'de' ? primary : null;
-}
 
 function detectHeaderLocale(acceptLanguage: string | null): Locale {
   if (!acceptLanguage) return 'en';
