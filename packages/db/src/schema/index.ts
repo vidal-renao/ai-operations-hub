@@ -45,5 +45,5 @@ export type {
   Document, NewDocument,
 } from './document.js';
 
-export { organizationSettings, apiKey } from './platform.js';
-export type { OrganizationSettings, NewOrganizationSettings, ApiKey, NewApiKey } from './platform.js';
+export { organizationSettings, apiKey, apiRateLimit } from './platform.js';
+export type { OrganizationSettings, NewOrganizationSettings, ApiKey, NewApiKey, ApiRateLimit } from './platform.js';

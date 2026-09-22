@@ -1,4 +1,4 @@
-import { boolean, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { boolean, integer, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
 import { hubSchema, organization } from './organization.js';
 
 export const organizationSettings = hubSchema.table('organization_settings', {
@@ -33,3 +33,16 @@ export type OrganizationSettings = typeof organizationSettings.$inferSelect;
 export type NewOrganizationSettings = typeof organizationSettings.$inferInsert;
 export type ApiKey = typeof apiKey.$inferSelect;
 export type NewApiKey = typeof apiKey.$inferInsert;
+
+export const apiRateLimit = hubSchema.table('api_rate_limit', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  tenantId: uuid('tenant_id').notNull().references(() => organization.id, { onDelete: 'cascade' }),
+  apiKeyId: uuid('api_key_id').notNull().references(() => apiKey.id, { onDelete: 'cascade' }),
+  windowStart: timestamp('window_start', { withTimezone: true }).notNull(),
+  requestCount: integer('request_count').notNull().default(0),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => ({
+  keyWindowUnique: unique('api_rate_limit_api_key_id_window_start_key').on(table.apiKeyId, table.windowStart),
+}));
+
+export type ApiRateLimit = typeof apiRateLimit.$inferSelect;

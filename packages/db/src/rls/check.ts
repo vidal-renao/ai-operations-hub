@@ -26,7 +26,7 @@ const TENANT_TABLES = [
   'workflow', 'workflow_run',
   'ai_agent', 'ai_agent_run',
   'knowledge_source', 'document',
-  'organization_settings', 'api_key',
+  'organization_settings', 'api_key', 'api_rate_limit',
 ] as const;
 
 /**
