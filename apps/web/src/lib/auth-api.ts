@@ -94,7 +94,7 @@ export async function signUpWithPassword(input: {
   redirectTo?: string;
 }): Promise<{ user: SupabaseAuthUser | null; session: SupabaseAuthSession | null }> {
   const query = input.redirectTo ? `?redirect_to=${encodeURIComponent(input.redirectTo)}` : '';
-  return authRequest('/signup' + query, {
+  const raw = await authRequest<SupabaseAuthSession & Partial<SupabaseAuthUser>>('/signup' + query, {
     method: 'POST',
     body: JSON.stringify({
       email: input.email.trim().toLowerCase(),
@@ -105,6 +105,26 @@ export async function signUpWithPassword(input: {
       },
     }),
   });
+
+  // GoTrue's raw HTTP response is a session-shaped token response when auto-confirm is enabled.
+  // With email confirmation enabled it returns the created user without a session. Supabase JS
+  // normalizes these two shapes; because this boundary uses HTTP directly, normalize them here.
+  const session =
+    typeof raw.access_token === 'string' && typeof raw.refresh_token === 'string'
+      ? (raw as SupabaseAuthSession)
+      : null;
+  const user =
+    raw.user ??
+    (typeof raw.id === 'string'
+      ? {
+          id: raw.id,
+          ...(raw.email ? { email: raw.email } : {}),
+          ...(raw.email_confirmed_at !== undefined ? { email_confirmed_at: raw.email_confirmed_at } : {}),
+          ...(raw.user_metadata ? { user_metadata: raw.user_metadata } : {}),
+        }
+      : null);
+
+  return { user, session };
 }
 
 export async function refreshAuthSession(refreshToken: string): Promise<SupabaseAuthSession> {
