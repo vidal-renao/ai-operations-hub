@@ -335,7 +335,22 @@
       "create_role": "Create role",
       "owner_locked": "Protected owner role",
       "save_role": "Save role",
-      "delete_role": "Delete unused role"
+      "delete_role": "Delete unused role",
+      "messages": {
+        "member_saved": "Member saved.",
+        "member_updated": "Member updated.",
+        "role_created": "Role created.",
+        "role_updated": "Role updated.",
+        "role_deleted": "Role deleted.",
+        "invalid_member": "Invalid member details.",
+        "user_not_registered": "That email does not have a verified account yet.",
+        "last_owner": "The last active owner cannot be removed or suspended.",
+        "invalid_role": "Invalid role.",
+        "role_exists": "A role with that name already exists.",
+        "owner_role_locked": "The protected owner role cannot be changed.",
+        "role_update_failed": "Role could not be updated.",
+        "role_in_use": "The role is still assigned to one or more members."
+      }
     },
     "api_keys": {
       "title": "API keys",

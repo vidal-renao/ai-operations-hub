@@ -335,7 +335,22 @@
       "create_role": "Crear rol",
       "owner_locked": "Rol de propietario protegido",
       "save_role": "Guardar rol",
-      "delete_role": "Eliminar rol sin uso"
+      "delete_role": "Eliminar rol sin uso",
+      "messages": {
+        "member_saved": "Miembro guardado.",
+        "member_updated": "Miembro actualizado.",
+        "role_created": "Rol creado.",
+        "role_updated": "Rol actualizado.",
+        "role_deleted": "Rol eliminado.",
+        "invalid_member": "Datos de miembro no válidos.",
+        "user_not_registered": "Ese correo todavía no tiene una cuenta verificada.",
+        "last_owner": "No se puede eliminar ni suspender al último propietario activo.",
+        "invalid_role": "Rol no válido.",
+        "role_exists": "Ya existe un rol con ese nombre.",
+        "owner_role_locked": "El rol de propietario protegido no se puede modificar.",
+        "role_update_failed": "No se ha podido actualizar el rol.",
+        "role_in_use": "El rol sigue asignado a uno o más miembros."
+      }
     },
     "api_keys": {
       "title": "Claves API",

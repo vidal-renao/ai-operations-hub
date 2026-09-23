@@ -335,7 +335,22 @@
       "create_role": "Rolle erstellen",
       "owner_locked": "Geschützte Eigentümerrolle",
       "save_role": "Rolle speichern",
-      "delete_role": "Unbenutzte Rolle löschen"
+      "delete_role": "Unbenutzte Rolle löschen",
+      "messages": {
+        "member_saved": "Mitglied gespeichert.",
+        "member_updated": "Mitglied aktualisiert.",
+        "role_created": "Rolle erstellt.",
+        "role_updated": "Rolle aktualisiert.",
+        "role_deleted": "Rolle gelöscht.",
+        "invalid_member": "Ungültige Mitgliedsdaten.",
+        "user_not_registered": "Für diese E-Mail-Adresse gibt es noch kein verifiziertes Konto.",
+        "last_owner": "Der letzte aktive Eigentümer kann nicht entfernt oder gesperrt werden.",
+        "invalid_role": "Ungültige Rolle.",
+        "role_exists": "Eine Rolle mit diesem Namen existiert bereits.",
+        "owner_role_locked": "Die geschützte Eigentümerrolle kann nicht geändert werden.",
+        "role_update_failed": "Rolle konnte nicht aktualisiert werden.",
+        "role_in_use": "Die Rolle ist noch einem oder mehreren Mitgliedern zugewiesen."
+      }
     },
     "api_keys": {
       "title": "API-Schlüssel",
