@@ -11,6 +11,7 @@ function caller(permissions: string[]): ReturnType<typeof documentRouter.createC
     tenantId: TEST_TENANT_ID,
     userPermissions: permissions,
     actorId: 'test-user',
+    traceId: 'test-trace',
   };
   return documentRouter.createCaller(ctx);
 }
