@@ -465,7 +465,9 @@
       "connected_body": "External connection verified.",
       "error_body": "A registered source is reporting an error. Re-verify the external credentials before relying on sync.",
       "needs_body": "OAuth/application credentials have not been verified for this tenant. Connection controls stay disabled rather than simulating success.",
-      "sync_status": "Sync status"
+      "sync_status": "Sync status",
+      "available": "Available",
+      "available_body": "Provider credentials are configured. OAuth connection is available for implementation/activation, but this tenant is not connected yet."
     },
     "audit": {
       "title": "Audit log",

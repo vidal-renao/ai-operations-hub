@@ -465,7 +465,9 @@
       "connected_body": "Externe Verbindung verifiziert.",
       "error_body": "Eine registrierte Quelle meldet einen Fehler. Prüfen Sie die externen Zugangsdaten erneut, bevor Sie der Synchronisierung vertrauen.",
       "needs_body": "OAuth-/Anwendungszugangsdaten wurden für diesen Mandanten nicht verifiziert. Verbindungssteuerungen bleiben deaktiviert, statt Erfolg vorzutäuschen.",
-      "sync_status": "Synchronisierungsstatus"
+      "sync_status": "Synchronisierungsstatus",
+      "available": "Verfügbar",
+      "available_body": "Provider-Zugangsdaten sind konfiguriert. Die OAuth-Verbindung kann aktiviert werden, dieser Mandant ist jedoch noch nicht verbunden."
     },
     "audit": {
       "title": "Audit-Protokoll",

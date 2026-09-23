@@ -465,7 +465,9 @@
       "connected_body": "Conexión externa verificada.",
       "error_body": "Una fuente registrada informa de un error. Vuelve a verificar las credenciales externas antes de confiar en la sincronización.",
       "needs_body": "Las credenciales OAuth/de aplicación no se han verificado para este tenant. Los controles permanecen desactivados en lugar de simular una conexión.",
-      "sync_status": "Estado de sincronización"
+      "sync_status": "Estado de sincronización",
+      "available": "Disponible",
+      "available_body": "Las credenciales del proveedor están configuradas. La conexión OAuth está disponible para activación, pero este tenant todavía no está conectado."
     },
     "audit": {
       "title": "Registro de auditoría",
