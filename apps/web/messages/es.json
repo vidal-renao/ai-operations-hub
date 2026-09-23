@@ -294,5 +294,93 @@
     "creating": "Creando espacio…",
     "create": "Crear espacio",
     "error": "No se ha podido crear la organización."
+  },
+  "admin": {
+    "settings": {
+      "title": "Configuración de la organización",
+      "subtitle": "Configuración compartida de este tenant. Aquí nunca se guardan secretos.",
+      "saved": "Configuración guardada.",
+      "error": "Revisa los valores e inténtalo de nuevo.",
+      "org_name": "Nombre de la organización",
+      "display_name": "Nombre visible",
+      "support_email": "Correo de soporte",
+      "region": "Región",
+      "default_language": "Idioma predeterminado",
+      "timezone": "Zona horaria",
+      "domains": "Dominios de correo permitidos",
+      "domains_hint": "Política opcional de alta; separados por comas.",
+      "ai_enabled": "Activar funciones de IA para esta organización",
+      "save": "Guardar cambios",
+      "billing": "Facturación",
+      "current_plan": "Plan actual",
+      "status": "Estado",
+      "billing_blocked": "El pago autoservicio con Stripe estará disponible cuando se configure el catálogo de precios de producción y los secretos verificados de Stripe. No se muestra ningún pago simulado."
+    },
+    "users": {
+      "title": "Usuarios y roles",
+      "subtitle": "Miembros y autorización solo para esta organización.",
+      "add_title": "Añadir usuario registrado",
+      "add_hint": "El correo debe pertenecer a una cuenta verificada de AI Operations Hub.",
+      "add": "Añadir miembro",
+      "members": "Miembros",
+      "user": "Usuario",
+      "role": "Rol",
+      "status": "Estado",
+      "action": "Acción",
+      "active": "Activo",
+      "suspended": "Suspendido",
+      "save": "Guardar",
+      "roles": "Roles",
+      "new_role": "Nombre del nuevo rol",
+      "create_role": "Crear rol",
+      "owner_locked": "Rol de propietario protegido",
+      "save_role": "Guardar rol",
+      "delete_role": "Eliminar rol sin uso"
+    },
+    "api_keys": {
+      "title": "Claves API",
+      "subtitle": "Credenciales con permisos limitados para integraciones externas. Las claves se guardan como hashes unidireccionales.",
+      "copy_now": "Copia esta clave ahora",
+      "copy_hint": "No volverá a mostrarse.",
+      "create_title": "Crear clave API",
+      "name": "Nombre",
+      "name_placeholder": "Integración de producción",
+      "scopes": "Permisos",
+      "scope_read": "Leer tickets ITSM",
+      "scope_write": "Crear tickets ITSM",
+      "scope_search": "Usar búsqueda del tenant",
+      "creating": "Creando…",
+      "create": "Crear clave",
+      "prefix": "Prefijo",
+      "last_used": "Último uso",
+      "status": "Estado",
+      "never": "Nunca",
+      "revoke": "Revocar",
+      "revoke_confirm": "¿Revocar esta clave API? Los clientes que la usen dejarán de funcionar.",
+      "create_error": "No se ha podido crear la clave",
+      "revoke_error": "No se ha podido revocar la clave."
+    },
+    "integrations": {
+      "title": "Integraciones",
+      "subtitle": "Las conexiones externas se muestran de forma veraz; ninguna aparece conectada sin verificación.",
+      "connector": "Conector de fuente de conocimiento",
+      "connected": "Conectado",
+      "error": "Error",
+      "needs": "Necesita configuración",
+      "connected_body": "Conexión externa verificada.",
+      "error_body": "Una fuente registrada informa de un error. Vuelve a verificar las credenciales externas antes de confiar en la sincronización.",
+      "needs_body": "Las credenciales OAuth/de aplicación no se han verificado para este tenant. Los controles permanecen desactivados en lugar de simular una conexión.",
+      "sync_status": "Estado de sincronización"
+    }
+  },
+  "platform": {
+    "search": {
+      "title": "Buscar",
+      "subtitle": "Busca solo los datos a los que tienes permiso de acceso en esta organización.",
+      "placeholder": "Número de ticket, incidencia, texto de documento…",
+      "submit": "Buscar",
+      "empty": "No se han encontrado resultados accesibles.",
+      "no_excerpt": "No hay extracto disponible."
+    }
   }
 }

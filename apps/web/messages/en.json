@@ -294,5 +294,93 @@
     "creating": "Creating workspace…",
     "create": "Create workspace",
     "error": "Could not create the organization."
+  },
+  "admin": {
+    "settings": {
+      "title": "Organization settings",
+      "subtitle": "Shared configuration for this tenant. Secrets are never stored here.",
+      "saved": "Settings saved.",
+      "error": "Check the values and try again.",
+      "org_name": "Organization name",
+      "display_name": "Display name",
+      "support_email": "Support email",
+      "region": "Region",
+      "default_language": "Default language",
+      "timezone": "Timezone",
+      "domains": "Allowed email domains",
+      "domains_hint": "Optional onboarding policy; comma separated.",
+      "ai_enabled": "Enable AI features for this organization",
+      "save": "Save changes",
+      "billing": "Billing",
+      "current_plan": "Current plan",
+      "status": "Status",
+      "billing_blocked": "Self-service Stripe checkout becomes available only after the production price catalog and verified Stripe secrets are configured. No simulated checkout is exposed."
+    },
+    "users": {
+      "title": "Users & roles",
+      "subtitle": "Membership and authorization for this organization only.",
+      "add_title": "Add registered user",
+      "add_hint": "The email must already have a verified AI Operations Hub account.",
+      "add": "Add member",
+      "members": "Members",
+      "user": "User",
+      "role": "Role",
+      "status": "Status",
+      "action": "Action",
+      "active": "Active",
+      "suspended": "Suspended",
+      "save": "Save",
+      "roles": "Roles",
+      "new_role": "New role name",
+      "create_role": "Create role",
+      "owner_locked": "Protected owner role",
+      "save_role": "Save role",
+      "delete_role": "Delete unused role"
+    },
+    "api_keys": {
+      "title": "API keys",
+      "subtitle": "Scoped credentials for external integrations. Keys are stored as one-way hashes.",
+      "copy_now": "Copy this key now",
+      "copy_hint": "It will never be shown again.",
+      "create_title": "Create API key",
+      "name": "Name",
+      "name_placeholder": "Production integration",
+      "scopes": "Scopes",
+      "scope_read": "Read ITSM tickets",
+      "scope_write": "Create ITSM tickets",
+      "scope_search": "Use tenant search",
+      "creating": "Creating…",
+      "create": "Create key",
+      "prefix": "Prefix",
+      "last_used": "Last used",
+      "status": "Status",
+      "never": "Never",
+      "revoke": "Revoke",
+      "revoke_confirm": "Revoke this API key? Existing clients will stop working.",
+      "create_error": "Key creation failed",
+      "revoke_error": "Could not revoke key."
+    },
+    "integrations": {
+      "title": "Integrations",
+      "subtitle": "External knowledge connections are shown truthfully; none are marked connected without a verified source.",
+      "connector": "Knowledge source connector",
+      "connected": "Connected",
+      "error": "Error",
+      "needs": "Needs configuration",
+      "connected_body": "External connection verified.",
+      "error_body": "A registered source is reporting an error. Re-verify the external credentials before relying on sync.",
+      "needs_body": "OAuth/application credentials have not been verified for this tenant. Connection controls stay disabled rather than simulating success.",
+      "sync_status": "Sync status"
+    }
+  },
+  "platform": {
+    "search": {
+      "title": "Search",
+      "subtitle": "Search only data you are permitted to access in this organization.",
+      "placeholder": "Ticket number, issue, document text…",
+      "submit": "Search",
+      "empty": "No accessible results found.",
+      "no_excerpt": "No excerpt available."
+    }
   }
 }

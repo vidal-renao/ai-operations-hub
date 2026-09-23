@@ -294,5 +294,93 @@
     "creating": "Arbeitsbereich wird erstellt…",
     "create": "Arbeitsbereich erstellen",
     "error": "Die Organisation konnte nicht erstellt werden."
+  },
+  "admin": {
+    "settings": {
+      "title": "Organisationseinstellungen",
+      "subtitle": "Gemeinsame Einstellungen für diesen Mandanten. Geheimnisse werden hier niemals gespeichert.",
+      "saved": "Einstellungen gespeichert.",
+      "error": "Prüfen Sie die Werte und versuchen Sie es erneut.",
+      "org_name": "Organisationsname",
+      "display_name": "Anzeigename",
+      "support_email": "Support-E-Mail",
+      "region": "Region",
+      "default_language": "Standardsprache",
+      "timezone": "Zeitzone",
+      "domains": "Zulässige E-Mail-Domains",
+      "domains_hint": "Optionale Registrierungsrichtlinie; durch Kommas getrennt.",
+      "ai_enabled": "KI-Funktionen für diese Organisation aktivieren",
+      "save": "Änderungen speichern",
+      "billing": "Abrechnung",
+      "current_plan": "Aktueller Plan",
+      "status": "Status",
+      "billing_blocked": "Self-Service-Stripe-Checkout wird erst verfügbar, wenn der Produktions-Preiskatalog und verifizierte Stripe-Geheimnisse konfiguriert sind. Es wird kein simulierter Checkout angezeigt."
+    },
+    "users": {
+      "title": "Benutzer & Rollen",
+      "subtitle": "Mitgliedschaft und Berechtigungen nur für diese Organisation.",
+      "add_title": "Registrierten Benutzer hinzufügen",
+      "add_hint": "Die E-Mail-Adresse muss bereits zu einem verifizierten AI-Operations-Hub-Konto gehören.",
+      "add": "Mitglied hinzufügen",
+      "members": "Mitglieder",
+      "user": "Benutzer",
+      "role": "Rolle",
+      "status": "Status",
+      "action": "Aktion",
+      "active": "Aktiv",
+      "suspended": "Gesperrt",
+      "save": "Speichern",
+      "roles": "Rollen",
+      "new_role": "Name der neuen Rolle",
+      "create_role": "Rolle erstellen",
+      "owner_locked": "Geschützte Eigentümerrolle",
+      "save_role": "Rolle speichern",
+      "delete_role": "Unbenutzte Rolle löschen"
+    },
+    "api_keys": {
+      "title": "API-Schlüssel",
+      "subtitle": "Begrenzte Zugangsdaten für externe Integrationen. Schlüssel werden nur als Einweg-Hash gespeichert.",
+      "copy_now": "Diesen Schlüssel jetzt kopieren",
+      "copy_hint": "Er wird nicht erneut angezeigt.",
+      "create_title": "API-Schlüssel erstellen",
+      "name": "Name",
+      "name_placeholder": "Produktionsintegration",
+      "scopes": "Berechtigungen",
+      "scope_read": "ITSM-Tickets lesen",
+      "scope_write": "ITSM-Tickets erstellen",
+      "scope_search": "Mandantensuche verwenden",
+      "creating": "Wird erstellt…",
+      "create": "Schlüssel erstellen",
+      "prefix": "Präfix",
+      "last_used": "Zuletzt verwendet",
+      "status": "Status",
+      "never": "Nie",
+      "revoke": "Widerrufen",
+      "revoke_confirm": "Diesen API-Schlüssel widerrufen? Bestehende Clients funktionieren danach nicht mehr.",
+      "create_error": "Schlüssel konnte nicht erstellt werden",
+      "revoke_error": "Schlüssel konnte nicht widerrufen werden."
+    },
+    "integrations": {
+      "title": "Integrationen",
+      "subtitle": "Externe Wissensverbindungen werden wahrheitsgemäß angezeigt; keine gilt ohne Verifizierung als verbunden.",
+      "connector": "Wissensquellen-Connector",
+      "connected": "Verbunden",
+      "error": "Fehler",
+      "needs": "Konfiguration erforderlich",
+      "connected_body": "Externe Verbindung verifiziert.",
+      "error_body": "Eine registrierte Quelle meldet einen Fehler. Prüfen Sie die externen Zugangsdaten erneut, bevor Sie der Synchronisierung vertrauen.",
+      "needs_body": "OAuth-/Anwendungszugangsdaten wurden für diesen Mandanten nicht verifiziert. Verbindungssteuerungen bleiben deaktiviert, statt Erfolg vorzutäuschen.",
+      "sync_status": "Synchronisierungsstatus"
+    }
+  },
+  "platform": {
+    "search": {
+      "title": "Suche",
+      "subtitle": "Durchsuchen Sie nur Daten, auf die Sie in dieser Organisation zugreifen dürfen.",
+      "placeholder": "Ticketnummer, Problem, Dokumenttext…",
+      "submit": "Suchen",
+      "empty": "Keine zugänglichen Ergebnisse gefunden.",
+      "no_excerpt": "Kein Auszug verfügbar."
+    }
   }
 }
