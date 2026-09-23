@@ -7,24 +7,7 @@ import {
   refreshAuthSession,
 } from '@/lib/auth-api';
 import { resolveTraceContext } from '@/lib/trace-context';
-
-const PUBLIC_PATHS = new Set([
-  '/',
-  '/login',
-  '/register',
-  '/forgot-password',
-  '/reset-password',
-  '/auth/callback',
-  '/auth/confirm',
-]);
-
-function isPublic(pathname: string): boolean {
-  if (PUBLIC_PATHS.has(pathname)) return true;
-  if (pathname.startsWith('/api/auth/')) return true;
-  if (pathname.startsWith('/api/cron/')) return true;
-  if (pathname.startsWith('/api/health/')) return true;
-  return false;
-}
+import { bypassSessionGate } from '@/lib/session-gate';
 
 function unauthorized(req: NextRequest, traceId?: string, traceparent?: string): NextResponse {
   if (req.nextUrl.pathname.startsWith('/api/')) {
@@ -59,7 +42,7 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
     return response;
   };
 
-  if (isPublic(req.nextUrl.pathname)) return next();
+  if (bypassSessionGate(req.nextUrl.pathname)) return next();
 
   const accessToken = req.cookies.get(ACCESS_COOKIE)?.value;
   if (accessToken) return next();
