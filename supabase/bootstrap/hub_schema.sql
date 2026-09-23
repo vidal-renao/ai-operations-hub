@@ -638,6 +638,16 @@ CREATE INDEX IF NOT EXISTS workflow_run_queued_idx ON hub.workflow_run USING btr
 CREATE INDEX IF NOT EXISTS workflow_run_tenant_idx ON hub.workflow_run USING btree (tenant_id);
 CREATE INDEX IF NOT EXISTS workflow_run_wf_idx ON hub.workflow_run USING btree (workflow_id, created_at DESC);
 
+-- Sequences
+CREATE SEQUENCE IF NOT EXISTS hub.itsm_ticket_seq
+  AS bigint
+  START WITH 1
+  INCREMENT BY 1
+  MINVALUE 1
+  MAXVALUE 9223372036854775807
+  CACHE 1
+  NO CYCLE;
+
 -- Functions
 CREATE OR REPLACE FUNCTION hub.authenticate_api_key(p_key_hash text)
  RETURNS TABLE(id uuid, tenant_id uuid, scopes text[])
@@ -768,6 +778,37 @@ DROP POLICY IF EXISTS "tenant_isolation" ON hub."workflow";
 CREATE POLICY "tenant_isolation" ON hub."workflow" AS PERMISSIVE FOR ALL TO PUBLIC USING ((tenant_id = (( SELECT current_setting('app.tenant_id'::text, true) AS current_setting))::uuid)) WITH CHECK ((tenant_id = (( SELECT current_setting('app.tenant_id'::text, true) AS current_setting))::uuid));
 DROP POLICY IF EXISTS "tenant_isolation" ON hub."workflow_run";
 CREATE POLICY "tenant_isolation" ON hub."workflow_run" AS PERMISSIVE FOR ALL TO PUBLIC USING ((tenant_id = (( SELECT current_setting('app.tenant_id'::text, true) AS current_setting))::uuid)) WITH CHECK ((tenant_id = (( SELECT current_setting('app.tenant_id'::text, true) AS current_setting))::uuid));
+
+-- Effective API role grants captured from the verified production catalog.
+GRANT USAGE ON SCHEMA hub TO anon, authenticated, service_role;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
+  hub.account,
+  hub.ai_agent,
+  hub.ai_agent_run,
+  hub.ai_cost_ledger,
+  hub.api_key,
+  hub.api_rate_limit,
+  hub.audit_log,
+  hub.cron_heartbeat,
+  hub.document,
+  hub.embedding,
+  hub.itsm_asset,
+  hub.itsm_comment,
+  hub.itsm_ticket,
+  hub.knowledge_source,
+  hub.membership,
+  hub.organization,
+  hub.organization_settings,
+  hub.role,
+  hub.session,
+  hub."user",
+  hub.workflow,
+  hub.workflow_run
+TO authenticated;
+
+GRANT SELECT ON TABLE hub.organization TO anon;
+GRANT USAGE ON SEQUENCE hub.itsm_ticket_seq TO authenticated;
 
 -- Private Storage bucket used by Document Intelligence.
 INSERT INTO storage.buckets (id, name, public, file_size_limit)
