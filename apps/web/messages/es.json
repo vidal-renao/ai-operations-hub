@@ -267,6 +267,20 @@
       "email": "Correo electrónico",
       "submit": "Enviar enlace",
       "back": "Volver al inicio de sesión"
+    },
+    "callback": {
+      "verifying": "Verificando tu cuenta",
+      "verifying_body": "Solo tardará un momento.",
+      "error": "No se ha podido verificar el enlace de acceso",
+      "error_body": "Solicita un nuevo enlace e inténtalo de nuevo."
+    },
+    "reset": {
+      "title": "Elige una nueva contraseña",
+      "invalid": "El enlace de recuperación no es válido o ha caducado. Solicita uno nuevo.",
+      "verifying": "Verificando el enlace de recuperación…",
+      "new_password": "Nueva contraseña",
+      "confirm": "Confirmar contraseña",
+      "submit": "Actualizar contraseña"
     }
   },
   "onboarding": {

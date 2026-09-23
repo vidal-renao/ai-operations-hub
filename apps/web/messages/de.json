@@ -267,6 +267,20 @@
       "email": "E-Mail",
       "submit": "Link senden",
       "back": "Zurück zur Anmeldung"
+    },
+    "callback": {
+      "verifying": "Konto wird bestätigt",
+      "verifying_body": "Das dauert nur einen Moment.",
+      "error": "Der Anmeldelink konnte nicht bestätigt werden",
+      "error_body": "Fordern Sie einen neuen Link an und versuchen Sie es erneut."
+    },
+    "reset": {
+      "title": "Neues Passwort wählen",
+      "invalid": "Dieser Wiederherstellungslink ist ungültig oder abgelaufen. Fordern Sie einen neuen an.",
+      "verifying": "Wiederherstellungslink wird geprüft…",
+      "new_password": "Neues Passwort",
+      "confirm": "Passwort bestätigen",
+      "submit": "Passwort aktualisieren"
     }
   },
   "onboarding": {

@@ -267,6 +267,20 @@
       "email": "Email",
       "submit": "Send reset link",
       "back": "Back to sign in"
+    },
+    "callback": {
+      "verifying": "Verifying your account",
+      "verifying_body": "This takes only a moment.",
+      "error": "Sign-in link could not be verified",
+      "error_body": "Request a new link and try again."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "invalid": "This reset link is invalid or expired. Request a new one.",
+      "verifying": "Verifying reset link…",
+      "new_password": "New password",
+      "confirm": "Confirm password",
+      "submit": "Update password"
     }
   },
   "onboarding": {
