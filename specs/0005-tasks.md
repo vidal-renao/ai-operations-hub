@@ -32,6 +32,7 @@
 - [x] T-0206 `resolveNavigation(tenant, user)` + unit tests (permission filtering, ordering, per-tenant difference). [98fbef7]
 - [x] T-0207 Sidebar UI rendering `resolveNavigation`; no static menu anywhere.  (FR-NAV-01) [98fbef7]
 - [x] T-0208 Marketplace UI: activate/deactivate module → updates `organization.active_modules`; menu updates live.  (FR-NAV-03) [98fbef7]
+- [x] T-0209 General-industry fallback template: any unlisted trade can onboard onto the same codebase and then adjust modules in Marketplace. (FR-PLAT-01)
 
 ## M3 — ITSM reference module  (FR-ITSM-01)  ✓ GATE M3 44ddc87 / c57e25a
 
