@@ -24,10 +24,21 @@ export default async function IntegrationsPage({ params }: Props) {
       <div className="grid gap-4 md:grid-cols-2">
         {CONNECTORS.map(([type, label]) => {
           const source = sources.find((item) => item.type === type);
-          const connected = Boolean(source) && source?.syncStatus !== 'error';
+          const state =
+            source?.syncStatus === 'connected'
+              ? 'connected'
+              : source?.syncStatus === 'error'
+                ? 'error'
+                : 'needs_configuration';
+          const labelState =
+            state === 'connected' ? 'Connected' : state === 'error' ? 'Error' : 'Needs configuration';
           return <section key={type} className="rounded-xl border border-hub-slate-200 bg-white p-5 shadow-card">
-            <div className="flex items-start justify-between gap-4"><div><h2 className="font-semibold text-ink">{label}</h2><p className="mt-1 text-small text-hub-slate-500">Knowledge source connector</p></div><span className="rounded-full bg-hub-slate-100 px-2.5 py-1 text-small font-medium text-hub-slate-600">{connected ? source?.syncStatus ?? 'connected' : 'Needs configuration'}</span></div>
-            {!source ? <p className="mt-4 text-body text-hub-slate-600">OAuth/application credentials have not been verified for this tenant. Connection controls stay disabled rather than simulating success.</p> : <p className="mt-4 text-body text-hub-slate-600">Source registered. Sync status: <strong>{source.syncStatus}</strong>.</p>}
+            <div className="flex items-start justify-between gap-4"><div><h2 className="font-semibold text-ink">{label}</h2><p className="mt-1 text-small text-hub-slate-500">Knowledge source connector</p></div><span className="rounded-full bg-hub-slate-100 px-2.5 py-1 text-small font-medium text-hub-slate-600">{labelState}</span></div>
+            {state === 'connected'
+              ? <p className="mt-4 text-body text-hub-slate-600">External connection verified. Sync status: <strong>{source!.syncStatus}</strong>.</p>
+              : state === 'error'
+                ? <p className="mt-4 text-body text-hub-slate-600">A registered source is reporting an error. Re-verify the external credentials before relying on sync.</p>
+                : <p className="mt-4 text-body text-hub-slate-600">OAuth/application credentials have not been verified for this tenant. Connection controls stay disabled rather than simulating success.</p>}
           </section>;
         })}
       </div>

@@ -14,7 +14,7 @@ export function hasApiScope(scopes: readonly string[], required: ApiScope): bool
 
 export async function authenticateApiRequest(
   req: Request,
-  required: ApiScope,
+  required: ApiScope | null,
 ): Promise<{ tenantId: string; keyId: string; scopes: string[] } | null> {
   const authorization = req.headers.get('authorization') ?? '';
   const match = authorization.match(/^Bearer\s+(.+)$/i);
@@ -22,7 +22,7 @@ export async function authenticateApiRequest(
   if (!secret || !secret.startsWith('aoh_live_') || secret.length > 256) return null;
 
   const row = await findActiveApiKeyByHash(hashApiKey(secret));
-  if (!row || !hasApiScope(row.scopes, required)) return null;
+  if (!row || (required !== null && !hasApiScope(row.scopes, required))) return null;
 
   await touchApiKey(row.id);
   return { tenantId: row.tenantId, keyId: row.id, scopes: row.scopes };

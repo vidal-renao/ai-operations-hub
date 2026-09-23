@@ -10,7 +10,7 @@ export interface ApiV1Context {
 
 export async function authorizeApiV1(
   req: Request,
-  scope: ApiScope,
+  scope: ApiScope | null,
 ): Promise<{ context: ApiV1Context; error: null } | { context: null; error: Response }> {
   const auth = await authenticateApiRequest(req, scope);
   if (!auth) {
