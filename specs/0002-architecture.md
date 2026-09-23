@@ -1,10 +1,10 @@
 # 0002 — Architecture
 
-**Status:** APPROVED · **Owner:** Software Architect · **Last updated:** 2026-07-07
+**Status:** APPROVED · **Owner:** Software Architect · **Last updated:** 2026-09-23
 
-> **ADR-001 supersedes the background-jobs row below.** M5 shipped a **Postgres queue + `pg_cron`**
-> (the DB is the queue; a serverless runner is driven by cron), NOT BullMQ/Redis + a Railway/Fly
-> worker. Auth is demo-mode (access gate) until SSO (T-0105). See `specs/adr/ADR-001-postgres-queue-pg-cron.md`.
+> **Current truth:** ADR-001 defines the Postgres queue + `pg_cron` runner. ADR-007 supersedes the
+> earlier demo-gate/Auth.js/Entra baseline: customer authentication is Supabase Auth email/password
+> with verified email and secure HttpOnly cookies. Enterprise SSO remains additive.
 
 ## 0. Deployment stack (DECIDED)
 
@@ -12,7 +12,7 @@
 |---|---|---|
 | Hosting (web) | **Vercel** | Next.js app + serverless API routes; preview deploys per PR |
 | Database | **Supabase Postgres 16 + pgvector** | RLS is native here — the platform is built on it; schema `hub` (shared project) |
-| Auth | Demo-mode access gate today → **Auth.js v5 + Microsoft Entra ID** at T-0105 (ADR-006 supersedes the Supabase Auth line below — 0002 §6, `0009-real-auth.md`) | Sessions persisted in `hub.session`, not stateless-JWT-only |
+| Auth | **Supabase Auth email/password** (ADR-007) | Verified email; server-managed HttpOnly access/refresh cookies; tenant authority from `hub.membership` + `hub.role`; enterprise SSO additive |
 | File storage | **Supabase Storage** | replaces S3 for documents |
 | Background jobs | **Postgres queue (`hub.workflow_run`) + `pg_cron` → serverless `/api/cron/workflow-runner`** | ADR-001. No BullMQ/Redis, no standalone worker |
 | Source control | **GitHub** | CI via GitHub Actions running `pnpm verify` |
@@ -29,7 +29,7 @@ Vercel · apps/web (Next.js) ──┬── tRPC router (internal, typed)
         │
         ├── packages/modules  → registry, manifests, resolveNavigation()
         ├── packages/ai       → gateway, embeddings, agent runtime, workflow engine
-        ├── packages/db       → drizzle schema, migrations, RLS policies, repositories
+        ├── packages/db       → Drizzle schema, repositories, RLS verification
         ├── packages/ui       → shadcn-based component library (tokens from /design)
         └── packages/core     → auth, rbac, audit, config loader, i18n
 
@@ -39,7 +39,7 @@ Supabase → Postgres 16 (+pgvector) · Auth · Storage · Edge Functions + pg_c
 
 ## 2. Multi-tenancy (the core decision)
 
-- **Model:** shared database, shared schema, **Row-Level Security** keyed on `tenant_id`.
+- **Model:** shared Supabase database, dedicated application schema `hub`, **Row-Level Security** keyed on `tenant_id`.
 - Every tenant-scoped table has `tenant_id uuid not null` and an RLS policy:
   `USING (tenant_id = current_setting('app.tenant_id')::uuid)`.
 - The DB layer opens each request in a transaction and runs `SET LOCAL app.tenant_id = $tenantId` **before any query**. There is no code path that queries a tenant table outside such a transaction.
@@ -69,15 +69,21 @@ Supabase → Postgres 16 (+pgvector) · Auth · Storage · Edge Functions + pg_c
 
 ## 6. Security & compliance
 
-> **ADR-006 supersedes the line below.** T-0105 shipped **Auth.js v5 + Microsoft Entra ID**
-> (OIDC), not Supabase Auth — see `specs/adr/ADR-006-real-auth-authjs-entra.md` and
-> `specs/0009-real-auth.md` for the decision and Current Truth.
+**Supabase Auth email/password** is the customer baseline (ADR-007): verified email, recovery/reset,
+server-side token verification, Secure/HttpOnly session cookies and server-side tenant membership
+resolution. A URL tenant slug never grants authority. RBAC is driven by `config/rbac.json` plus
+tenant role assignments. Browser mutations enforce same-origin checks; machine endpoints use
+dedicated boundaries (cron HMAC, scoped hashed API keys, Stripe signature verification).
 
-~~**Supabase Auth** (email + OIDC/SAML for enterprise SSO).~~ **Auth.js v5 + Microsoft Entra ID** (OIDC, multi-tenant app registration). RBAC in `@hub/core` driven by `config/rbac.json` + tenant role assignments. Secrets via Vercel + Supabase env vars (validated by Zod at boot) — never committed. The Supabase **service-role key lives only in server env**, never shipped to the client; the browser only sees the anon key. Immutable audit log. PII never in logs. Data residency: single Supabase region v1, pluggable later.
+Secrets live only in server deployment configuration. The Supabase service-role key never reaches
+the browser. Tenant tables use ENABLE + FORCE RLS and `withTenant()`; global identity/operational
+tables are deny-by-default to API roles. Audit, cost and provider evidence must never be fabricated.
+PII/content is excluded from structured logs. Data residency is single Supabase region in v1,
+pluggable later.
 
 ## 7. Observability
 
-OpenTelemetry traces (tenantId + traceId on every span), structured logs, per-tenant AI cost dashboards, health checks per worker queue.
+W3C trace-context propagation, structured logs, per-tenant AI cost dashboards and workflow/cron health checks are shipped. OTLP/OpenTelemetry export to an external collector remains a launch-environment configuration item and must not be claimed complete until verified.
 
 ## 8. Why these choices
 
