@@ -47,7 +47,9 @@ describe('workflow email delivery', () => {
       idempotencyKey: 'workflow/run-1/node-1',
     })).resolves.toEqual({ transport: 'resend', messageId: 'msg_123' });
 
-    const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
-    expect(new Headers(init.headers).get('Idempotency-Key')).toBe('workflow/run-1/node-1');
+    const calls = fetchMock.mock.calls as unknown as Array<[RequestInfo | URL, RequestInit?]>;
+    const init = calls[0]?.[1];
+    expect(init).toBeDefined();
+    expect(new Headers(init?.headers).get('Idempotency-Key')).toBe('workflow/run-1/node-1');
   });
 });
