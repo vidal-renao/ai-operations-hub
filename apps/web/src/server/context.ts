@@ -6,6 +6,7 @@ export interface TrpcContext {
   tenantId: string;
   userPermissions: readonly string[];
   actorId: string;
+  traceId: string;
 }
 
 /**
@@ -14,6 +15,7 @@ export interface TrpcContext {
  */
 export async function createContext(req: Request): Promise<TrpcContext> {
   const tenantSlug = req.headers.get('x-tenant-slug')?.trim() ?? '';
+  const traceId = req.headers.get('x-trace-id')?.trim() || 'missing-trace-context';
   if (!tenantSlug) {
     throw new TRPCError({ code: 'BAD_REQUEST', message: 'Tenant context is required' });
   }
@@ -31,5 +33,6 @@ export async function createContext(req: Request): Promise<TrpcContext> {
     tenantId: session.tenantId,
     userPermissions: session.permissions,
     actorId: session.actorId,
+    traceId,
   };
 }
