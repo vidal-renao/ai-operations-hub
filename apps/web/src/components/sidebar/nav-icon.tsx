@@ -12,7 +12,7 @@ import {
   Kanban, SquareCheck,
   Package, ShoppingCart,
   CalendarDays,
-  Truck, MapPin,
+  Truck, MapPin, Search, Key, Plug,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -47,6 +47,9 @@ const ICONS: Record<string, LucideIcon> = {
   'calendar-days':    CalendarDays,
   truck:              Truck,
   'map-pin':          MapPin,
+  search:             Search,
+  key:                Key,
+  plug:               Plug,
 };
 
 interface NavIconProps {

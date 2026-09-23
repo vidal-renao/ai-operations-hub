@@ -16,7 +16,7 @@ interface SidebarProps {
 export function Sidebar({ sections, tenantSlug, tenantName, locale, memberships }: SidebarProps) {
   return (
     <nav
-      className="w-60 min-h-screen bg-ink flex flex-col shrink-0"
+      className="hidden md:flex w-60 min-h-screen bg-ink flex-col shrink-0"
       aria-label="Main navigation"
     >
       {/* Tenant header */}
