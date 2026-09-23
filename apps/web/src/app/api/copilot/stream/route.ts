@@ -1,4 +1,4 @@
-import { getOrganizationBySlug, withTenant, listTickets, writeCostEntry, getDailyTokenUsage, isTenantAiEnabled } from '@hub/db';
+import { audit, getOrganizationBySlug, withTenant, listTickets, writeCostEntry, getDailyTokenUsage, isTenantAiEnabled } from '@hub/db';
 import { hasPermission } from '@hub/core';
 import { stream as aiStream } from '@hub/ai';
 import type { AiMessage } from '@hub/ai';
@@ -100,8 +100,8 @@ export async function POST(req: Request): Promise<Response> {
       if (finalUsage) {
         const usage = finalUsage;
         try {
-          await withTenant(org.id, (db) =>
-            writeCostEntry(db, {
+          await withTenant(org.id, async (db) => {
+            await writeCostEntry(db, {
               tenantId: org.id,
               agentId: 'copilot',
               model: usage.model,
@@ -110,8 +110,20 @@ export async function POST(req: Request): Promise<Response> {
               totalTokens: usage.totalTokens,
               estimatedCostUsd: usage.estimatedCostUsd,
               costTag: 'copilot.chat',
-            }),
-          );
+            });
+            await audit(db, {
+              tenantId: org.id,
+              actorId: session.actorId,
+              action: 'copilot.chat',
+              entityType: 'copilot',
+              entityId: 'copilot',
+              payload: {
+                model: usage.model,
+                totalTokens: usage.totalTokens,
+                groundedSources: contextTickets.length,
+              },
+            });
+          });
         } catch {
           // Delivery already succeeded; operational monitoring owns ledger-write failures.
         }
