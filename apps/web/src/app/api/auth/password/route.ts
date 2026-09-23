@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isSameOriginMutation } from '@/lib/request-origin';
 import { cookies } from 'next/headers';
 import {
   ACCESS_COOKIE,
@@ -10,6 +11,7 @@ import {
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request): Promise<Response> {
+  if (!isSameOriginMutation(req)) return NextResponse.json({ error: 'invalid_origin' }, { status: 403 });
   const form = await req.formData();
   const password = String(form.get('password') ?? '');
   const confirm = String(form.get('confirm') ?? '');

@@ -7,18 +7,10 @@ import {
   refreshAuthSession,
 } from '@/lib/auth-api';
 import { isLocale, LOCALE_COOKIE, localeCookieOptions } from '@/lib/locale';
+import { isSameOriginMutation } from '@/lib/request-origin';
 
 export const dynamic = 'force-dynamic';
 
-function sameOrigin(req: Request): boolean {
-  const origin = req.headers.get('origin');
-  if (!origin) return false;
-  try {
-    return new URL(origin).origin === new URL(req.url).origin;
-  } catch {
-    return false;
-  }
-}
 
 /**
  * Converts the one-time browser redirect session into HttpOnly application cookies.
@@ -26,7 +18,7 @@ function sameOrigin(req: Request): boolean {
  * the returned access token is verified before any cookie is accepted.
  */
 export async function POST(req: Request): Promise<Response> {
-  if (!sameOrigin(req)) {
+  if (!isSameOriginMutation(req)) {
     return NextResponse.json({ error: 'invalid_origin' }, { status: 403 });
   }
 

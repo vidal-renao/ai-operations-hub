@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isSameOriginMutation } from '@/lib/request-origin';
 import {
   ACCESS_COOKIE,
   REFRESH_COOKIE,
@@ -14,6 +15,7 @@ function safeNext(value: FormDataEntryValue | null): string {
 }
 
 export async function POST(req: Request): Promise<Response> {
+  if (!isSameOriginMutation(req)) return NextResponse.json({ error: 'invalid_origin' }, { status: 403 });
   const form = await req.formData();
   const email = String(form.get('email') ?? '').trim();
   const password = String(form.get('password') ?? '');

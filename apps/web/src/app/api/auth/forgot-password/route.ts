@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server';
+import { isSameOriginMutation } from '@/lib/request-origin';
 import { requestPasswordRecovery } from '@/lib/auth-api';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request): Promise<Response> {
+  if (!isSameOriginMutation(req)) return NextResponse.json({ error: 'invalid_origin' }, { status: 403 });
   const form = await req.formData();
   const email = String(form.get('email') ?? '').trim().toLowerCase();
 
