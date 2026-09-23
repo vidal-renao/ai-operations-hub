@@ -1,6 +1,6 @@
 import {
   withTenant, createTicket, updateTicket, addComment, audit,
-  writeCostEntry, getDailyTokenUsage,
+  writeCostEntry, getDailyTokenUsage, isTenantAiEnabled,
 } from '@hub/db';
 import { complete, extract } from '@hub/ai';
 import { interpolate, interpolateParams, resolvePath } from '@hub/workflow';
@@ -30,6 +30,11 @@ function requireString(params: Record<string, unknown>, key: string): string {
     throw new Error(`action param '${key}' must be a non-empty string`);
   }
   return value;
+}
+
+async function requireTenantAiEnabled(tenantId: string): Promise<void> {
+  const enabled = await withTenant(tenantId, (db) => isTenantAiEnabled(db, tenantId));
+  if (!enabled) throw new Error('ai_disabled: AI features are disabled for this organization');
 }
 
 // ── action handlers ───────────────────────────────────────────────────────────
@@ -95,6 +100,7 @@ async function runAction(node: ActionNode, ctx: RunContext, deps: HandlerDeps): 
     }
 
     case 'doc.process': {
+      await requireTenantAiEnabled(deps.tenantId);
       // M6b Document Intelligence (ADR-004): extract + chunk + index one document.
       // processDocument owns status transitions, costs and audits; the M5 guard is
       // injected here so extraction shares the workflow LLM breaker + timeout.
@@ -123,6 +129,7 @@ async function runAction(node: ActionNode, ctx: RunContext, deps: HandlerDeps): 
 // ── ai handler ────────────────────────────────────────────────────────────────
 
 async function runAi(node: AiNode, ctx: RunContext, deps: HandlerDeps): Promise<unknown> {
+  await requireTenantAiEnabled(deps.tenantId);
   const usedToday = await withTenant(deps.tenantId, (db) => getDailyTokenUsage(db, deps.tenantId));
   if (usedToday >= DAILY_TOKEN_LIMIT) {
     throw new Error(`tenant daily AI token limit reached (${usedToday}/${DAILY_TOKEN_LIMIT})`);

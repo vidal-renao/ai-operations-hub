@@ -43,7 +43,7 @@ export type { AgentRunStats } from './queries/agent.js';
 export {
   listTenantMembers, listTenantRoles, createTenantRole, updateTenantRole, deleteTenantRole,
   addRegisteredUserMembership, updateMembership, countOtherActiveOwners,
-  getOrganizationSettings, upsertOrganizationSettings, updateOrganizationProfile,
+  getOrganizationSettings, isTenantAiEnabled, upsertOrganizationSettings, updateOrganizationProfile,
   listApiKeys, insertApiKey, revokeApiKey, authenticateApiKeyHash,
   consumeApiRateLimit, searchTenantContent,
 } from './queries/platform.js';

@@ -1,4 +1,4 @@
-import { getOrganizationBySlug, withTenant, listTickets, writeCostEntry, getDailyTokenUsage } from '@hub/db';
+import { getOrganizationBySlug, withTenant, listTickets, writeCostEntry, getDailyTokenUsage, isTenantAiEnabled } from '@hub/db';
 import { hasPermission } from '@hub/core';
 import { stream as aiStream } from '@hub/ai';
 import type { AiMessage } from '@hub/ai';
@@ -31,6 +31,11 @@ export async function POST(req: Request): Promise<Response> {
 
   const org = await getOrganizationBySlug(tenantSlug);
   if (!org || org.id !== session.tenantId) return new Response('Tenant not found', { status: 404 });
+
+  const aiEnabled = await withTenant(org.id, (db) => isTenantAiEnabled(db, org.id));
+  if (!aiEnabled) {
+    return Response.json({ error: 'ai_disabled' }, { status: 409 });
+  }
 
   const dailyTokens = await withTenant(org.id, (db) => getDailyTokenUsage(db, org.id));
   if (dailyTokens >= DAILY_TOKEN_LIMIT) {

@@ -163,6 +163,12 @@ export async function getOrganizationSettings(
   return rows[0] ?? null;
 }
 
+export async function isTenantAiEnabled(db: HubDb, tenantId: string): Promise<boolean> {
+  const settings = await getOrganizationSettings(db, tenantId);
+  return settings?.aiEnabled ?? true;
+}
+
+
 export async function upsertOrganizationSettings(
   db: HubDb,
   input: {
