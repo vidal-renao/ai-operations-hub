@@ -7,12 +7,12 @@ interface Membership {
   tenantName: string;
 }
 
-export function OrganizationSwitcher({ current, memberships }: { current: string; memberships: readonly Membership[] }) {
+export function OrganizationSwitcher({ current, memberships, label = 'Organization' }: { current: string; memberships: readonly Membership[]; label?: string }) {
   const router = useRouter();
   if (memberships.length <= 1) return null;
   return (
     <label className="mt-3 block">
-      <span className="sr-only">Organization</span>
+      <span className="sr-only">{label}</span>
       <select
         value={current}
         onChange={(event) => router.push(`/app/${encodeURIComponent(event.target.value)}/dashboard`)}

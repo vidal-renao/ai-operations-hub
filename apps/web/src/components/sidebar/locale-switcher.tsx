@@ -5,7 +5,7 @@ import type { Locale } from '@/lib/locale';
 
 const NAMES: Record<Locale, string> = { en: 'EN', es: 'ES', de: 'DE' };
 
-export function LocaleSwitcher({ locale }: { locale: Locale }) {
+export function LocaleSwitcher({ locale, label = 'Language' }: { locale: Locale; label?: string }) {
   const [pending, setPending] = useState(false);
 
   async function change(next: Locale) {
@@ -25,7 +25,7 @@ export function LocaleSwitcher({ locale }: { locale: Locale }) {
   }
 
   return (
-    <div className="flex gap-1" aria-label="Language">
+    <div className="flex gap-1" aria-label={label}>
       {(Object.keys(NAMES) as Locale[]).map((value) => (
         <button
           key={value}

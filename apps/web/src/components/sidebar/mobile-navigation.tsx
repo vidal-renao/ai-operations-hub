@@ -4,6 +4,7 @@ import type { Locale } from '@/lib/locale';
 import { NavIcon } from './nav-icon';
 import { OrganizationSwitcher } from './organization-switcher';
 import { LocaleSwitcher } from './locale-switcher';
+import { navCopy, SHELL_COPY } from './nav-copy';
 
 interface Props {
   sections: NavSection[];
@@ -33,12 +34,12 @@ export function MobileNavigation({ sections, tenantSlug, tenantName, locale, mem
             Menu
           </summary>
           <div className="absolute right-0 mt-2 max-h-[72vh] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-hub-slate-200 bg-ink p-3 shadow-card">
-            <OrganizationSwitcher current={tenantSlug} memberships={memberships} />
+            <OrganizationSwitcher current={tenantSlug} memberships={memberships} label={SHELL_COPY[locale].organization} />
             <div className="mt-2">
               {sections.map((section) => (
                 <section key={section.bucket} className="mb-3">
                   {section.bucket !== 'home' ? (
-                    <p className="px-2 pb-1 pt-2 text-small font-semibold uppercase tracking-widest text-hub-slate-500">{section.label}</p>
+                    <p className="px-2 pb-1 pt-2 text-small font-semibold uppercase tracking-widest text-hub-slate-500">{navCopy(locale, section.label)}</p>
                   ) : null}
                   {section.items.map((item) => (
                     <Link
@@ -47,16 +48,16 @@ export function MobileNavigation({ sections, tenantSlug, tenantName, locale, mem
                       className="flex items-center gap-3 rounded-md px-2 py-2 text-hub-slate-300 hover:bg-sidebar-active hover:text-white"
                     >
                       <NavIcon name={item.icon} className="h-4 w-4 shrink-0" />
-                      <span className="text-body">{item.label}</span>
+                      <span className="text-body">{navCopy(locale, item.label)}</span>
                     </Link>
                   ))}
                 </section>
               ))}
             </div>
             <div className="border-t border-sidebar-active pt-3">
-              <LocaleSwitcher locale={locale} />
+              <LocaleSwitcher locale={locale} label={SHELL_COPY[locale].language} />
               <form method="post" action="/api/auth/logout" className="mt-2">
-                <button type="submit" className="text-small text-hub-slate-400 hover:text-white">Sign out</button>
+                <button type="submit" className="text-small text-hub-slate-400 hover:text-white">{SHELL_COPY[locale].signOut}</button>
               </form>
             </div>
           </div>

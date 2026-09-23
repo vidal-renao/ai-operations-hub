@@ -1,0 +1,73 @@
+import type { Locale } from '@/lib/locale';
+
+const LABELS: Record<Locale, Record<string, string>> = {
+  en: {},
+  es: {
+    Dashboard: 'Panel',
+    Search: 'Buscar',
+    Marketplace: 'Marketplace',
+    'Users & Roles': 'Usuarios y roles',
+    'Audit Log': 'Registro de auditoría',
+    'API Keys': 'Claves API',
+    Integrations: 'Integraciones',
+    Settings: 'Configuración',
+    Tickets: 'Tickets',
+    Assets: 'Activos',
+    'AI Agents': 'Agentes de IA',
+    Copilot: 'Copiloto',
+    Workflows: 'Flujos de trabajo',
+    Documents: 'Documentos',
+    Analytics: 'Analítica',
+    Operations: 'Operaciones',
+    Administration: 'Administración',
+    CRM: 'CRM',
+    ERP: 'ERP',
+    Finance: 'Finanzas',
+    'Hotel Operations': 'Operaciones hoteleras',
+    HR: 'RR. HH.',
+    Knowledge: 'Conocimiento',
+    Legal: 'Legal',
+    Logistics: 'Logística',
+    Procurement: 'Compras',
+    Projects: 'Proyectos',
+  },
+  de: {
+    Dashboard: 'Übersicht',
+    Search: 'Suche',
+    Marketplace: 'Marketplace',
+    'Users & Roles': 'Benutzer & Rollen',
+    'Audit Log': 'Audit-Protokoll',
+    'API Keys': 'API-Schlüssel',
+    Integrations: 'Integrationen',
+    Settings: 'Einstellungen',
+    Tickets: 'Tickets',
+    Assets: 'Assets',
+    'AI Agents': 'KI-Agenten',
+    Copilot: 'Copilot',
+    Workflows: 'Workflows',
+    Documents: 'Dokumente',
+    Analytics: 'Analysen',
+    Operations: 'Betrieb',
+    Administration: 'Administration',
+    CRM: 'CRM',
+    ERP: 'ERP',
+    Finance: 'Finanzen',
+    'Hotel Operations': 'Hotelbetrieb',
+    HR: 'Personal',
+    Knowledge: 'Wissen',
+    Legal: 'Recht',
+    Logistics: 'Logistik',
+    Procurement: 'Beschaffung',
+    Projects: 'Projekte',
+  },
+};
+
+export function navCopy(locale: Locale, label: string): string {
+  return LABELS[locale][label] ?? label;
+}
+
+export const SHELL_COPY: Record<Locale, { menu: string; signOut: string; organization: string; language: string }> = {
+  en: { menu: 'Menu', signOut: 'Sign out', organization: 'Organization', language: 'Language' },
+  es: { menu: 'Menú', signOut: 'Cerrar sesión', organization: 'Organización', language: 'Idioma' },
+  de: { menu: 'Menü', signOut: 'Abmelden', organization: 'Organisation', language: 'Sprache' },
+};
