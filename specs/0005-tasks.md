@@ -131,3 +131,4 @@ public production launch (ADR-007). This is not a code workaround item.
 - [ ] T-0804 Load test → NFR-PERF-01 / NFR-SCALE-01; fix hotspots. Harness with real dashboard/search thresholds shipped [e357d36]; all hub RLS init-plan findings removed [3a52d36]. Authenticated production measurement remains pending a verified test account + approved load window.
 - [ ] T-0805 Observability: OTel traces (tenantId+traceId), per-tenant cost dashboard. Partial: per-tenant 30-day AI cost/model dashboard [dbb7009], W3C trace-context propagation [13db923]. OTLP/OpenTelemetry exporter configuration remains pending.
 - [ ] T-0806 Run full v1 acceptance suite (spec §6); all green.
+- [x] T-0807 Database reproducibility + migration-history integrity: verified production-catalog bootstrap, exact 013–019 Supabase filenames, fail-closed root migration path and CI drift gate. (spec 0023) [22fb372 + f1b3d31 + 463d0dc + 17ba9ea + a0649e3]
