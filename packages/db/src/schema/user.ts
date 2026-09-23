@@ -7,11 +7,12 @@ export const user = hubSchema.table('user', {
   name: text('name'),
   avatarUrl: text('avatar_url'),
   locale: text('locale').notNull().default('en'),
+  /** Managed Supabase Auth identity id (auth.users.id). Passwords never live in hub.*. */
+  authUserId: uuid('auth_user_id'),
   /** @deprecated superseded by provider/providerAccountId (T-0105, ADR-006); kept one release. */
   ssoSubject: text('sso_subject'),
-  /** IdP name, e.g. 'entra-id' (T-0105). Null for users not yet linked to an IdP. */
+  /** Legacy/optional enterprise IdP metadata retained for safe ADR-006 rollback. */
   provider: text('provider'),
-  /** The IdP's stable subject/oid. Unique with `provider` (partial index, migration 012). */
   providerAccountId: text('provider_account_id'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),

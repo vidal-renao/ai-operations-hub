@@ -4,6 +4,7 @@ import { getOrganizationBySlug } from '@hub/db';
 import { getTranslations, getMessages } from '@/lib/i18n';
 import { TrpcProvider } from '@/lib/trpc/provider';
 import { AgentForm } from '@/components/agents/agent-form';
+import { requireTenantPermission } from '@/lib/authorization';
 
 interface Props {
   params: Promise<{ tenantSlug: string }>;
@@ -11,6 +12,7 @@ interface Props {
 
 export default async function NewAgentPage({ params }: Props): Promise<React.ReactElement> {
   const { tenantSlug } = await params;
+  await requireTenantPermission(tenantSlug, 'ai.agents.manage');
   const [t, messages, org] = await Promise.all([
     getTranslations('agents'),
     getMessages('agents'),

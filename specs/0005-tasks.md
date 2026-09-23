@@ -1,6 +1,6 @@
 # 0005 — Tasks
 
-**Status:** APPROVED · **Owner:** CTO · **Last updated:** 2026-07-06
+**Status:** APPROVED · **Owner:** CTO · **Last updated:** 2026-09-23
 
 > Atomic, checkable. Take the top unchecked task **in the current milestone**. Reference the requirement ID it satisfies. Check off with the commit SHA. Run `pnpm verify` before checking off.
 
@@ -32,6 +32,7 @@
 - [x] T-0206 `resolveNavigation(tenant, user)` + unit tests (permission filtering, ordering, per-tenant difference). [98fbef7]
 - [x] T-0207 Sidebar UI rendering `resolveNavigation`; no static menu anywhere.  (FR-NAV-01) [98fbef7]
 - [x] T-0208 Marketplace UI: activate/deactivate module → updates `organization.active_modules`; menu updates live.  (FR-NAV-03) [98fbef7]
+- [x] T-0209 General-industry fallback template: any unlisted trade can onboard onto the same codebase and then adjust modules in Marketplace; onboarding template labels are localized EN/ES/DE. (FR-PLAT-01) [5175720]
 
 ## M3 — ITSM reference module  (FR-ITSM-01)  ✓ GATE M3 44ddc87 / c57e25a
 
@@ -41,6 +42,12 @@
 - [x] T-0304 Ticket list + filters (tRPC + RSC table). [44ddc87]
 - [x] T-0305 Ticket detail + create/edit (Zod-validated procedures). [44ddc87]
 - [x] T-0306 i18n ES/EN for all ITSM strings; a11y pass on ticket screens. [44ddc87]
+
+### M3.1 — ITSM reference completion  (spec 0012)
+
+- [x] T-0310 Expose validated SLA/source/client/assignee/asset fields in ticket create/edit flows. [551271e]
+- [x] T-0311 Replace the Assets scaffold with tenant-scoped, audited list/create/update functionality under `itsm.asset.manage`. [551271e]
+- [x] T-0312 Enqueue one idempotent workflow run per overdue unresolved ticket and post the escalation comment through the existing workflow engine. [551271e]
 
 ## M4 — AI gateway + Copilot  (FR-AI-01/04)  ✓ GATE M4 878df58
 - [x] T-0401 `@hub/ai` gateway: `complete/stream/embed/extract`, provider adapters (Anthropic). [878df58]
@@ -97,24 +104,32 @@
   **Severity: LOW (S3)** — cost under-reporting of query-time embeds (~$2e-7/occurrence) + marginal weakening of the daily token rate limit. No security or tenant-isolation impact; fails in the platform's favor billing-wise but against observability.
   **Disposition: fixed (trivial, self-contained)** — `resolveGrounding` now has separate failure domains: retrieve failure preserves `emb.usage` (both run-tx paths already ledger it) and records a distinct step `skipped: 'retrieval failed'` instead of mislabeling it as provider unavailability. Contract test updated to pin the billable-usage survival.
 
-## M6.5 — Real Authentication (T-0105, ADR-006)  — see 0009-real-auth.md
-- [ ] T-1051 Fase A: repo audit (auth code, `demo-user` sites, spec conflicts) + confirmed prod exposure probe. Reported to CTO before any architecture decision.
-- [ ] T-1052 Fase B: spec 0009 + ADR-006 (Auth.js v5 + Entra ID on existing `hub.user`/`membership`/`role`) + migration 012 (`hub.session`, `hub.account`, `user.provider`/`provider_account_id`) + Entra ID app registration instructions.
-- [ ] T-1053 Fase C: Auth.js login flow (Entra ID OIDC) + `getSession()` rewritten to resolve real permissions via `hub.membership`, deny-by-default; every `actorId`/`created_by` write repointed from `demo-user`; cross-tenant rejection test (closes the Fase A exposure).
-- [ ] T-1054 Fase D: cutover plan + rollback plan presented — **executed only after explicit CTO confirmation**.
-- [ ] T-1055 Fase E: RUNBOOK (add tenant/IdP, diagnose broken login, emergency rollback) + `pnpm verify` green with `hub.session`/`hub.account` in rls-check (documented non-`@tenant`).
+## M6.5 — Real Authentication — superseded implementation path (ADR-007)
+
+ADR-006 / Auth.js + Entra ID was an earlier enterprise-only direction and is superseded where it
+conflicts with ADR-007. Enterprise SSO remains additive; it is not the customer login baseline.
+
+- [x] T-1061 Link verified Supabase Auth identity to `hub.user.auth_user_id`; preserve `hub.membership` + `hub.role` as authorization source of truth. [816e484]
+- [x] T-1062 Replace demo access gate with server-verified Supabase Auth session seam and deny-by-default tenant authorization. [bd78935 + 1029317]
+- [x] T-1063 Ship email/password signup, sign-in/out, verification, recovery/reset and self-serve onboarding with secure HttpOnly cookies. [bd7c33c + 0647f8f + 4cbf6c3]
+- [x] T-1064 Add cross-tenant/auth-context security tests, verified-email enforcement, exact membership selection and same-origin auth mutation guard. [69fa5e2 + cf17265 + 186f9a4]
+- [x] T-1065 Persist EN/ES/DE locale through auth/onboarding and expose runtime language switching. [2cae9c0 + ffaa317 + 21b2c22 + 8338811]
+
+**Launch external configuration:** Supabase Auth leaked-password protection must be enabled before a
+public production launch (ADR-007). This is not a code workaround item.
 
 ## M7 — Admin / settings / billing / integrations
-- [ ] T-0701 Users & Roles & Permissions admin UI (RBAC editor).
-- [ ] T-0702 Company / branding / security settings.
-- [ ] T-0703 API keys (hashed, scoped) + external REST `/api/v1` + OpenAPI.
-- [ ] T-0704 Billing (Stripe) + plan → module entitlements.
-- [ ] T-0705 Connectors: SharePoint, Confluence, Notion, Drive, OneDrive via `KnowledgeSource`.
+- [x] T-0701 Users & Roles & Permissions admin UI (RBAC editor). [b2f0bec + 643c9c7]
+- [x] T-0702 Company / branding / security settings. [d977c19 + 17d41f9]
+- [x] T-0703 API keys (hashed, scoped) + external REST `/api/v1` + OpenAPI; tenant bootstrap isolated behind a locked SECURITY DEFINER boundary. [7efd8c7 + 229536d + 855408c]
+- [ ] T-0704 Billing (Stripe) + plan → module entitlements. Partial: fail-closed signed webhook boundary shipped [98fdbcb]; checkout/subscription mutation and plan entitlements remain `BLOCKED_EXTERNAL` until real Stripe credentials, price IDs and an approved plan→tier contract exist.
+- [ ] T-0705 Connectors: SharePoint, Confluence, Notion, Drive, OneDrive via `KnowledgeSource`. Partial: truthful connection-state surface shipped [08afe92 + 9d5efe1]; live OAuth/connect/sync remains `BLOCKED_EXTERNAL` pending provider app credentials.
 
 ## M8 — Responsive / a11y / i18n / hardening
-- [ ] T-0801 Tablet slide-over Copilot; mobile bottom-bar + drawer nav.  (NFR-A11Y-01)
-- [ ] T-0802 WCAG 2.2 AA audit + fixes.
-- [ ] T-0803 Complete ES/EN localization sweep.  (NFR-I18N-01)
-- [ ] T-0804 Load test → NFR-PERF-01 / NFR-SCALE-01; fix hotspots.
-- [ ] T-0805 Observability: OTel traces (tenantId+traceId), per-tenant cost dashboard.
+- [x] T-0801 Responsive mobile header/menu and permission-derived bottom shortcuts.  (NFR-A11Y-01) [4d2340c + b8bd99c]
+- [ ] T-0802 WCAG 2.2 AA audit + fixes. Partial: global focus-visible/reduced-motion support, semantic form/table labels, localized error states and keyboard-safe responsive navigation are shipped; authenticated axe/manual audit remains.
+- [x] T-0803 Complete ES/EN/DE localization sweep across production-complete flows and application chrome; persist locale and render the correct document language.  (NFR-I18N-01) [8338811 + 700b4da + 17d41f9 + 643c9c7 + b8bd99c]
+- [ ] T-0804 Load test → NFR-PERF-01 / NFR-SCALE-01; fix hotspots. Harness with real dashboard/search thresholds shipped [e357d36]; all hub RLS init-plan findings removed [3a52d36]. Authenticated production measurement remains pending a verified test account + approved load window.
+- [ ] T-0805 Observability: OTel traces (tenantId+traceId), per-tenant cost dashboard. Partial: per-tenant 30-day AI cost/model dashboard [dbb7009], W3C trace-context propagation [13db923]. OTLP/OpenTelemetry exporter configuration remains pending.
 - [ ] T-0806 Run full v1 acceptance suite (spec §6); all green.
+- [x] T-0807 Database reproducibility + migration-history integrity: verified production-catalog bootstrap, exact 013–019 Supabase filenames, fail-closed root migration path and CI drift gate. (spec 0023) [22fb372 + f1b3d31 + 463d0dc + 17ba9ea + a0649e3]

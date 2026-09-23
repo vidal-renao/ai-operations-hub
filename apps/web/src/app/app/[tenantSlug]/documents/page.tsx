@@ -4,6 +4,7 @@ import { getTranslations, getMessages } from '@/lib/i18n';
 import { UploadPanel } from '@/components/documents/upload-panel';
 import { DocumentRow } from '@/components/documents/document-row';
 import { ALLOWED_FILE_TYPES } from '@/lib/documents/types';
+import { requireTenantPermission } from '@/lib/authorization';
 
 interface Props {
   params: Promise<{ tenantSlug: string }>;
@@ -13,6 +14,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function DocumentsPage({ params }: Props): Promise<React.ReactElement> {
   const { tenantSlug } = await params;
+  await requireTenantPermission(tenantSlug, 'docs.view');
   const [t, messages, org] = await Promise.all([
     getTranslations('documents'),
     getMessages('documents'),

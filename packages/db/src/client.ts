@@ -32,7 +32,8 @@ function getSql(): ReturnType<typeof postgres> {
  * ONLY entry-point for @tenant data access.
  * Opens a Drizzle transaction, sets app.tenant_id (SET LOCAL — transaction-scoped),
  * and passes the tx HubDb to fn. All tenant queries must flow through this wrapper.
- * Bypassing it is a P0 security defect.
+ * Bypassing it is a P0 security defect, except for narrowly scoped bootstrap-authentication
+ * functions that cannot know tenant_id yet and are explicitly implemented as locked SECURITY DEFINER functions.
  *
  * Uses drizzle .transaction() (not raw sql.begin) so the tx object is a full HubDb
  * that drizzle can use for result parsing. Raw postgres TransactionSql misses

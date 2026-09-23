@@ -25,9 +25,9 @@ A company signs up, picks an **industry template** (Hotel, IT/MSP, Legal, …), 
 | Framework | Next.js 15 (App Router) + TypeScript (strict) | SSR + RSC, one repo for API + UI |
 | DB | Supabase **PostgreSQL 16 + `pgvector`** | Relational + RLS multi-tenancy + embeddings in one engine |
 | ORM | Drizzle ORM | Typed SQL, migration-first, RLS-friendly |
-| API | tRPC (internal) + REST/OpenAPI (external, planned) | Typed internal calls, standard external contract |
-| Auth | Demo-mode access gate today; **Supabase Auth / SSO planned (T-0105)** | Ships protected before SSO lands |
-| UI | Tailwind + design tokens (`/design`) | One token system, light/dark aware |
+| API | tRPC (internal) + scoped REST v1/OpenAPI (external) | Typed internal calls, hashed tenant API keys, rate limiting |
+| Auth | **Supabase Auth email/password** + verified-email onboarding; enterprise SSO remains additive | Managed password custody, secure HttpOnly session cookies, tenant authorization from `hub.membership` + `hub.role` |
+| UI | Tailwind + design tokens (`/design`) | Responsive shell, EN/ES/DE production flows, accessibility baseline |
 | Jobs | **Postgres queue + `pg_cron`** (see `specs/adr/ADR-001`) | No extra infra; the DB is the queue, cron drives a serverless runner |
 | AI | Provider-agnostic gateway (`@hub/ai`) — Anthropic (`claude-haiku-4-5`) | Swap models per agent; cost-tagged + audited |
 | Infra | **Vercel** (web) + **Supabase** (DB/auth/storage) + GitHub Actions | Serverless, auto-deploy, `pnpm verify` in CI |
@@ -38,10 +38,11 @@ A company signs up, picks an **industry template** (Hotel, IT/MSP, Legal, …), 
 /specs           → SDD specifications (source of truth)
 /design          → design tokens + component contracts (from the design doc)
 /apps/web        → Next.js app (UI + tRPC + REST)
-/packages/db     → Drizzle schema, migrations, RLS policies
+/packages/db     → Drizzle schema, tenant query layer, RLS verification
 /packages/ai     → AI gateway, embeddings, agent runtime
 /packages/modules→ module registry + per-module manifests
 /packages/ui     → shared component library
+/supabase        → reproducible hub bootstrap + versioned Supabase migrations
 /config          → module.registry.json, industry.templates.json, rbac.json
 CLAUDE.md        → instructions for Claude Code
 AGENTS.md        → instructions for Codex / other agents
@@ -59,14 +60,19 @@ AGENTS.md        → instructions for Codex / other agents
 
 ```bash
 pnpm install
+pnpm db:migrate     # authoritative schema migration path: supabase db push + RLS apply
 pnpm db:seed        # seed 3 demo tenants (grand-vista-hotel, novatech-msp, lex-partners-legal) — needs DATABASE_URL
 pnpm dev            # next dev
 pnpm verify         # typecheck + lint + test + rls-check  (must pass before any commit)
+pnpm acceptance:v1  # strict read-only v1 acceptance gate; stays non-zero while external/live criteria are pending
+pnpm perf:load       # authenticated load harness; requires explicit real credentials
 pnpm rls-check      # RLS introspection + cross-tenant red-team
 ```
 
-> Migrations are applied to the shared Supabase project (schema `hub`) via the Supabase MCP /
-> SQL editor, not a local Postgres. See `AGENTS.md` → "Database layout".
+> Product tables live in Supabase schema `hub`. For a brand-new Supabase project, apply
+> `supabase/bootstrap/hub_schema.sql` once, then use `pnpm db:migrate` for the normal versioned
+> migration history. Existing production remains governed by Supabase migration history. See
+> `supabase/bootstrap/README.md` and `AGENTS.md` → "Database layout".
 
 ## License
 

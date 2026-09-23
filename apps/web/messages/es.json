@@ -86,6 +86,12 @@
         "high": "Alta",
         "critical": "Crítica"
       },
+      "source": {
+        "portal": "Portal",
+        "email": "Correo",
+        "api": "API",
+        "workflow": "Workflow"
+      },
       "fields": {
         "number": "#",
         "title": "Título",
@@ -95,6 +101,7 @@
         "created": "Creado"
       },
       "filters": {
+        "label": "Filtros de tickets",
         "all_statuses": "Todos los estados",
         "all_priorities": "Todas las prioridades"
       },
@@ -104,14 +111,27 @@
         "description_label": "Descripción",
         "description_placeholder": "Pasos para reproducir, comportamiento esperado vs actual…",
         "priority_label": "Prioridad",
+        "status_label": "Estado",
+        "source_label": "Origen",
+        "sla_due_label": "Vencimiento del SLA",
+        "assignee_label": "Referencia del responsable",
+        "client_label": "Referencia del cliente",
+        "asset_label": "Activo relacionado",
+        "no_asset": "Sin activo relacionado",
         "submit_create": "Crear ticket",
         "submit_update": "Guardar cambios",
+        "creating": "Creando…",
+        "saving": "Guardando…",
         "cancel": "Cancelar"
       },
       "detail": {
         "comments": "Comentarios",
+        "no_comments": "Todavía no hay comentarios.",
         "add_comment": "Añadir comentario",
         "comment_placeholder": "Escribe un comentario…",
+        "comment_body": "Contenido del comentario",
+        "posting_comment": "Publicando…",
+        "comment_count": "{count} comentarios",
         "post_comment": "Publicar",
         "edit": "Editar",
         "back": "Volver a Tickets",
@@ -127,7 +147,38 @@
     },
     "assets": {
       "title": "Activos",
-      "empty": "No hay activos registrados."
+      "subtitle": "Controla los dispositivos y servicios vinculados a este espacio de trabajo.",
+      "list": "Lista de activos",
+      "empty": "No hay activos registrados. Añade el primero para iniciar el inventario operativo.",
+      "new": "Añadir otro",
+      "new_title": "Registrar activo",
+      "edit": "Editar",
+      "edit_title": "Editar activo",
+      "create": "Registrar activo",
+      "save": "Guardar cambios",
+      "saving": "Guardando…",
+      "cancel": "Cancelar",
+      "attributes_hint": "Objeto JSON con metadatos técnicos adicionales.",
+      "fields": {
+        "name": "Nombre",
+        "type": "Tipo",
+        "serial": "Número de serie",
+        "status": "Estado",
+        "assigned_to": "Asignado a",
+        "client": "Referencia del cliente",
+        "attributes": "Atributos"
+      },
+      "status": {
+        "active": "Activo",
+        "inactive": "Inactivo",
+        "maintenance": "Mantenimiento",
+        "retired": "Retirado"
+      },
+      "errors": {
+        "create_failed": "No se pudo crear el activo.",
+        "update_failed": "No se pudieron guardar los cambios del activo.",
+        "invalid_json": "Los atributos deben ser un objeto JSON válido."
+      }
     }
   },
   "agents": {
@@ -225,5 +276,308 @@
       "chunks": "Chunks indexados",
       "error": "Error"
     }
+  },
+  "auth": {
+    "home": {
+      "headline": "Una sola capa operativa para personas, flujos de trabajo e IA.",
+      "body": "Una plataforma multiempresa que se adapta a cada organización mediante plantillas sectoriales, módulos activos, roles y permisos, sin duplicar el código.",
+      "start_title": "Empieza tu espacio de trabajo",
+      "start_body": "Crea una cuenta o continúa con una existente.",
+      "create": "Crear cuenta",
+      "sign_in": "Iniciar sesión"
+    },
+    "login": {
+      "title": "Iniciar sesión",
+      "subtitle": "Continúa al espacio de trabajo de tu organización.",
+      "invalid": "El correo o la contraseña no son correctos.",
+      "reset_ok": "Contraseña actualizada. Inicia sesión con tu nueva contraseña.",
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "submit": "Iniciar sesión",
+      "create": "Crear cuenta",
+      "forgot": "¿Has olvidado la contraseña?",
+      "confirmation_error": "El enlace de confirmación no es válido o ha caducado. Solicita un nuevo correo de confirmación e inténtalo de nuevo."
+    },
+    "register": {
+      "title": "Crear cuenta",
+      "subtitle": "Configura tu cuenta segura y después crea tu organización.",
+      "check_email": "Revisa tu bandeja de entrada y confirma tu correo para continuar.",
+      "error": "No hemos podido crear la cuenta. Revisa los datos e inténtalo de nuevo.",
+      "name": "Nombre",
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "password_hint": "Usa al menos 12 caracteres.",
+      "language": "Idioma",
+      "submit": "Crear cuenta",
+      "already": "¿Ya tienes una cuenta?",
+      "sign_in": "Iniciar sesión"
+    },
+    "forgot": {
+      "title": "Restablecer contraseña",
+      "subtitle": "Introduce tu correo. Si existe una cuenta, enviaremos un enlace seguro para restablecerla.",
+      "sent": "Si existe una cuenta con esa dirección, el correo de recuperación ya está en camino.",
+      "email": "Correo electrónico",
+      "submit": "Enviar enlace",
+      "back": "Volver al inicio de sesión"
+    },
+    "callback": {
+      "verifying": "Verificando tu cuenta",
+      "verifying_body": "Solo tardará un momento.",
+      "error": "No se ha podido verificar el enlace de acceso",
+      "error_body": "Solicita un nuevo enlace e inténtalo de nuevo."
+    },
+    "reset": {
+      "title": "Elige una nueva contraseña",
+      "invalid": "El enlace de recuperación no es válido o ha caducado. Solicita uno nuevo.",
+      "verifying": "Verificando el enlace de recuperación…",
+      "new_password": "Nueva contraseña",
+      "confirm": "Confirmar contraseña",
+      "submit": "Actualizar contraseña"
+    }
+  },
+  "onboarding": {
+    "eyebrow": "Configuración del espacio",
+    "title": "Configura tu organización",
+    "subtitle": "Elige una plantilla inicial. AI Operations Hub sigue siendo una sola plataforma y podrás activar o quitar módulos después.",
+    "org_name": "Nombre de la organización",
+    "industry": "Plantilla sectorial",
+    "industry_hint": "Esto selecciona los módulos iniciales. Podrás cambiarlos más adelante.",
+    "language": "Idioma",
+    "creating": "Creando espacio…",
+    "create": "Crear espacio",
+    "error": "No se ha podido crear la organización.",
+    "templates": {
+      "hotel": "Hotel",
+      "restaurant": "Restaurante",
+      "it_msp": "IT / MSP",
+      "consulting": "Consultoría",
+      "legal": "Legal",
+      "clinic": "Clínica / Salud",
+      "cleaning": "Servicios de limpieza",
+      "construction": "Construcción",
+      "logistics": "Logística",
+      "hr_firm": "RR. HH. / Selección",
+      "finance_firm": "Finanzas",
+      "education": "Educación",
+      "retail": "Comercio minorista",
+      "manufacturing": "Fabricación",
+      "general": "Otro / Negocio general"
+    }
+  },
+  "admin": {
+    "settings": {
+      "title": "Configuración de la organización",
+      "subtitle": "Configuración compartida de este tenant. Aquí nunca se guardan secretos.",
+      "saved": "Configuración guardada.",
+      "error": "Revisa los valores e inténtalo de nuevo.",
+      "org_name": "Nombre de la organización",
+      "display_name": "Nombre visible",
+      "support_email": "Correo de soporte",
+      "region": "Región",
+      "default_language": "Idioma predeterminado",
+      "timezone": "Zona horaria",
+      "domains": "Dominios de correo permitidos",
+      "domains_placeholder": "empresa.com, filial.ch",
+      "domains_hint": "Política opcional de alta; separados por comas.",
+      "ai_enabled": "Activar funciones de IA para esta organización",
+      "save": "Guardar cambios",
+      "billing": "Facturación",
+      "current_plan": "Plan actual",
+      "status": "Estado",
+      "billing_blocked": "El pago autoservicio con Stripe estará disponible cuando se configure el catálogo de precios de producción y los secretos verificados de Stripe. No se muestra ningún pago simulado."
+    },
+    "users": {
+      "title": "Usuarios y roles",
+      "subtitle": "Miembros y autorización solo para esta organización.",
+      "add_title": "Añadir usuario registrado",
+      "add_hint": "El correo debe pertenecer a una cuenta verificada de AI Operations Hub.",
+      "email_label": "Correo del usuario registrado",
+      "email_placeholder": "usuario@empresa.com",
+      "add": "Añadir miembro",
+      "members": "Miembros",
+      "user": "Usuario",
+      "role": "Rol",
+      "status": "Estado",
+      "action": "Acción",
+      "active": "Activo",
+      "suspended": "Suspendido",
+      "save": "Guardar",
+      "roles": "Roles",
+      "new_role": "Nombre del nuevo rol",
+      "create_role": "Crear rol",
+      "owner_locked": "Rol de propietario protegido",
+      "save_role": "Guardar rol",
+      "delete_role": "Eliminar rol sin uso",
+      "permissions": {
+        "platform_dashboard_view": "Ver el panel",
+        "platform_search_use": "Usar la búsqueda global",
+        "platform_admin": "Administrar la organización",
+        "platform_billing_manage": "Gestionar la facturación",
+        "platform_users_manage": "Gestionar usuarios y roles",
+        "platform_marketplace_manage": "Activar o desactivar módulos",
+        "platform_audit_view": "Ver registros de auditoría",
+        "ai_copilot_use": "Usar el Copiloto de IA",
+        "ai_agents_manage": "Crear y gestionar agentes de IA",
+        "ai_workflows_manage": "Crear y gestionar flujos",
+        "ai_action_execute": "Permitir acciones de IA auditadas",
+        "itsm_ticket_view": "Ver tickets",
+        "itsm_ticket_create": "Crear tickets",
+        "itsm_ticket_edit": "Editar tickets",
+        "itsm_ticket_close": "Cerrar tickets",
+        "itsm_comment_create": "Comentar en tickets",
+        "itsm_asset_manage": "Gestionar activos",
+        "crm_record_view": "Ver registros de CRM",
+        "crm_record_manage": "Gestionar registros de CRM",
+        "docs_view": "Ver documentos",
+        "docs_manage": "Subir y gestionar documentos"
+      },
+      "messages": {
+        "member_saved": "Miembro guardado.",
+        "member_updated": "Miembro actualizado.",
+        "role_created": "Rol creado.",
+        "role_updated": "Rol actualizado.",
+        "role_deleted": "Rol eliminado.",
+        "invalid_member": "Datos de miembro no válidos.",
+        "user_not_registered": "Ese correo todavía no tiene una cuenta verificada.",
+        "last_owner": "No se puede eliminar ni suspender al último propietario activo.",
+        "invalid_role": "Rol no válido.",
+        "role_exists": "Ya existe un rol con ese nombre.",
+        "owner_role_locked": "El rol de propietario protegido no se puede modificar.",
+        "role_update_failed": "No se ha podido actualizar el rol.",
+        "role_in_use": "El rol sigue asignado a uno o más miembros.",
+        "domain_not_allowed": "El dominio de ese correo no está permitido por esta organización."
+      }
+    },
+    "api_keys": {
+      "title": "Claves API",
+      "subtitle": "Credenciales con permisos limitados para integraciones externas. Las claves se guardan como hashes unidireccionales.",
+      "copy_now": "Copia esta clave ahora",
+      "copy_hint": "No volverá a mostrarse.",
+      "create_title": "Crear clave API",
+      "name": "Nombre",
+      "name_placeholder": "Integración de producción",
+      "scopes": "Permisos",
+      "scope_read": "Leer tickets ITSM",
+      "scope_write": "Crear tickets ITSM",
+      "scope_search": "Usar búsqueda del tenant",
+      "creating": "Creando…",
+      "create": "Crear clave",
+      "prefix": "Prefijo",
+      "last_used": "Último uso",
+      "status": "Estado",
+      "status_active": "Activa",
+      "status_revoked": "Revocada",
+      "actions": "Acciones",
+      "never": "Nunca",
+      "revoke": "Revocar",
+      "revoke_confirm": "¿Revocar esta clave API? Los clientes que la usen dejarán de funcionar.",
+      "create_error": "No se ha podido crear la clave",
+      "revoke_error": "No se ha podido revocar la clave."
+    },
+    "integrations": {
+      "title": "Integraciones",
+      "subtitle": "Las conexiones externas se muestran de forma veraz; ninguna aparece conectada sin verificación.",
+      "connector": "Conector de fuente de conocimiento",
+      "connected": "Conectado",
+      "error": "Error",
+      "needs": "Necesita configuración",
+      "connected_body": "Conexión externa verificada.",
+      "error_body": "Una fuente registrada informa de un error. Vuelve a verificar las credenciales externas antes de confiar en la sincronización.",
+      "needs_body": "Las credenciales OAuth/de aplicación no se han verificado para este tenant. Los controles permanecen desactivados en lugar de simular una conexión.",
+      "sync_status": "Estado de sincronización",
+      "available": "Disponible",
+      "available_body": "Las credenciales del proveedor están configuradas. La conexión OAuth está disponible para activación, pero este tenant todavía no está conectado."
+    },
+    "audit": {
+      "title": "Registro de auditoría",
+      "subtitle": "Cada mutación, inmutable y aislada por organización. Primero las más recientes.",
+      "empty": "Todavía no hay actividad registrada.",
+      "when": "Fecha",
+      "action": "Acción",
+      "entity": "Entidad",
+      "actor": "Actor",
+      "pagination": "Paginación",
+      "newer": "Más recientes",
+      "older": "Más antiguas",
+      "page": "Página {page}"
+    },
+    "observability": {
+      "title": "Observabilidad",
+      "subtitle": "Uso de IA y coste estimado del proveedor para este tenant durante los últimos 30 días.",
+      "calls": "Llamadas de IA",
+      "tokens": "Tokens",
+      "cost": "Coste estimado",
+      "daily": "Coste diario de IA",
+      "daily_hint": "Libro mayor del tenant de 30 días, agrupado por día UTC.",
+      "models": "Uso por modelo",
+      "models_hint": "Modelos principales por coste estimado en la misma ventana de 30 días.",
+      "model": "Modelo",
+      "no_usage": "No se ha registrado uso de IA para este tenant durante los últimos 30 días.",
+      "chart_label": "Coste diario de IA durante los últimos 30 días",
+      "date": "Fecha"
+    }
+  },
+  "platform": {
+    "search": {
+      "title": "Buscar",
+      "subtitle": "Busca solo los datos a los que tienes permiso de acceso en esta organización.",
+      "placeholder": "Número de ticket, incidencia, texto de documento…",
+      "submit": "Buscar",
+      "empty": "No se han encontrado resultados accesibles.",
+      "no_excerpt": "No hay extracto disponible."
+    }
+  },
+  "dashboard": {
+    "summary": "{industry} · plan {plan} · {count} módulos activos",
+    "tickets": {
+      "label": "Tickets activos",
+      "hint": "{count} en total",
+      "cta": "Ver tickets"
+    },
+    "ai": {
+      "label": "Gasto de IA · este mes",
+      "hint": "{count} llamadas",
+      "cta": "Abrir Copiloto"
+    },
+    "workflows": {
+      "label": "Éxito de flujos",
+      "hint": "{total} ejecuciones · {failed} fallidas",
+      "cta": "Ver flujos"
+    },
+    "activity": {
+      "title": "Actividad reciente",
+      "audit": "Registro completo",
+      "empty": "Todavía no ha ocurrido nada. Crea un ticket o ejecuta un flujo para verlo aquí."
+    }
+  },
+  "marketplace": {
+    "title": "Marketplace",
+    "subtitle_before": "Activa o desactiva módulos para",
+    "subtitle_after": "Los cambios se aplican al instante, sin volver a desplegar.",
+    "active": "Activo",
+    "activate": "Haz clic para activar",
+    "deactivate": "Haz clic para desactivar",
+    "tier": {
+      "starter": "Inicial",
+      "growth": "Crecimiento",
+      "industry": "Industria",
+      "ai": "IA"
+    }
+  },
+  "scaffold": {
+    "eyebrow": "Próximamente",
+    "body": "Esta sección forma parte de la plataforma, pero aún no está construida. La navegación y los permisos ya están listos; la pantalla sigue en la hoja de ruta.",
+    "back": "Volver al panel"
+  },
+  "not_found": {
+    "title": "Página no encontrada",
+    "body": "La página no existe o se ha movido. Comprueba la dirección o vuelve a la consola.",
+    "back": "Ir a la consola"
+  },
+  "gate": {
+    "body": "Entorno restringido: introduce la clave de acceso para continuar.",
+    "key": "Clave de acceso",
+    "invalid": "La clave no es correcta. Inténtalo de nuevo.",
+    "submit": "Desbloquear"
   }
 }

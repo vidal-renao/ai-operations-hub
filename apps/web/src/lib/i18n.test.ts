@@ -49,6 +49,15 @@ const REQUIRED_KEYS: { ns: string; key: string }[] = [
   { ns: 'copilot', key: 'grounded' },
   { ns: 'copilot', key: 'empty' },
   { ns: 'copilot', key: 'limit_reached' },
+  // production-complete application chrome
+  { ns: 'dashboard', key: 'activity.title' },
+  { ns: 'dashboard', key: 'tickets.cta' },
+  { ns: 'marketplace', key: 'activate' },
+  { ns: 'admin.audit', key: 'pagination' },
+  { ns: 'admin.users', key: 'permissions.platform_admin' },
+  { ns: 'scaffold', key: 'body' },
+  { ns: 'not_found', key: 'title' },
+  { ns: 'gate', key: 'submit' },
 ];
 
 describe('i18n catalog smoke', () => {
@@ -93,7 +102,7 @@ describe('i18n catalog smoke', () => {
     });
   });
 
-  for (const locale of ['en', 'es'] as const) {
+  for (const locale of ['en', 'es', 'de'] as const) {
     describe(`locale: ${locale}`, () => {
       for (const { ns, key } of REQUIRED_KEYS) {
         it(`${ns} → ${key}`, () => {

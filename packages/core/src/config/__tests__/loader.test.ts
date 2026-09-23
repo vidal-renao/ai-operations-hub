@@ -17,12 +17,36 @@ describe('loadConfig', () => {
     expect(cfg.navOrder.order.length).toBeGreaterThan(0);
     expect(cfg.rbac.permissions.length).toBeGreaterThan(0);
     expect(cfg.rbac.presetRoles.length).toBeGreaterThan(0);
+    const general = cfg.industryTemplates.templates.find((template) => template.id === 'general');
+    expect(general).toBeDefined();
+    expect(general?.defaultModules.length).toBeGreaterThan(0);
   });
 
   it('exposes dependsOn on every module entry', () => {
     const { modules } = loadConfig(CONFIG_DIR).moduleRegistry;
     for (const mod of modules) {
       expect(Array.isArray(mod.dependsOn)).toBe(true);
+    }
+  });
+
+  it('all industry-template modules exist in the module registry', () => {
+    const cfg = loadConfig(CONFIG_DIR);
+    const moduleIds = new Set(cfg.moduleRegistry.modules.map((mod) => mod.id));
+    for (const template of cfg.industryTemplates.templates) {
+      for (const moduleId of template.defaultModules) {
+        expect(moduleIds.has(moduleId), `${template.id} references unknown module ${moduleId}`).toBe(true);
+      }
+    }
+  });
+
+  it('module dependencies reference real modules and never self-reference', () => {
+    const cfg = loadConfig(CONFIG_DIR);
+    const moduleIds = new Set(cfg.moduleRegistry.modules.map((mod) => mod.id));
+    for (const mod of cfg.moduleRegistry.modules) {
+      for (const dependency of mod.dependsOn) {
+        expect(dependency).not.toBe(mod.id);
+        expect(moduleIds.has(dependency), `${mod.id} depends on unknown module ${dependency}`).toBe(true);
+      }
     }
   });
 

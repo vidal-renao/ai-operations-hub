@@ -24,16 +24,16 @@ Work through these phases. **Stop for my approval at each 🔔 GATE.** Never pri
 
 ## Phase C — Supabase
 1. `supabase init`; create/link the project (`supabase link` — ask me for the project ref if not obvious).
-2. Enable the `vector` extension. Create the M1 tables (`organization`, `user`, `membership`, `role`) via Drizzle migrations under `packages/db`.
-3. Generate + apply the RLS policy for every `@tenant` table (`packages/db` `rls:apply`), and the `SET LOCAL app.tenant_id` transaction wrapper.
+2. Enable the `vector` extension. Product-owned objects live in the dedicated PostgreSQL schema `hub` (never mixed into shared `public`). Create the M1 tables (`organization`, `user`, `membership`, `role`) via Drizzle migrations under `packages/db`.
+3. Apply versioned SQL with `pnpm db:migrate` (root command → `supabase db push`), then apply the RLS policy for every `@tenant` table and the `SET LOCAL app.tenant_id` transaction wrapper. Never treat the package-local Drizzle migration stub as an applied migration.
 4. Implement `rls:check` (introspect policies + red-team cross-tenant read = 0 rows) and add it to `pnpm verify`.
 5. `supabase db push`; then `pnpm db:seed` to create the 3 demo tenants (Hotel, IT, Legal).
 🔔 **GATE C** — show `rls:check` passing and the cross-tenant test failing to read.
 
 ## Phase D — Vercel
 1. `vercel link` (root directory = `apps/web`).
-2. Set env vars via `vercel env add` for all 3 environments, values from Supabase (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, plus AI keys). See `.env.example`. **Service-role key: Production/Preview server only.**
-3. `vercel --prod` for the first deploy; confirm the app boots and Supabase Auth login works.
+2. Set env vars via `vercel env add` for all 3 environments, values from Supabase (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` or legacy anon key, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, plus AI keys). See `.env.example`. **Service-role key: Production/Preview server only.**
+3. `vercel --prod` for the first deploy; confirm the app boots and the Supabase Auth email/password flow works (signup → email verification → onboarding → tenant workspace).
 🔔 **GATE D** — give me the deployment URL.
 
 ## Phase E onward — features
@@ -58,17 +58,30 @@ that the cycle ran is the **Vercel commit status** on the GitHub commit.
   After deleting a workspace package, always run a plain `pnpm install` once to prove
   fresh-clone installability.
 
-## Access gate (demo-mode protection, pre-SSO)
+## Authentication and session boundary (current production model)
 
-Until real SSO (T-0105) the whole app is behind a shared `ACCESS_KEY` enforced by
-`apps/web/src/middleware.ts`. It admits a request with a valid `hub_access` cookie
-(HMAC of the key) or an `x-access-key: <ACCESS_KEY>` header. Excluded (still public):
-`/api/cron/*` (HMAC-authed) and `/api/health/*`. Fails **closed** if `ACCESS_KEY` is unset.
+The legacy shared `ACCESS_KEY` demo gate was retired by spec 0017. Do **not** recreate it.
 
-- Humans: open the app → `/gate` → enter the key → cookie set for 30 days.
-- Automation / curl / E2E: send header `x-access-key: <ACCESS_KEY>`.
-- Rotate: update `ACCESS_KEY` in Vercel (Production) with `printf '%s' '<key>' | vercel env add ACCESS_KEY production` (avoid a trailing newline/BOM), then redeploy. Existing cookies invalidate automatically (token is derived from the key).
-- The key lives in Vercel env + local `.env.local` (gitignored). Never commit it.
+Current access model:
+
+- Supabase Auth email/password owns password verification and refresh tokens.
+- The browser receives Secure/HttpOnly access + refresh cookies only through server routes.
+- Middleware checks session presence/refresh rotation; it does **not** grant tenant authority.
+- Every tenant request is authorized again server-side through authenticated identity →
+  `hub.user` → `hub.membership` → `hub.role`.
+- A tenant slug is only a selector. Cross-tenant access without an active membership is denied.
+- Browser state-changing routes enforce same-origin checks; machine endpoints use their own
+  dedicated authentication boundaries (cron HMAC, API keys, Stripe signatures).
+- Verified email is required before a runtime session is accepted.
+
+Day-2 checks:
+
+1. Sign-up with a real email and confirm the Supabase verification link.
+2. Confirm first login reaches `/onboarding`, creates exactly one workspace, and enters the tenant.
+3. Verify a second concurrent onboarding request returns a conflict rather than creating a duplicate.
+4. Verify a user cannot open a tenant slug for which they have no active membership.
+5. Confirm forgot/reset password completes with the same Secure/HttpOnly session model.
+6. Before public launch, enable Supabase leaked-password protection and verify Site URL/redirect URLs.
 
 ## Operating the workflow cron (M5 — Postgres queue + pg_cron)
 
@@ -160,7 +173,7 @@ Upload → extract → index pipeline for PDF / JPG / PNG / DOCX / XLSX at `/doc
 ## Hard rules (unchanged)
 Tenant isolation via Postgres RLS — no cross-tenant reads, ever. Configuration over customization — no industry branches. AI only through `@hub/ai`, cost-tagged + audited. Every mutation audited. If anything is ambiguous, append to `specs/OPEN-QUESTIONS.md` and stop that thread — don't guess.
 
-**New production endpoints require CTO approval — no exceptions for "temporary".**
+**New production endpoints require an approved spec — no exceptions for "temporary".**
 If a task is blocked because sensitive env vars (`DATABASE_URL`, `VOYAGE_API_KEY`, …)
 cannot be pulled to a local environment, the resolution is to ASK the CTO (provide the
 secret locally, run it from an environment that has it, or explicitly approve an
@@ -170,3 +183,43 @@ however gated or short-lived. Precedent: `/api/admin/verify-index` (2026-07-14, 
 not the implementer's to make.
 
 Begin with Phase A and show me your M0 plan first.
+
+## Production launch blockers and external configuration
+
+Repository completeness must never be confused with external-provider readiness. The following
+items are intentionally fail-closed and must be verified before declaring v1 launch-ready:
+
+- **Supabase Auth:** leaked-password protection enabled; email confirmation enabled; production
+  Site URL and redirect allowlist point only to approved domains.
+- **Transactional email:** real `RESEND_API_KEY` + verified `EMAIL_FROM`; run the reference
+  workflow until `workflow.email.respond` contains `transport=resend` and a provider message id.
+- **Stripe:** real server-only credentials + approved price/catalog mapping before checkout,
+  subscription mutation, or plan entitlements may be enabled.
+- **Knowledge connectors:** provider OAuth applications/credentials must be real and verified before
+  any connector may report `connected`.
+- **Observability:** configure an approved OTLP/OpenTelemetry collector/export path before calling
+  distributed tracing complete; W3C trace propagation and the tenant cost dashboard already ship.
+- **WCAG/load:** run the authenticated accessibility audit and approved production-like load window
+  against a verified test account. Do not use synthetic pass claims.
+- **v1 acceptance:** run `pnpm acceptance:v1`. Any `PENDING` or non-zero exit blocks the v1 gate.
+
+Current acceptance evidence is read-only. Missing provider-backed email delivery or audited Copilot
+action remains a blocker rather than being backfilled directly in the database.
+
+## Supabase Auth email templates
+
+For the preferred server-side email-confirmation flow, configure the Supabase **Confirm signup**
+template link to:
+
+`{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`
+
+The route verifies the token hash directly with Supabase Auth and writes only Secure/HttpOnly
+session cookies before redirecting into the application. The existing `/auth/callback` flow remains
+as a compatibility fallback for Supabase links that return a refresh token in the URL fragment.
+
+Before public launch also verify:
+
+- Supabase Site URL points at the real production domain.
+- Production redirect URLs include the production domain only (plus explicit development URLs).
+- Leaked-password protection is enabled in Supabase Auth; ADR-007 treats this as a launch blocker.
+- Email confirmation remains enabled for password sign-up.

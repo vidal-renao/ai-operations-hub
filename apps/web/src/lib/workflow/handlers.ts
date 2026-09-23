@@ -1,6 +1,6 @@
 import {
   withTenant, createTicket, updateTicket, addComment, audit,
-  writeCostEntry, getDailyTokenUsage,
+  writeCostEntry, getDailyTokenUsage, isTenantAiEnabled,
 } from '@hub/db';
 import { complete, extract } from '@hub/ai';
 import { interpolate, interpolateParams, resolvePath } from '@hub/workflow';
@@ -8,6 +8,7 @@ import type { ActionNode, AiNode, NotifyNode, EngineHandlers, RunContext, StepRe
 import { llmBreaker, withTimeout, llmTimeoutMs } from './llm-guard';
 import { runnerLog } from './log';
 import { processDocument } from '../documents/process';
+import { sendWorkflowEmail } from '../email/resend';
 
 /** All @hub/ai calls flow through the breaker + timeout (fail fast, never hang the tick). */
 function guardedLlm<T>(label: string, call: () => Promise<T>): Promise<T> {
@@ -30,6 +31,11 @@ function requireString(params: Record<string, unknown>, key: string): string {
     throw new Error(`action param '${key}' must be a non-empty string`);
   }
   return value;
+}
+
+async function requireTenantAiEnabled(tenantId: string): Promise<void> {
+  const enabled = await withTenant(tenantId, (db) => isTenantAiEnabled(db, tenantId));
+  if (!enabled) throw new Error('ai_disabled: AI features are disabled for this organization');
 }
 
 // ── action handlers ───────────────────────────────────────────────────────────
@@ -56,6 +62,9 @@ async function runAction(node: ActionNode, ctx: RunContext, deps: HandlerDeps): 
           priority,
           assigneeId: null,
           assetId: null,
+          slaDueAt: null,
+          clientId: null,
+          source: 'workflow',
           createdBy: WORKFLOW_ACTOR,
         });
         await audit(db, {
@@ -92,6 +101,7 @@ async function runAction(node: ActionNode, ctx: RunContext, deps: HandlerDeps): 
     }
 
     case 'doc.process': {
+      await requireTenantAiEnabled(deps.tenantId);
       // M6b Document Intelligence (ADR-004): extract + chunk + index one document.
       // processDocument owns status transitions, costs and audits; the M5 guard is
       // injected here so extraction shares the workflow LLM breaker + timeout.
@@ -102,6 +112,18 @@ async function runAction(node: ActionNode, ctx: RunContext, deps: HandlerDeps): 
     case 'email.respond': {
       const to = requireString(params, 'to');
       const body = requireString(params, 'body');
+      const subject =
+        typeof params['subject'] === 'string' && params['subject'].trim()
+          ? params['subject'].trim()
+          : 'AI Operations Hub notification';
+
+      const delivered = await sendWorkflowEmail({
+        to,
+        subject,
+        text: body,
+        idempotencyKey: `workflow/${deps.runId}/${node.id}`,
+      });
+
       await withTenant(deps.tenantId, (db) =>
         audit(db, {
           tenantId: deps.tenantId,
@@ -109,10 +131,22 @@ async function runAction(node: ActionNode, ctx: RunContext, deps: HandlerDeps): 
           action: 'workflow.email.respond',
           entityType: 'workflow_run',
           entityId: deps.runId,
-          payload: { runId: deps.runId, nodeId: node.id, to, bodyLength: body.length },
+          payload: {
+            runId: deps.runId,
+            nodeId: node.id,
+            to,
+            bodyLength: body.length,
+            transport: delivered.transport,
+            providerMessageId: delivered.messageId,
+          },
         }),
       );
-      return { to, sent: true, transport: 'simulated' };
+      return {
+        to,
+        sent: true,
+        transport: delivered.transport,
+        providerMessageId: delivered.messageId,
+      };
     }
   }
 }
@@ -120,6 +154,7 @@ async function runAction(node: ActionNode, ctx: RunContext, deps: HandlerDeps): 
 // ── ai handler ────────────────────────────────────────────────────────────────
 
 async function runAi(node: AiNode, ctx: RunContext, deps: HandlerDeps): Promise<unknown> {
+  await requireTenantAiEnabled(deps.tenantId);
   const usedToday = await withTenant(deps.tenantId, (db) => getDailyTokenUsage(db, deps.tenantId));
   if (usedToday >= DAILY_TOKEN_LIMIT) {
     throw new Error(`tenant daily AI token limit reached (${usedToday}/${DAILY_TOKEN_LIMIT})`);

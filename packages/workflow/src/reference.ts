@@ -107,3 +107,29 @@ export const referenceWorkflowGraph: WorkflowGraph = {
     { id: 'e8', from: 'respond', to: 'notify' },
   ],
 };
+
+/** System workflow installed lazily per tenant by the SLA monitor. */
+export const slaBreachWorkflowGraph: WorkflowGraph = {
+  version: 1,
+  nodes: [
+    {
+      id: 'trigger-sla-breach',
+      type: 'trigger',
+      name: 'SLA breach detected',
+      position: { x: 0, y: 80 },
+      config: { event: 'manual' },
+    },
+    {
+      id: 'notify-ticket',
+      type: 'notify',
+      name: 'Post escalation comment',
+      position: { x: 260, y: 80 },
+      config: {
+        channel: 'ticket_comment',
+        message: 'SLA breached for {{trigger.ticketNumber}} ({{trigger.priority}}). Escalation queued automatically.',
+        ticketIdPath: 'trigger.ticketId',
+      },
+    },
+  ],
+  edges: [{ id: 'sla-e1', from: 'trigger-sla-breach', to: 'notify-ticket' }],
+};

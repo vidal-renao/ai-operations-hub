@@ -86,6 +86,12 @@
         "high": "High",
         "critical": "Critical"
       },
+      "source": {
+        "portal": "Portal",
+        "email": "Email",
+        "api": "API",
+        "workflow": "Workflow"
+      },
       "fields": {
         "number": "#",
         "title": "Title",
@@ -95,6 +101,7 @@
         "created": "Created"
       },
       "filters": {
+        "label": "Ticket filters",
         "all_statuses": "All statuses",
         "all_priorities": "All priorities"
       },
@@ -104,14 +111,27 @@
         "description_label": "Description",
         "description_placeholder": "Steps to reproduce, expected vs actual behaviour…",
         "priority_label": "Priority",
+        "status_label": "Status",
+        "source_label": "Source",
+        "sla_due_label": "SLA due date",
+        "assignee_label": "Assignee reference",
+        "client_label": "Client reference",
+        "asset_label": "Related asset",
+        "no_asset": "No related asset",
         "submit_create": "Create Ticket",
         "submit_update": "Save Changes",
+        "creating": "Creating…",
+        "saving": "Saving…",
         "cancel": "Cancel"
       },
       "detail": {
         "comments": "Comments",
+        "no_comments": "No comments yet.",
         "add_comment": "Add comment",
         "comment_placeholder": "Write a comment…",
+        "comment_body": "Comment body",
+        "posting_comment": "Posting…",
+        "comment_count": "{count} comments",
         "post_comment": "Post",
         "edit": "Edit",
         "back": "Back to Tickets",
@@ -127,7 +147,38 @@
     },
     "assets": {
       "title": "Assets",
-      "empty": "No assets registered."
+      "subtitle": "Track the devices and services linked to this workspace.",
+      "list": "Asset list",
+      "empty": "No assets registered. Add the first asset to start the operational inventory.",
+      "new": "Add another",
+      "new_title": "Register asset",
+      "edit": "Edit",
+      "edit_title": "Edit asset",
+      "create": "Register asset",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "attributes_hint": "JSON object for additional technical metadata.",
+      "fields": {
+        "name": "Name",
+        "type": "Type",
+        "serial": "Serial number",
+        "status": "Status",
+        "assigned_to": "Assigned to",
+        "client": "Client reference",
+        "attributes": "Attributes"
+      },
+      "status": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "maintenance": "Maintenance",
+        "retired": "Retired"
+      },
+      "errors": {
+        "create_failed": "The asset could not be created.",
+        "update_failed": "The asset changes could not be saved.",
+        "invalid_json": "Attributes must be a valid JSON object."
+      }
     }
   },
   "agents": {
@@ -225,5 +276,308 @@
       "chunks": "Indexed chunks",
       "error": "Error"
     }
+  },
+  "auth": {
+    "home": {
+      "headline": "One operating layer for people, workflows and AI.",
+      "body": "A multi-tenant operations platform that adapts to each company through industry templates, active modules, roles and permissions — never code forks.",
+      "start_title": "Start your workspace",
+      "start_body": "Create an account or continue with an existing one.",
+      "create": "Create account",
+      "sign_in": "Sign in"
+    },
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Continue to your organization workspace.",
+      "invalid": "Email or password is incorrect.",
+      "reset_ok": "Password updated. Sign in with your new password.",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "create": "Create account",
+      "forgot": "Forgot password?",
+      "confirmation_error": "The confirmation link is invalid or expired. Request a new confirmation email and try again."
+    },
+    "register": {
+      "title": "Create account",
+      "subtitle": "Set up your secure account, then create your organization.",
+      "check_email": "Check your inbox and confirm your email address to continue.",
+      "error": "We could not create the account. Check the details and try again.",
+      "name": "Name",
+      "email": "Email",
+      "password": "Password",
+      "password_hint": "Use at least 12 characters.",
+      "language": "Language",
+      "submit": "Create account",
+      "already": "Already registered?",
+      "sign_in": "Sign in"
+    },
+    "forgot": {
+      "title": "Reset password",
+      "subtitle": "Enter your email address. If an account exists, we’ll send a secure reset link.",
+      "sent": "If an account exists for that address, the reset email is on its way.",
+      "email": "Email",
+      "submit": "Send reset link",
+      "back": "Back to sign in"
+    },
+    "callback": {
+      "verifying": "Verifying your account",
+      "verifying_body": "This takes only a moment.",
+      "error": "Sign-in link could not be verified",
+      "error_body": "Request a new link and try again."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "invalid": "This reset link is invalid or expired. Request a new one.",
+      "verifying": "Verifying reset link…",
+      "new_password": "New password",
+      "confirm": "Confirm password",
+      "submit": "Update password"
+    }
+  },
+  "onboarding": {
+    "eyebrow": "Workspace setup",
+    "title": "Configure your organization",
+    "subtitle": "Choose a starting template. AI Operations Hub stays one platform; modules can be activated or removed later.",
+    "org_name": "Organization name",
+    "industry": "Industry template",
+    "industry_hint": "This selects the initial modules. You can change them later.",
+    "language": "Language",
+    "creating": "Creating workspace…",
+    "create": "Create workspace",
+    "error": "Could not create the organization.",
+    "templates": {
+      "hotel": "Hotel",
+      "restaurant": "Restaurant",
+      "it_msp": "IT / MSP",
+      "consulting": "Consulting",
+      "legal": "Legal",
+      "clinic": "Clinic / Healthcare",
+      "cleaning": "Cleaning Services",
+      "construction": "Construction",
+      "logistics": "Logistics",
+      "hr_firm": "HR / Staffing",
+      "finance_firm": "Finance",
+      "education": "Education",
+      "retail": "Retail",
+      "manufacturing": "Manufacturing",
+      "general": "Other / General Business"
+    }
+  },
+  "admin": {
+    "settings": {
+      "title": "Organization settings",
+      "subtitle": "Shared configuration for this tenant. Secrets are never stored here.",
+      "saved": "Settings saved.",
+      "error": "Check the values and try again.",
+      "org_name": "Organization name",
+      "display_name": "Display name",
+      "support_email": "Support email",
+      "region": "Region",
+      "default_language": "Default language",
+      "timezone": "Timezone",
+      "domains": "Allowed email domains",
+      "domains_placeholder": "company.com, subsidiary.ch",
+      "domains_hint": "Optional onboarding policy; comma separated.",
+      "ai_enabled": "Enable AI features for this organization",
+      "save": "Save changes",
+      "billing": "Billing",
+      "current_plan": "Current plan",
+      "status": "Status",
+      "billing_blocked": "Self-service Stripe checkout becomes available only after the production price catalog and verified Stripe secrets are configured. No simulated checkout is exposed."
+    },
+    "users": {
+      "title": "Users & roles",
+      "subtitle": "Membership and authorization for this organization only.",
+      "add_title": "Add registered user",
+      "add_hint": "The email must already have a verified AI Operations Hub account.",
+      "email_label": "Registered user email",
+      "email_placeholder": "user@company.com",
+      "add": "Add member",
+      "members": "Members",
+      "user": "User",
+      "role": "Role",
+      "status": "Status",
+      "action": "Action",
+      "active": "Active",
+      "suspended": "Suspended",
+      "save": "Save",
+      "roles": "Roles",
+      "new_role": "New role name",
+      "create_role": "Create role",
+      "owner_locked": "Protected owner role",
+      "save_role": "Save role",
+      "delete_role": "Delete unused role",
+      "permissions": {
+        "platform_dashboard_view": "View dashboard",
+        "platform_search_use": "Use global search",
+        "platform_admin": "Administer tenant",
+        "platform_billing_manage": "Manage billing",
+        "platform_users_manage": "Manage users & roles",
+        "platform_marketplace_manage": "Activate/deactivate modules",
+        "platform_audit_view": "View audit logs",
+        "ai_copilot_use": "Use AI Copilot",
+        "ai_agents_manage": "Build & manage AI agents",
+        "ai_workflows_manage": "Build & manage workflows",
+        "ai_action_execute": "Let AI take actions (audited)",
+        "itsm_ticket_view": "View tickets",
+        "itsm_ticket_create": "Create tickets",
+        "itsm_ticket_edit": "Edit tickets",
+        "itsm_ticket_close": "Close tickets",
+        "itsm_comment_create": "Comment on tickets",
+        "itsm_asset_manage": "Manage assets",
+        "crm_record_view": "View CRM records",
+        "crm_record_manage": "Manage CRM records",
+        "docs_view": "View documents",
+        "docs_manage": "Upload & manage documents"
+      },
+      "messages": {
+        "member_saved": "Member saved.",
+        "member_updated": "Member updated.",
+        "role_created": "Role created.",
+        "role_updated": "Role updated.",
+        "role_deleted": "Role deleted.",
+        "invalid_member": "Invalid member details.",
+        "user_not_registered": "That email does not have a verified account yet.",
+        "last_owner": "The last active owner cannot be removed or suspended.",
+        "invalid_role": "Invalid role.",
+        "role_exists": "A role with that name already exists.",
+        "owner_role_locked": "The protected owner role cannot be changed.",
+        "role_update_failed": "Role could not be updated.",
+        "role_in_use": "The role is still assigned to one or more members.",
+        "domain_not_allowed": "That email domain is not allowed by this organization."
+      }
+    },
+    "api_keys": {
+      "title": "API keys",
+      "subtitle": "Scoped credentials for external integrations. Keys are stored as one-way hashes.",
+      "copy_now": "Copy this key now",
+      "copy_hint": "It will never be shown again.",
+      "create_title": "Create API key",
+      "name": "Name",
+      "name_placeholder": "Production integration",
+      "scopes": "Scopes",
+      "scope_read": "Read ITSM tickets",
+      "scope_write": "Create ITSM tickets",
+      "scope_search": "Use tenant search",
+      "creating": "Creating…",
+      "create": "Create key",
+      "prefix": "Prefix",
+      "last_used": "Last used",
+      "status": "Status",
+      "status_active": "Active",
+      "status_revoked": "Revoked",
+      "actions": "Actions",
+      "never": "Never",
+      "revoke": "Revoke",
+      "revoke_confirm": "Revoke this API key? Existing clients will stop working.",
+      "create_error": "Key creation failed",
+      "revoke_error": "Could not revoke key."
+    },
+    "integrations": {
+      "title": "Integrations",
+      "subtitle": "External knowledge connections are shown truthfully; none are marked connected without a verified source.",
+      "connector": "Knowledge source connector",
+      "connected": "Connected",
+      "error": "Error",
+      "needs": "Needs configuration",
+      "connected_body": "External connection verified.",
+      "error_body": "A registered source is reporting an error. Re-verify the external credentials before relying on sync.",
+      "needs_body": "OAuth/application credentials have not been verified for this tenant. Connection controls stay disabled rather than simulating success.",
+      "sync_status": "Sync status",
+      "available": "Available",
+      "available_body": "Provider credentials are configured. OAuth connection is available for implementation/activation, but this tenant is not connected yet."
+    },
+    "audit": {
+      "title": "Audit log",
+      "subtitle": "Every mutation, immutable and tenant-scoped. Newest first.",
+      "empty": "No activity recorded yet.",
+      "when": "When",
+      "action": "Action",
+      "entity": "Entity",
+      "actor": "Actor",
+      "pagination": "Pagination",
+      "newer": "Newer",
+      "older": "Older",
+      "page": "Page {page}"
+    },
+    "observability": {
+      "title": "Observability",
+      "subtitle": "Tenant-scoped AI usage and estimated provider cost for the last 30 days.",
+      "calls": "AI calls",
+      "tokens": "Tokens",
+      "cost": "Estimated cost",
+      "daily": "Daily AI cost",
+      "daily_hint": "30-day tenant ledger, UTC day buckets.",
+      "models": "Model usage",
+      "models_hint": "Top models by estimated cost in the same 30-day window.",
+      "model": "Model",
+      "no_usage": "No AI usage has been recorded for this tenant in the last 30 days.",
+      "chart_label": "Daily AI cost for the last 30 days",
+      "date": "Date"
+    }
+  },
+  "platform": {
+    "search": {
+      "title": "Search",
+      "subtitle": "Search only data you are permitted to access in this organization.",
+      "placeholder": "Ticket number, issue, document text…",
+      "submit": "Search",
+      "empty": "No accessible results found.",
+      "no_excerpt": "No excerpt available."
+    }
+  },
+  "dashboard": {
+    "summary": "{industry} · {plan} plan · {count} modules active",
+    "tickets": {
+      "label": "Active tickets",
+      "hint": "{count} total",
+      "cta": "View tickets"
+    },
+    "ai": {
+      "label": "AI spend · this month",
+      "hint": "{count} calls",
+      "cta": "Open Copilot"
+    },
+    "workflows": {
+      "label": "Workflow success",
+      "hint": "{total} runs · {failed} failed",
+      "cta": "View workflows"
+    },
+    "activity": {
+      "title": "Recent activity",
+      "audit": "Full audit log",
+      "empty": "Nothing has happened yet. Create a ticket or run a workflow to see it here."
+    }
+  },
+  "marketplace": {
+    "title": "Marketplace",
+    "subtitle_before": "Activate or deactivate modules for",
+    "subtitle_after": "Changes take effect immediately — no redeploy needed.",
+    "active": "Active",
+    "activate": "Click to activate",
+    "deactivate": "Click to deactivate",
+    "tier": {
+      "starter": "Starter",
+      "growth": "Growth",
+      "industry": "Industry",
+      "ai": "AI"
+    }
+  },
+  "scaffold": {
+    "eyebrow": "Coming soon",
+    "body": "This section is part of the platform but isn’t built yet. Navigation and permissions are already in place; the screen remains on the roadmap.",
+    "back": "Back to dashboard"
+  },
+  "not_found": {
+    "title": "Page not found",
+    "body": "The page you’re after doesn’t exist or has moved. Check the address, or return to the console.",
+    "back": "Go to the console"
+  },
+  "gate": {
+    "body": "Restricted environment — enter the access key to continue.",
+    "key": "Access key",
+    "invalid": "Incorrect key. Try again.",
+    "submit": "Unlock"
   }
 }

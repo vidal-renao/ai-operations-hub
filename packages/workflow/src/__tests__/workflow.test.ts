@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { validateGraph } from '../validate.js';
 import { executeWorkflow, interpolate, resolvePath } from '../engine.js';
 import type { EngineHandlers, RunContext, StepRecord } from '../engine.js';
-import { referenceWorkflowGraph } from '../reference.js';
+import { referenceWorkflowGraph, slaBreachWorkflowGraph } from '../reference.js';
 import type { WorkflowGraph } from '../schema.js';
 
 // ── helpers ──────────────────────────────────────────────────────────────────
@@ -42,6 +42,15 @@ describe('validateGraph', () => {
   it('accepts the reference workflow graph', () => {
     const result = validateGraph(referenceWorkflowGraph);
     expect(result).toEqual(expect.objectContaining({ ok: true }));
+  });
+
+  it('accepts the SLA breach system workflow and pins its ticket target', () => {
+    expect(validateGraph(slaBreachWorkflowGraph)).toEqual(expect.objectContaining({ ok: true }));
+    const notify = slaBreachWorkflowGraph.nodes.find((node) => node.id === 'notify-ticket');
+    expect(notify?.type).toBe('notify');
+    if (notify?.type === 'notify') {
+      expect(notify.config.ticketIdPath).toBe('trigger.ticketId');
+    }
   });
 
   it('rejects non-object input', () => {

@@ -1,7 +1,7 @@
 import { and, desc, eq } from 'drizzle-orm';
 import type { HubDb } from '../client.js';
-import { document } from '../schema/document.js';
-import type { Document, NewDocument } from '../schema/document.js';
+import { document, knowledgeSource } from '../schema/document.js';
+import type { Document, NewDocument, KnowledgeSource } from '../schema/document.js';
 
 // All calls run inside withTenant() (RLS) — tenant filters are defense in depth.
 
@@ -58,4 +58,8 @@ export async function updateDocumentPipeline(
     .where(and(eq(document.id, id), eq(document.tenantId, tenantId)))
     .returning();
   return rows[0];
+}
+
+export async function listKnowledgeSources(db: HubDb, tenantId: string): Promise<KnowledgeSource[]> {
+  return db.select().from(knowledgeSource).where(eq(knowledgeSource.tenantId, tenantId));
 }

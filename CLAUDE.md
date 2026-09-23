@@ -16,7 +16,7 @@ You are the implementing engineer for **AI Operations Hub**. You work **Spec-Dri
 - [ ] `pnpm verify` passes (typecheck + eslint + vitest + `rls-check`).
 - [ ] New tenant-scoped tables ship with an RLS policy **and** a failing-cross-tenant test.
 - [ ] New API procedures have Zod input/output schemas.
-- [ ] User-facing strings go through the i18n layer (ES + EN).
+- [ ] User-facing strings go through the i18n layer (EN + ES + DE) for production-complete flows.
 - [ ] The relevant task in `specs/0005-tasks.md` is checked off with the commit SHA.
 
 ## Code conventions
@@ -35,7 +35,7 @@ The database lives in Supabase project `focgfmhgfmhmcbywwsej` (eu-west-1). The a
 
 - **Every table of this project lives in the Postgres schema `hub`** (`pgSchema('hub')` in Drizzle). The schema name is the namespace alias that isolates us from the other apps.
 - **Never create, read, or migrate tables in `public`** or any schema other than `hub`. A table outside `hub` is a collision risk with the other apps sharing the database.
-- Migrations, RLS policies, `rls-check`, and seeds all target `hub.*` only. pg_cron/pg_net are database-global extensions — shared with the other apps; our cron job is named `workflow-runner`, do not touch jobs we did not create.
+- New Supabase projects are bootstrapped once from `supabase/bootstrap/hub_schema.sql`; after that, versioned SQL in `supabase/migrations` plus `pnpm db:migrate` is authoritative. RLS verification and seeds target `hub.*`. The only deliberate non-`hub` database touch is the private Supabase Storage bucket `hub-documents`. pg_cron/pg_net are database-global extensions — shared with the other apps; our cron job is named `workflow-runner`, do not touch jobs we did not create.
 
 ## The dynamic menu (do not get this wrong)
 
@@ -49,9 +49,10 @@ There is **no per-industry menu file**. Industry only selects *which modules are
 
 Every `requiredPermission` a manifest nav entry references **must exist in `config/rbac.json`** — a
 manifest may not reference an undefined permission (enforced by a test in `pnpm verify`). A nav entry
-a seeded tenant can see must resolve to a real screen, never a 404 (ship it, scaffold "coming soon",
-or gate it out). See `AGENTS.md` for the full section map (what is real vs scaffolding) and the
-shipped architecture (Postgres queue + pg_cron per ADR-001, not BullMQ/Railway).
+a seeded tenant can see must resolve to a real screen, never a 404 (ship it, scaffold truthfully,
+or gate it out). Authentication is Supabase Auth per ADR-007; tenant authorization always comes
+from server-resolved active membership + role, never from a client slug. See `AGENTS.md` for the
+current section map and shipped architecture.
 
 ## Security checklist (run mentally on every PR)
 

@@ -2,6 +2,7 @@ import { fetchRequestHandler } from '@trpc/server/adapters/fetch';
 import { appRouter } from '@/server/routers/_app';
 import { createContext } from '@/server/context';
 import { logError } from '@/lib/log';
+import { isSameOriginMutation } from '@/lib/request-origin';
 
 const handler = (req: Request) =>
   fetchRequestHandler({
@@ -23,4 +24,11 @@ const handler = (req: Request) =>
     },
   });
 
-export { handler as GET, handler as POST };
+export { handler as GET };
+
+export async function POST(req: Request): Promise<Response> {
+  if (!isSameOriginMutation(req)) {
+    return Response.json({ error: 'invalid_origin' }, { status: 403 });
+  }
+  return handler(req);
+}

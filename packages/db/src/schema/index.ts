@@ -44,3 +44,6 @@ export type {
   KnowledgeSource, NewKnowledgeSource,
   Document, NewDocument,
 } from './document.js';
+
+export { organizationSettings, apiKey, apiRateLimit } from './platform.js';
+export type { OrganizationSettings, NewOrganizationSettings, ApiKey, NewApiKey, ApiRateLimit } from './platform.js';

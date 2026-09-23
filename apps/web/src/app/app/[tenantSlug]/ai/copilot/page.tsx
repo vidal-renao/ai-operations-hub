@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { getOrganizationBySlug } from '@hub/db';
 import { getTranslations } from '@/lib/i18n';
 import { CopilotPanel } from '@/components/copilot/copilot-panel';
+import { requireTenantPermission } from '@/lib/authorization';
 
 interface Props {
   params: Promise<{ tenantSlug: string }>;
@@ -9,6 +10,7 @@ interface Props {
 
 export default async function CopilotPage({ params }: Props) {
   const { tenantSlug } = await params;
+  await requireTenantPermission(tenantSlug, 'ai.copilot.use');
   const [t, org] = await Promise.all([
     getTranslations('copilot'),
     getOrganizationBySlug(tenantSlug),

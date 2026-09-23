@@ -1,4 +1,4 @@
-import { eq, and, desc } from 'drizzle-orm';
+import { eq, and, desc, asc, isNull, lte, notInArray } from 'drizzle-orm';
 import type { HubDb } from '../client.js';
 import { itsmTicket, itsmAsset, itsmComment, auditLog } from '../schema/itsm.js';
 import type {
@@ -56,6 +56,9 @@ export interface UpdateTicketData {
   priority?:    string | undefined;
   assigneeId?:  string | null | undefined;
   assetId?:     string | null | undefined;
+  slaDueAt?:    Date | null | undefined;
+  clientId?:    string | null | undefined;
+  source?:      string | undefined;
 }
 
 export async function updateTicket(
@@ -71,6 +74,9 @@ export async function updateTicket(
   if (data.priority    !== undefined) patch['priority']    = data.priority;
   if (data.assigneeId  !== undefined) patch['assigneeId']  = data.assigneeId;
   if (data.assetId     !== undefined) patch['assetId']     = data.assetId;
+  if (data.slaDueAt    !== undefined) patch['slaDueAt']    = data.slaDueAt;
+  if (data.clientId    !== undefined) patch['clientId']    = data.clientId;
+  if (data.source      !== undefined) patch['source']      = data.source;
 
   const rows = await db
     .update(itsmTicket)
@@ -101,6 +107,84 @@ export async function createAsset(
   const row = rows[0];
   if (!row) throw new Error('createAsset: insert returned no rows');
   return row;
+}
+
+export interface UpdateAssetData {
+  name?:         string | undefined;
+  type?:         string | undefined;
+  serialNumber?: string | null | undefined;
+  status?:       string | undefined;
+  assignedTo?:   string | null | undefined;
+  clientId?:     string | null | undefined;
+  attributes?:   Record<string, unknown> | undefined;
+}
+
+export async function updateAsset(
+  db: HubDb,
+  id: string,
+  data: UpdateAssetData,
+): Promise<ItsmAsset> {
+  const patch: Record<string, unknown> = { updatedAt: new Date() };
+  if (data.name         !== undefined) patch['name']         = data.name;
+  if (data.type         !== undefined) patch['type']         = data.type;
+  if (data.serialNumber !== undefined) patch['serialNumber'] = data.serialNumber;
+  if (data.status       !== undefined) patch['status']       = data.status;
+  if (data.assignedTo   !== undefined) patch['assignedTo']   = data.assignedTo;
+  if (data.clientId     !== undefined) patch['clientId']     = data.clientId;
+  if (data.attributes   !== undefined) patch['attributes']   = data.attributes;
+
+  const rows = await db
+    .update(itsmAsset)
+    // SAFETY: patch keys are restricted to validated itsmAsset columns above.
+    .set(patch as Parameters<ReturnType<typeof db.update>['set']>[0])
+    .where(eq(itsmAsset.id, id))
+    .returning();
+  const row = rows[0];
+  if (!row) throw new Error('updateAsset: no asset found with id ' + id);
+  return row;
+}
+
+// ── SLA escalation queue ────────────────────────────────────────────────────
+
+export interface SlaBreachCandidate {
+  id: string;
+  tenantId: string;
+}
+
+/** Service-role candidate scan. Mutations are re-checked inside withTenant(). */
+export async function listOverdueSlaCandidates(
+  db: HubDb,
+  limit = 10,
+): Promise<SlaBreachCandidate[]> {
+  return db
+    .select({ id: itsmTicket.id, tenantId: itsmTicket.tenantId })
+    .from(itsmTicket)
+    .where(and(
+      isNull(itsmTicket.slaBreachedAt),
+      lte(itsmTicket.slaDueAt, new Date()),
+      notInArray(itsmTicket.status, ['resolved', 'closed']),
+    ))
+    .orderBy(asc(itsmTicket.slaDueAt))
+    .limit(Math.max(1, Math.min(limit, 50)));
+}
+
+/** Atomic idempotency guard: concurrent runners receive null after the first claim. */
+export async function claimSlaBreach(
+  db: HubDb,
+  id: string,
+  breachedAt = new Date(),
+): Promise<ItsmTicket | null> {
+  const rows = await db
+    .update(itsmTicket)
+    .set({ slaBreachedAt: breachedAt, updatedAt: breachedAt })
+    .where(and(
+      eq(itsmTicket.id, id),
+      isNull(itsmTicket.slaBreachedAt),
+      lte(itsmTicket.slaDueAt, breachedAt),
+      notInArray(itsmTicket.status, ['resolved', 'closed']),
+    ))
+    .returning();
+  return rows[0] ?? null;
 }
 
 // ── comments ─────────────────────────────────────────────────────────────────

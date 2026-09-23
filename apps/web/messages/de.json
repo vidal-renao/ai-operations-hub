@@ -1,0 +1,583 @@
+{
+  "workflows": {
+    "title": "Workflows",
+    "subtitle": "Automatisierungen für {tenant}",
+    "empty": "Noch keine Workflows. Installieren Sie den Referenz-Workflow, um zu beginnen.",
+    "install_reference": "Referenz-Workflow installieren",
+    "open_builder": "Builder öffnen",
+    "status": {
+      "draft": "Entwurf",
+      "active": "Aktiv",
+      "archived": "Archiviert"
+    },
+    "builder": {
+      "back": "Zurück zu Workflows",
+      "save": "Speichern",
+      "saved": "Graph gespeichert",
+      "save_error": "Speichern fehlgeschlagen",
+      "validation_failed": "Graph-Validierung fehlgeschlagen:",
+      "add_node": "Knoten hinzufügen",
+      "node_types": {
+        "trigger": "Auslöser",
+        "action": "Aktion",
+        "ai": "KI",
+        "branch": "Bedingung",
+        "notify": "Benachrichtigen"
+      },
+      "name": "Name",
+      "event": "Auslösendes Ereignis",
+      "action_kind": "Aktion",
+      "params": "Parameter (JSON, {{path}}-Vorlagen erlaubt)",
+      "task": "KI-Aufgabe",
+      "prompt": "Prompt-Vorlage",
+      "labels_csv": "Klassifizierungslabels (kommagetrennt)",
+      "schema_json": "Extraktionsschema (JSON)",
+      "model": "Modell (optional)",
+      "path": "Kontextpfad (z. B. outputs.classify.label)",
+      "op": "Operator",
+      "value": "Wert",
+      "channel": "Kanal",
+      "message": "Nachrichtenvorlage",
+      "ticket_id_path": "Pfad zur Ticket-ID",
+      "connect": "Verbinden",
+      "connect_hint": "Klicken Sie auf einen Zielknoten, um die Verbindung zu erstellen",
+      "delete_node": "Knoten löschen",
+      "delete_edge": "Ausgewählte Verbindung entfernen",
+      "no_selection": "Wählen Sie einen Knoten zum Bearbeiten aus"
+    },
+    "runs": {
+      "title": "Ausführungen",
+      "empty": "Noch keine Ausführungen.",
+      "trigger_payload": "Auslöser-Payload (JSON)",
+      "run_now": "Jetzt ausführen",
+      "steps": "Schritte",
+      "status": {
+        "queued": "In Warteschlange",
+        "running": "Wird ausgeführt",
+        "succeeded": "Erfolgreich",
+        "failed": "Fehlgeschlagen"
+      },
+      "queue_unavailable": "Warteschlange nicht verfügbar — die Workflow-Worker-Infrastruktur ist noch nicht verbunden."
+    }
+  },
+  "copilot": {
+    "title": "KI-Copilot",
+    "subtitle": "Auf Daten von {tenant} gestützt",
+    "placeholder": "Fragen Sie nach Tickets, Daten oder Abläufen…",
+    "send": "Senden",
+    "grounded": "Auf {n} Ticket(s) gestützt",
+    "empty": "Starten Sie eine Unterhaltung. Der Copilot nutzt die Daten Ihres Mandanten als Grundlage.",
+    "limit_reached": "Das tägliche KI-Token-Limit wurde erreicht. Versuchen Sie es morgen erneut."
+  },
+  "itsm": {
+    "tickets": {
+      "title": "Tickets",
+      "new": "Neues Ticket",
+      "empty": "Noch keine Tickets. Erstellen Sie Ihr erstes Ticket.",
+      "status": {
+        "open": "Offen",
+        "in_progress": "In Bearbeitung",
+        "resolved": "Gelöst",
+        "closed": "Geschlossen"
+      },
+      "priority": {
+        "low": "Niedrig",
+        "medium": "Mittel",
+        "high": "Hoch",
+        "critical": "Kritisch"
+      },
+      "source": {
+        "portal": "Portal",
+        "email": "E-Mail",
+        "api": "API",
+        "workflow": "Workflow"
+      },
+      "fields": {
+        "number": "#",
+        "title": "Titel",
+        "status": "Status",
+        "priority": "Priorität",
+        "assignee": "Zugewiesen an",
+        "created": "Erstellt"
+      },
+      "filters": {
+        "label": "Ticketfilter",
+        "all_statuses": "Alle Status",
+        "all_priorities": "Alle Prioritäten"
+      },
+      "form": {
+        "title_label": "Titel",
+        "title_placeholder": "Kurze Beschreibung des Problems",
+        "description_label": "Beschreibung",
+        "description_placeholder": "Schritte zur Reproduktion, erwartetes und tatsächliches Verhalten…",
+        "priority_label": "Priorität",
+        "status_label": "Status",
+        "source_label": "Quelle",
+        "sla_due_label": "SLA-Fälligkeit",
+        "assignee_label": "Zuständigenreferenz",
+        "client_label": "Kundenreferenz",
+        "asset_label": "Zugeordnetes Asset",
+        "no_asset": "Kein Asset zugeordnet",
+        "submit_create": "Ticket erstellen",
+        "submit_update": "Änderungen speichern",
+        "creating": "Wird erstellt…",
+        "saving": "Wird gespeichert…",
+        "cancel": "Abbrechen"
+      },
+      "detail": {
+        "comments": "Kommentare",
+        "no_comments": "Noch keine Kommentare.",
+        "add_comment": "Kommentar hinzufügen",
+        "comment_placeholder": "Kommentar schreiben…",
+        "comment_body": "Kommentarinhalt",
+        "posting_comment": "Wird veröffentlicht…",
+        "comment_count": "{count} Kommentare",
+        "post_comment": "Veröffentlichen",
+        "edit": "Bearbeiten",
+        "back": "Zurück zu Tickets",
+        "summarize": "Mit KI zusammenfassen",
+        "summarize_done": "Zusammenfassung als Kommentar veröffentlicht",
+        "summarize_error": "KI-Zusammenfassung fehlgeschlagen. Versuchen Sie es erneut."
+      },
+      "errors": {
+        "create_failed": "Ticket konnte nicht erstellt werden. Versuchen Sie es erneut.",
+        "update_failed": "Änderungen konnten nicht gespeichert werden. Versuchen Sie es erneut.",
+        "comment_failed": "Kommentar konnte nicht veröffentlicht werden. Versuchen Sie es erneut."
+      }
+    },
+    "assets": {
+      "title": "Assets",
+      "subtitle": "Verwalten Sie Geräte und Dienste dieses Arbeitsbereichs.",
+      "list": "Asset-Liste",
+      "empty": "Noch keine Assets registriert. Fügen Sie das erste Asset zum Betriebsinventar hinzu.",
+      "new": "Weiteres hinzufügen",
+      "new_title": "Asset registrieren",
+      "edit": "Bearbeiten",
+      "edit_title": "Asset bearbeiten",
+      "create": "Asset registrieren",
+      "save": "Änderungen speichern",
+      "saving": "Wird gespeichert…",
+      "cancel": "Abbrechen",
+      "attributes_hint": "JSON-Objekt für zusätzliche technische Metadaten.",
+      "fields": {
+        "name": "Name",
+        "type": "Typ",
+        "serial": "Seriennummer",
+        "status": "Status",
+        "assigned_to": "Zugewiesen an",
+        "client": "Kundenreferenz",
+        "attributes": "Attribute"
+      },
+      "status": {
+        "active": "Aktiv",
+        "inactive": "Inaktiv",
+        "maintenance": "Wartung",
+        "retired": "Ausgemustert"
+      },
+      "errors": {
+        "create_failed": "Das Asset konnte nicht erstellt werden.",
+        "update_failed": "Die Asset-Änderungen konnten nicht gespeichert werden.",
+        "invalid_json": "Attribute müssen ein gültiges JSON-Objekt sein."
+      }
+    }
+  },
+  "agents": {
+    "title": "KI-Agenten",
+    "subtitle": "Agenten für {tenant}",
+    "empty": "Noch keine Agenten — erstellen Sie Ihren ersten Agenten.",
+    "new": "Neuer Agent",
+    "created_on": "Erstellt am {date}",
+    "status": {
+      "draft": "Entwurf",
+      "active": "Aktiv",
+      "archived": "Archiviert"
+    },
+    "form": {
+      "new_title": "Neuer Agent",
+      "edit_title": "Agent bearbeiten",
+      "name": "Name",
+      "name_ph": "z. B. Support Deskbot",
+      "specialty": "Spezialisierung",
+      "specialty_ph": "z. B. IT-Support-Agent",
+      "objective": "Ziel",
+      "objective_ph": "Was soll dieser Agent erreichen?",
+      "model": "Modell",
+      "system_prompt": "System-Prompt",
+      "system_prompt_ph": "Zusätzliche Anweisungen für den Agenten (optional)",
+      "permissions": "Aktionsberechtigungen",
+      "permissions_hint": "Berechtigungsschlüssel des Agenten (kommagetrennt). Ein Agent kann niemals mehr Rechte als der aufrufende Benutzer haben.",
+      "tools": "Werkzeuge",
+      "tools_hint": "Eine Zeile pro Werkzeug: name|requiredPermission. Verfügbar: itsm.create_ticket|itsm.ticket.create, read_documents|docs.view. Standardmäßig verweigert: Benutzer UND Agent benötigen die Berechtigung.",
+      "channels": "Kanäle",
+      "channels_hint": "Kommagetrennt (z. B. web). Externe Kanäle sind noch nicht verbunden.",
+      "create": "Agent erstellen",
+      "save": "Änderungen speichern",
+      "saved": "Gespeichert",
+      "error": "Agent konnte nicht gespeichert werden.",
+      "cancel": "Abbrechen",
+      "archive": "Archivieren",
+      "archived_ok": "Agent archiviert."
+    },
+    "test": {
+      "title": "Agent testen",
+      "input": "Nachricht",
+      "input_ph": "Fragen Sie den Agenten etwas…",
+      "run": "Ausführen",
+      "running": "Wird ausgeführt…",
+      "output": "Antwort",
+      "tools_used": "Für diese Ausführung verfügbare Werkzeuge",
+      "no_tools": "Keine Aktionswerkzeuge — Antworten nur aus Wissen.",
+      "tokens": "Tokens",
+      "cost": "Kosten",
+      "rate_limited": "Das tägliche KI-Token-Limit für diesen Mandanten wurde erreicht.",
+      "error": "Die Agent-Ausführung ist fehlgeschlagen.",
+      "empty": "Führen Sie den Agenten aus, um seine Antwort zu sehen."
+    },
+    "runs": {
+      "title": "Letzte Ausführungen",
+      "empty": "Noch keine Ausführungen.",
+      "succeeded": "Erfolgreich",
+      "failed": "Fehlgeschlagen"
+    },
+    "analytics": {
+      "title": "Analysen",
+      "runs": "Ausführungen",
+      "success": "Erfolgsquote",
+      "spend": "Gesamtkosten",
+      "tokens": "Tokens gesamt"
+    },
+    "back": "Zurück zu KI-Agenten"
+  },
+  "documents": {
+    "title": "Dokumente",
+    "subtitle": "Dokumente für {tenant}",
+    "empty": "Noch keine Dokumente — laden Sie Ihr erstes Dokument hoch.",
+    "upload": "Dokument hochladen",
+    "uploading": "Wird hochgeladen…",
+    "processing": "Zur Verarbeitung eingereiht…",
+    "refresh": "Aktualisieren",
+    "reprocess": "Erneut verarbeiten",
+    "download": "Herunterladen",
+    "uploaded_ok": "Hochgeladen — Extraktion und Indexierung laufen im Hintergrund (etwa eine Minute).",
+    "upload_failed": "Upload fehlgeschlagen",
+    "limits": "PDF bis 20 MB · JPG/PNG bis 5 MB · DOCX/XLSX bis 15 MB",
+    "status": {
+      "uploaded": "Hochgeladen",
+      "extracting": "Wird extrahiert",
+      "indexed": "Indexiert",
+      "failed": "Fehlgeschlagen"
+    },
+    "fields": {
+      "type": "Typ",
+      "size": "Größe",
+      "status": "Status",
+      "summary": "Zusammenfassung",
+      "entities": "Entitäten",
+      "chunks": "Indexierte Abschnitte",
+      "error": "Fehler"
+    }
+  },
+  "auth": {
+    "home": {
+      "headline": "Eine zentrale Betriebsebene für Menschen, Workflows und KI.",
+      "body": "Eine mandantenfähige Plattform, die sich über Branchenvorlagen, aktive Module, Rollen und Berechtigungen an jedes Unternehmen anpasst – ohne Code-Forks.",
+      "start_title": "Arbeitsbereich starten",
+      "start_body": "Erstellen Sie ein Konto oder melden Sie sich mit einem bestehenden Konto an.",
+      "create": "Konto erstellen",
+      "sign_in": "Anmelden"
+    },
+    "login": {
+      "title": "Anmelden",
+      "subtitle": "Weiter zum Arbeitsbereich Ihrer Organisation.",
+      "invalid": "E-Mail-Adresse oder Passwort ist falsch.",
+      "reset_ok": "Passwort aktualisiert. Melden Sie sich mit dem neuen Passwort an.",
+      "email": "E-Mail",
+      "password": "Passwort",
+      "submit": "Anmelden",
+      "create": "Konto erstellen",
+      "forgot": "Passwort vergessen?",
+      "confirmation_error": "Der Bestätigungslink ist ungültig oder abgelaufen. Fordern Sie eine neue Bestätigungs-E-Mail an und versuchen Sie es erneut."
+    },
+    "register": {
+      "title": "Konto erstellen",
+      "subtitle": "Richten Sie Ihr sicheres Konto ein und erstellen Sie anschließend Ihre Organisation.",
+      "check_email": "Prüfen Sie Ihren Posteingang und bestätigen Sie Ihre E-Mail-Adresse, um fortzufahren.",
+      "error": "Das Konto konnte nicht erstellt werden. Prüfen Sie die Angaben und versuchen Sie es erneut.",
+      "name": "Name",
+      "email": "E-Mail",
+      "password": "Passwort",
+      "password_hint": "Verwenden Sie mindestens 12 Zeichen.",
+      "language": "Sprache",
+      "submit": "Konto erstellen",
+      "already": "Bereits registriert?",
+      "sign_in": "Anmelden"
+    },
+    "forgot": {
+      "title": "Passwort zurücksetzen",
+      "subtitle": "Geben Sie Ihre E-Mail-Adresse ein. Wenn ein Konto besteht, senden wir einen sicheren Link.",
+      "sent": "Wenn ein Konto zu dieser Adresse besteht, ist die Wiederherstellungs-E-Mail unterwegs.",
+      "email": "E-Mail",
+      "submit": "Link senden",
+      "back": "Zurück zur Anmeldung"
+    },
+    "callback": {
+      "verifying": "Konto wird bestätigt",
+      "verifying_body": "Das dauert nur einen Moment.",
+      "error": "Der Anmeldelink konnte nicht bestätigt werden",
+      "error_body": "Fordern Sie einen neuen Link an und versuchen Sie es erneut."
+    },
+    "reset": {
+      "title": "Neues Passwort wählen",
+      "invalid": "Dieser Wiederherstellungslink ist ungültig oder abgelaufen. Fordern Sie einen neuen an.",
+      "verifying": "Wiederherstellungslink wird geprüft…",
+      "new_password": "Neues Passwort",
+      "confirm": "Passwort bestätigen",
+      "submit": "Passwort aktualisieren"
+    }
+  },
+  "onboarding": {
+    "eyebrow": "Arbeitsbereich einrichten",
+    "title": "Organisation konfigurieren",
+    "subtitle": "Wählen Sie eine Startvorlage. AI Operations Hub bleibt eine Plattform; Module können später aktiviert oder entfernt werden.",
+    "org_name": "Organisationsname",
+    "industry": "Branchenvorlage",
+    "industry_hint": "Damit werden die Startmodule ausgewählt. Sie können sie später ändern.",
+    "language": "Sprache",
+    "creating": "Arbeitsbereich wird erstellt…",
+    "create": "Arbeitsbereich erstellen",
+    "error": "Die Organisation konnte nicht erstellt werden.",
+    "templates": {
+      "hotel": "Hotel",
+      "restaurant": "Restaurant",
+      "it_msp": "IT / MSP",
+      "consulting": "Beratung",
+      "legal": "Recht",
+      "clinic": "Klinik / Gesundheitswesen",
+      "cleaning": "Reinigungsdienste",
+      "construction": "Baugewerbe",
+      "logistics": "Logistik",
+      "hr_firm": "Personal / Recruiting",
+      "finance_firm": "Finanzdienstleistungen",
+      "education": "Bildung",
+      "retail": "Einzelhandel",
+      "manufacturing": "Produktion",
+      "general": "Sonstiges / Allgemeines Unternehmen"
+    }
+  },
+  "admin": {
+    "settings": {
+      "title": "Organisationseinstellungen",
+      "subtitle": "Gemeinsame Einstellungen für diesen Mandanten. Geheimnisse werden hier niemals gespeichert.",
+      "saved": "Einstellungen gespeichert.",
+      "error": "Prüfen Sie die Werte und versuchen Sie es erneut.",
+      "org_name": "Organisationsname",
+      "display_name": "Anzeigename",
+      "support_email": "Support-E-Mail",
+      "region": "Region",
+      "default_language": "Standardsprache",
+      "timezone": "Zeitzone",
+      "domains": "Zulässige E-Mail-Domains",
+      "domains_placeholder": "unternehmen.de, tochter.ch",
+      "domains_hint": "Optionale Registrierungsrichtlinie; durch Kommas getrennt.",
+      "ai_enabled": "KI-Funktionen für diese Organisation aktivieren",
+      "save": "Änderungen speichern",
+      "billing": "Abrechnung",
+      "current_plan": "Aktueller Plan",
+      "status": "Status",
+      "billing_blocked": "Self-Service-Stripe-Checkout wird erst verfügbar, wenn der Produktions-Preiskatalog und verifizierte Stripe-Geheimnisse konfiguriert sind. Es wird kein simulierter Checkout angezeigt."
+    },
+    "users": {
+      "title": "Benutzer & Rollen",
+      "subtitle": "Mitgliedschaft und Berechtigungen nur für diese Organisation.",
+      "add_title": "Registrierten Benutzer hinzufügen",
+      "add_hint": "Die E-Mail-Adresse muss bereits zu einem verifizierten AI-Operations-Hub-Konto gehören.",
+      "email_label": "E-Mail des registrierten Benutzers",
+      "email_placeholder": "benutzer@unternehmen.de",
+      "add": "Mitglied hinzufügen",
+      "members": "Mitglieder",
+      "user": "Benutzer",
+      "role": "Rolle",
+      "status": "Status",
+      "action": "Aktion",
+      "active": "Aktiv",
+      "suspended": "Gesperrt",
+      "save": "Speichern",
+      "roles": "Rollen",
+      "new_role": "Name der neuen Rolle",
+      "create_role": "Rolle erstellen",
+      "owner_locked": "Geschützte Eigentümerrolle",
+      "save_role": "Rolle speichern",
+      "delete_role": "Unbenutzte Rolle löschen",
+      "permissions": {
+        "platform_dashboard_view": "Übersicht anzeigen",
+        "platform_search_use": "Globale Suche verwenden",
+        "platform_admin": "Organisation verwalten",
+        "platform_billing_manage": "Abrechnung verwalten",
+        "platform_users_manage": "Benutzer und Rollen verwalten",
+        "platform_marketplace_manage": "Module aktivieren oder deaktivieren",
+        "platform_audit_view": "Audit-Protokolle anzeigen",
+        "ai_copilot_use": "KI-Copilot verwenden",
+        "ai_agents_manage": "KI-Agenten erstellen und verwalten",
+        "ai_workflows_manage": "Workflows erstellen und verwalten",
+        "ai_action_execute": "Auditierte KI-Aktionen zulassen",
+        "itsm_ticket_view": "Tickets anzeigen",
+        "itsm_ticket_create": "Tickets erstellen",
+        "itsm_ticket_edit": "Tickets bearbeiten",
+        "itsm_ticket_close": "Tickets schließen",
+        "itsm_comment_create": "Tickets kommentieren",
+        "itsm_asset_manage": "Assets verwalten",
+        "crm_record_view": "CRM-Datensätze anzeigen",
+        "crm_record_manage": "CRM-Datensätze verwalten",
+        "docs_view": "Dokumente anzeigen",
+        "docs_manage": "Dokumente hochladen und verwalten"
+      },
+      "messages": {
+        "member_saved": "Mitglied gespeichert.",
+        "member_updated": "Mitglied aktualisiert.",
+        "role_created": "Rolle erstellt.",
+        "role_updated": "Rolle aktualisiert.",
+        "role_deleted": "Rolle gelöscht.",
+        "invalid_member": "Ungültige Mitgliedsdaten.",
+        "user_not_registered": "Für diese E-Mail-Adresse gibt es noch kein verifiziertes Konto.",
+        "last_owner": "Der letzte aktive Eigentümer kann nicht entfernt oder gesperrt werden.",
+        "invalid_role": "Ungültige Rolle.",
+        "role_exists": "Eine Rolle mit diesem Namen existiert bereits.",
+        "owner_role_locked": "Die geschützte Eigentümerrolle kann nicht geändert werden.",
+        "role_update_failed": "Rolle konnte nicht aktualisiert werden.",
+        "role_in_use": "Die Rolle ist noch einem oder mehreren Mitgliedern zugewiesen.",
+        "domain_not_allowed": "Die Domain dieser E-Mail-Adresse ist für diese Organisation nicht zugelassen."
+      }
+    },
+    "api_keys": {
+      "title": "API-Schlüssel",
+      "subtitle": "Begrenzte Zugangsdaten für externe Integrationen. Schlüssel werden nur als Einweg-Hash gespeichert.",
+      "copy_now": "Diesen Schlüssel jetzt kopieren",
+      "copy_hint": "Er wird nicht erneut angezeigt.",
+      "create_title": "API-Schlüssel erstellen",
+      "name": "Name",
+      "name_placeholder": "Produktionsintegration",
+      "scopes": "Berechtigungen",
+      "scope_read": "ITSM-Tickets lesen",
+      "scope_write": "ITSM-Tickets erstellen",
+      "scope_search": "Mandantensuche verwenden",
+      "creating": "Wird erstellt…",
+      "create": "Schlüssel erstellen",
+      "prefix": "Präfix",
+      "last_used": "Zuletzt verwendet",
+      "status": "Status",
+      "status_active": "Aktiv",
+      "status_revoked": "Widerrufen",
+      "actions": "Aktionen",
+      "never": "Nie",
+      "revoke": "Widerrufen",
+      "revoke_confirm": "Diesen API-Schlüssel widerrufen? Bestehende Clients funktionieren danach nicht mehr.",
+      "create_error": "Schlüssel konnte nicht erstellt werden",
+      "revoke_error": "Schlüssel konnte nicht widerrufen werden."
+    },
+    "integrations": {
+      "title": "Integrationen",
+      "subtitle": "Externe Wissensverbindungen werden wahrheitsgemäß angezeigt; keine gilt ohne Verifizierung als verbunden.",
+      "connector": "Wissensquellen-Connector",
+      "connected": "Verbunden",
+      "error": "Fehler",
+      "needs": "Konfiguration erforderlich",
+      "connected_body": "Externe Verbindung verifiziert.",
+      "error_body": "Eine registrierte Quelle meldet einen Fehler. Prüfen Sie die externen Zugangsdaten erneut, bevor Sie der Synchronisierung vertrauen.",
+      "needs_body": "OAuth-/Anwendungszugangsdaten wurden für diesen Mandanten nicht verifiziert. Verbindungssteuerungen bleiben deaktiviert, statt Erfolg vorzutäuschen.",
+      "sync_status": "Synchronisierungsstatus",
+      "available": "Verfügbar",
+      "available_body": "Provider-Zugangsdaten sind konfiguriert. Die OAuth-Verbindung kann aktiviert werden, dieser Mandant ist jedoch noch nicht verbunden."
+    },
+    "audit": {
+      "title": "Audit-Protokoll",
+      "subtitle": "Jede Änderung ist unveränderlich und mandantenbezogen. Neueste zuerst.",
+      "empty": "Noch keine Aktivität erfasst.",
+      "when": "Zeitpunkt",
+      "action": "Aktion",
+      "entity": "Entität",
+      "actor": "Akteur",
+      "pagination": "Seitennavigation",
+      "newer": "Neuer",
+      "older": "Älter",
+      "page": "Seite {page}"
+    },
+    "observability": {
+      "title": "Beobachtbarkeit",
+      "subtitle": "Mandantenbezogene KI-Nutzung und geschätzte Providerkosten der letzten 30 Tage.",
+      "calls": "KI-Aufrufe",
+      "tokens": "Tokens",
+      "cost": "Geschätzte Kosten",
+      "daily": "Tägliche KI-Kosten",
+      "daily_hint": "30-Tage-Mandantenledger, gruppiert nach UTC-Tag.",
+      "models": "Modellnutzung",
+      "models_hint": "Top-Modelle nach geschätzten Kosten im selben 30-Tage-Zeitraum.",
+      "model": "Modell",
+      "no_usage": "Für diesen Mandanten wurde in den letzten 30 Tagen keine KI-Nutzung erfasst.",
+      "chart_label": "Tägliche KI-Kosten der letzten 30 Tage",
+      "date": "Datum"
+    }
+  },
+  "platform": {
+    "search": {
+      "title": "Suche",
+      "subtitle": "Durchsuchen Sie nur Daten, auf die Sie in dieser Organisation zugreifen dürfen.",
+      "placeholder": "Ticketnummer, Problem, Dokumenttext…",
+      "submit": "Suchen",
+      "empty": "Keine zugänglichen Ergebnisse gefunden.",
+      "no_excerpt": "Kein Auszug verfügbar."
+    }
+  },
+  "dashboard": {
+    "summary": "{industry} · Tarif {plan} · {count} aktive Module",
+    "tickets": {
+      "label": "Aktive Tickets",
+      "hint": "{count} insgesamt",
+      "cta": "Tickets anzeigen"
+    },
+    "ai": {
+      "label": "KI-Ausgaben · diesen Monat",
+      "hint": "{count} Aufrufe",
+      "cta": "Copilot öffnen"
+    },
+    "workflows": {
+      "label": "Workflow-Erfolg",
+      "hint": "{total} Läufe · {failed} fehlgeschlagen",
+      "cta": "Workflows anzeigen"
+    },
+    "activity": {
+      "title": "Letzte Aktivitäten",
+      "audit": "Vollständiges Audit-Protokoll",
+      "empty": "Noch ist nichts passiert. Erstellen Sie ein Ticket oder starten Sie einen Workflow, um hier Aktivität zu sehen."
+    }
+  },
+  "marketplace": {
+    "title": "Marketplace",
+    "subtitle_before": "Module aktivieren oder deaktivieren für",
+    "subtitle_after": "Änderungen gelten sofort, ohne erneute Bereitstellung.",
+    "active": "Aktiv",
+    "activate": "Zum Aktivieren klicken",
+    "deactivate": "Zum Deaktivieren klicken",
+    "tier": {
+      "starter": "Starter",
+      "growth": "Wachstum",
+      "industry": "Branche",
+      "ai": "KI"
+    }
+  },
+  "scaffold": {
+    "eyebrow": "Demnächst",
+    "body": "Dieser Bereich gehört zur Plattform, ist aber noch nicht umgesetzt. Navigation und Berechtigungen sind bereits vorhanden; die Ansicht bleibt auf der Roadmap.",
+    "back": "Zurück zur Übersicht"
+  },
+  "not_found": {
+    "title": "Seite nicht gefunden",
+    "body": "Die gesuchte Seite existiert nicht oder wurde verschoben. Prüfen Sie die Adresse oder kehren Sie zur Konsole zurück.",
+    "back": "Zur Konsole"
+  },
+  "gate": {
+    "body": "Eingeschränkte Umgebung — geben Sie den Zugriffsschlüssel ein, um fortzufahren.",
+    "key": "Zugriffsschlüssel",
+    "invalid": "Falscher Schlüssel. Bitte erneut versuchen.",
+    "submit": "Entsperren"
+  }
+}

@@ -4,15 +4,26 @@ import type { TrpcContext } from './context.js';
 
 const t = initTRPC.context<TrpcContext>().create();
 
-export const router    = t.router;
+export const router = t.router;
 export const middleware = t.middleware;
-
 export const publicProcedure = t.procedure;
 
-/** Checks a required itsm.* permission against the current user's permission set. */
+/**
+ * Permission + tenant-selector guard.
+ * The authenticated tenant is already membership-verified in createContext().
+ * Any procedure input containing tenantSlug must match that verified context.
+ */
 export function permissionProcedure(required: string) {
   return t.procedure.use(
-    middleware(({ ctx, next }) => {
+    middleware(async ({ ctx, next, getRawInput }) => {
+      const raw = await getRawInput();
+      if (typeof raw === 'object' && raw !== null && 'tenantSlug' in raw) {
+        const requested = (raw as { tenantSlug?: unknown }).tenantSlug;
+        if (typeof requested !== 'string' || requested !== ctx.tenantSlug) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Tenant context mismatch' });
+        }
+      }
+
       if (!hasPermission(ctx.userPermissions, required)) {
         throw new TRPCError({
           code: 'FORBIDDEN',

@@ -8,6 +8,7 @@ import { verifyCronRequest } from '@/lib/workflow/cron-auth';
 import { retryBackoffSeconds, isFinalAttempt } from '@/lib/workflow/retry';
 import { classifyRun, visibilityTimeoutMs } from '@/lib/workflow/reaper';
 import { runnerLog } from '@/lib/workflow/log';
+import { enqueueOverdueSlaRuns } from '@/lib/workflow/sla-escalation';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -30,7 +31,10 @@ export async function POST(req: Request): Promise<Response> {
   //    timeout, are requeued (attempts left) or failed permanently (stale_run).
   await reapStaleRuns(db);
 
-  // 4. Claim + execute. Claim is atomic (FOR UPDATE SKIP LOCKED) and increments attempts.
+  // 4. Turn newly overdue tickets into one idempotent escalation run each.
+  const slaEnqueued = await enqueueOverdueSlaRuns(db);
+
+  // 5. Claim + execute. Claim is atomic (FOR UPDATE SKIP LOCKED) and increments attempts.
   const runs = await claimPendingRuns(db, 1);
 
   for (const run of runs) {
@@ -96,7 +100,7 @@ export async function POST(req: Request): Promise<Response> {
     }
   }
 
-  return Response.json({ processed: runs.length });
+  return Response.json({ processed: runs.length, slaEnqueued });
 }
 
 /**

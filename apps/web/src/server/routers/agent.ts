@@ -4,7 +4,7 @@ import {
   withTenant, getOrganizationBySlug, audit,
   listAgents, getAgent, createAgent, updateAgent, archiveAgent,
   createAgentRun, listAgentRuns, getAgentRunStats,
-  writeCostEntry, getDailyTokenUsage, retrieveContext,
+  writeCostEntry, getDailyTokenUsage, retrieveContext, isTenantAiEnabled,
 } from '@hub/db';
 import { complete, embed } from '@hub/ai';
 import type { AiUsage } from '@hub/ai';
@@ -165,6 +165,11 @@ export const agentRouter = router({
     }))
     .mutation(async ({ input, ctx }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
+
+      const enabled = await withTenant(tenantId, (db) => isTenantAiEnabled(db, tenantId));
+      if (!enabled) {
+        throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'AI features are disabled for this organization.' });
+      }
 
       const daily = await withTenant(tenantId, (db) => getDailyTokenUsage(db, tenantId));
       if (daily >= DAILY_TOKEN_LIMIT) {

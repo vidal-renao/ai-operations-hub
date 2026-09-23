@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getOrganizationBySlug, withTenant, listTickets } from '@hub/db';
-import { getTranslations } from '@/lib/i18n';
+import { getRequestLocale, getTranslations } from '@/lib/i18n';
+import { requireTenantPermission } from '@/lib/authorization';
 
 interface Props {
   params: Promise<{ tenantSlug: string }>;
@@ -24,10 +25,12 @@ const PRIORITY_COLORS: Record<string, string> = {
 
 export default async function TicketListPage({ params, searchParams }: Props) {
   const { tenantSlug } = await params;
+  await requireTenantPermission(tenantSlug, 'itsm.ticket.view');
   const { status, priority } = await searchParams;
 
-  const [t, org] = await Promise.all([
+  const [t, locale, org] = await Promise.all([
     getTranslations('itsm.tickets'),
+    getRequestLocale(),
     getOrganizationBySlug(tenantSlug),
   ]);
 
@@ -65,7 +68,7 @@ export default async function TicketListPage({ params, searchParams }: Props) {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-2 mb-6" role="group" aria-label="Filters">
+      <div className="flex flex-wrap gap-2 mb-6" role="group" aria-label={t('filters.label')}>
         {/* Status filter */}
         <div className="flex gap-1 flex-wrap">
           <Link
@@ -145,7 +148,7 @@ export default async function TicketListPage({ params, searchParams }: Props) {
                     {t(`priority.${ticket.priority}`)}
                   </td>
                   <td className="px-4 py-3 text-hub-slate-400 text-small">
-                    {ticket.createdAt.toLocaleDateString()}
+                    {ticket.createdAt.toLocaleDateString(locale)}
                   </td>
                 </tr>
               ))}
