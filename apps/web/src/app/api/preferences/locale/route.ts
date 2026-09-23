@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isSameOriginMutation } from '@/lib/request-origin';
 import { setUserLocale } from '@hub/db';
 import { getSession } from '@/lib/auth';
 import { isLocale, LOCALE_COOKIE, localeCookieOptions } from '@/lib/locale';
@@ -6,6 +7,7 @@ import { isLocale, LOCALE_COOKIE, localeCookieOptions } from '@/lib/locale';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request): Promise<Response> {
+  if (!isSameOriginMutation(req)) return NextResponse.json({ error: 'invalid_origin' }, { status: 403 });
   const session = await getSession();
   if (!session) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 

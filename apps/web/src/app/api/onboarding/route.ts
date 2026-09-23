@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isSameOriginMutation } from '@/lib/request-origin';
 import { hubConfig } from '@hub/core';
 import { createOrganizationForUser } from '@hub/db';
 import { getSession } from '@/lib/auth';
@@ -20,6 +21,7 @@ function slugify(value: string): string {
 }
 
 export async function POST(req: Request): Promise<Response> {
+  if (!isSameOriginMutation(req)) return NextResponse.json({ error: 'invalid_origin' }, { status: 403 });
   const session = await getSession();
   if (!session) return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   if (session.memberships.length > 0) {
