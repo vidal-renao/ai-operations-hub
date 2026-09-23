@@ -114,6 +114,18 @@ export async function createOrganizationForUser(input: {
 }): Promise<{ tenantId: string; tenantSlug: string }> {
   const db = getDb();
   return db.transaction(async (tx) => {
+    // Serialize first-workspace provisioning per authenticated Hub user. The outer route check is
+    // not sufficient against double-click/retry races.
+    await tx.execute(drizzleSql`SELECT pg_advisory_xact_lock(hashtextextended(${input.userId}, 0))`);
+    const existingMembership = await tx
+      .select({ id: membership.id })
+      .from(membership)
+      .where(and(eq(membership.userId, input.userId), eq(membership.status, 'active')))
+      .limit(1);
+    if (existingMembership[0]) {
+      throw new Error('user_already_has_organization');
+    }
+
     const [org] = await tx
       .insert(organization)
       .values({

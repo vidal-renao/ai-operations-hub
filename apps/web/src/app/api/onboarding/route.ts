@@ -54,6 +54,9 @@ export async function POST(req: Request): Promise<Response> {
     return response;
   } catch (error) {
     const message = error instanceof Error ? error.message : '';
+    if (message === 'user_already_has_organization') {
+      return NextResponse.json({ error: 'User already belongs to an organization' }, { status: 409 });
+    }
     if (/unique|duplicate/i.test(message)) {
       return NextResponse.json({ error: 'That organization name is already in use.' }, { status: 409 });
     }
