@@ -111,16 +111,16 @@
 - [ ] T-1055 Fase E: RUNBOOK (add tenant/IdP, diagnose broken login, emergency rollback) + `pnpm verify` green with `hub.session`/`hub.account` in rls-check (documented non-`@tenant`).
 
 ## M7 — Admin / settings / billing / integrations
-- [ ] T-0701 Users & Roles & Permissions admin UI (RBAC editor).
-- [ ] T-0702 Company / branding / security settings.
-- [ ] T-0703 API keys (hashed, scoped) + external REST `/api/v1` + OpenAPI.
-- [ ] T-0704 Billing (Stripe) + plan → module entitlements.
-- [ ] T-0705 Connectors: SharePoint, Confluence, Notion, Drive, OneDrive via `KnowledgeSource`.
+- [x] T-0701 Users & Roles & Permissions admin UI (RBAC editor). [b2f0bec + 643c9c7]
+- [x] T-0702 Company / branding / security settings. [d977c19 + 17d41f9]
+- [x] T-0703 API keys (hashed, scoped) + external REST `/api/v1` + OpenAPI; tenant bootstrap isolated behind a locked SECURITY DEFINER boundary. [7efd8c7 + 229536d + 855408c]
+- [ ] T-0704 Billing (Stripe) + plan → module entitlements. Partial: fail-closed signed webhook boundary shipped [98fdbcb]; checkout/subscription mutation and plan entitlements remain `BLOCKED_EXTERNAL` until real Stripe credentials, price IDs and an approved plan→tier contract exist.
+- [ ] T-0705 Connectors: SharePoint, Confluence, Notion, Drive, OneDrive via `KnowledgeSource`. Partial: truthful connection-state surface shipped [08afe92 + 9d5efe1]; live OAuth/connect/sync remains `BLOCKED_EXTERNAL` pending provider app credentials.
 
 ## M8 — Responsive / a11y / i18n / hardening
 - [x] T-0801 Responsive mobile header/menu and permission-derived bottom shortcuts.  (NFR-A11Y-01) [4d2340c + b8bd99c]
 - [ ] T-0802 WCAG 2.2 AA audit + fixes. Partial: global focus-visible/reduced-motion support, semantic form/table labels, localized error states and keyboard-safe responsive navigation are shipped; authenticated axe/manual audit remains.
 - [x] T-0803 Complete ES/EN/DE localization sweep across production-complete flows and application chrome; persist locale and render the correct document language.  (NFR-I18N-01) [8338811 + 700b4da + 17d41f9 + 643c9c7 + b8bd99c]
-- [ ] T-0804 Load test → NFR-PERF-01 / NFR-SCALE-01; fix hotspots.
-- [ ] T-0805 Observability: OTel traces (tenantId+traceId), per-tenant cost dashboard.
+- [ ] T-0804 Load test → NFR-PERF-01 / NFR-SCALE-01; fix hotspots. Harness with real dashboard/search thresholds shipped [e357d36]; all hub RLS init-plan findings removed [3a52d36]. Authenticated production measurement remains pending a verified test account + approved load window.
+- [ ] T-0805 Observability: OTel traces (tenantId+traceId), per-tenant cost dashboard. Partial: per-tenant 30-day AI cost/model dashboard [dbb7009], W3C trace-context propagation [13db923]. OTLP/OpenTelemetry exporter configuration remains pending.
 - [ ] T-0806 Run full v1 acceptance suite (spec §6); all green.

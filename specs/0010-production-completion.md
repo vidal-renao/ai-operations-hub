@@ -103,3 +103,9 @@ smoke evidence where credentials permit.
 - Responsive tenant navigation is permission-derived on desktop and mobile (`4d2340c`, polished in `b8bd99c`).
 - Completed public/auth, tenant administration, dashboard, marketplace, ITSM, search and resilience surfaces use the EN/ES/DE catalogs; the request locale now drives the document `lang` attribute (`b8bd99c`).
 - The authenticated WCAG audit, authenticated dashboard/search load test and final production acceptance run remain open because they require a verified test account and an approved load-test window.
+
+- Tenant administration now includes real users/roles, organization settings, hashed scoped API keys, REST v1/OpenAPI and truthful integration state.
+- The API-key bootstrap path no longer performs an unrestricted tenant-table read; hash/status/expiry validation and last-used update are isolated in `hub.authenticate_api_key()`, with PUBLIC execution revoked.
+- Supabase performance advisor now reports no non-unused-index findings for the `hub` schema after rewriting tenant policies to init-plan-safe `SELECT current_setting(...)` predicates.
+- A repeatable authenticated load harness records NFR p95 evidence without claiming success when credentials are unavailable.
+- A tenant-scoped 30-day AI cost/model observability dashboard and W3C `traceparent` propagation are implemented. Full OTLP export remains open.
