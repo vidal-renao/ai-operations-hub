@@ -8,6 +8,7 @@ import type { ActionNode, AiNode, NotifyNode, EngineHandlers, RunContext, StepRe
 import { llmBreaker, withTimeout, llmTimeoutMs } from './llm-guard';
 import { runnerLog } from './log';
 import { processDocument } from '../documents/process';
+import { sendWorkflowEmail } from '../email/resend';
 
 /** All @hub/ai calls flow through the breaker + timeout (fail fast, never hang the tick). */
 function guardedLlm<T>(label: string, call: () => Promise<T>): Promise<T> {
@@ -111,6 +112,13 @@ async function runAction(node: ActionNode, ctx: RunContext, deps: HandlerDeps): 
     case 'email.respond': {
       const to = requireString(params, 'to');
       const body = requireString(params, 'body');
+      const subject =
+        typeof params['subject'] === 'string' && params['subject'].trim()
+          ? params['subject'].trim()
+          : 'AI Operations Hub notification';
+
+      const delivered = await sendWorkflowEmail({ to, subject, text: body });
+
       await withTenant(deps.tenantId, (db) =>
         audit(db, {
           tenantId: deps.tenantId,
@@ -118,10 +126,22 @@ async function runAction(node: ActionNode, ctx: RunContext, deps: HandlerDeps): 
           action: 'workflow.email.respond',
           entityType: 'workflow_run',
           entityId: deps.runId,
-          payload: { runId: deps.runId, nodeId: node.id, to, bodyLength: body.length },
+          payload: {
+            runId: deps.runId,
+            nodeId: node.id,
+            to,
+            bodyLength: body.length,
+            transport: delivered.transport,
+            providerMessageId: delivered.messageId,
+          },
         }),
       );
-      return { to, sent: true, transport: 'simulated' };
+      return {
+        to,
+        sent: true,
+        transport: delivered.transport,
+        providerMessageId: delivered.messageId,
+      };
     }
   }
 }

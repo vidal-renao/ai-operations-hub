@@ -81,13 +81,17 @@ if (!itOrg) {
   const auditActions = new Set(snapshot.audits.map((entry) => entry.action));
   const workflowAudited = requiredWorkflowActions.every((action) => auditActions.has(action));
   const workflowSucceeded = snapshot.runs.some((run) => run.status === 'succeeded');
+  const providerEmailEvidence = snapshot.audits.some((entry) => {
+    if (entry.action !== 'workflow.email.respond' || typeof entry.payload !== 'object' || entry.payload === null) return false;
+    const payload = entry.payload as Record<string, unknown>;
+    return payload['transport'] === 'resend' && typeof payload['providerMessageId'] === 'string';
+  });
+  const workflowBase = snapshot.tickets.length > 0 && Boolean(snapshot.reference) && workflowSucceeded && workflowAudited;
 
   record(
     3,
-    snapshot.tickets.length > 0 && Boolean(snapshot.reference) && workflowSucceeded && workflowAudited
-      ? 'PASS'
-      : 'FAIL',
-    `tickets=${snapshot.tickets.length}, referenceWorkflow=${Boolean(snapshot.reference)}, successfulRun=${workflowSucceeded}, requiredAudits=${workflowAudited}`,
+    workflowBase && providerEmailEvidence ? 'PASS' : workflowBase ? 'PENDING' : 'FAIL',
+    `tickets=${snapshot.tickets.length}, referenceWorkflow=${Boolean(snapshot.reference)}, successfulRun=${workflowSucceeded}, requiredAudits=${workflowAudited}, providerEmailEvidence=${providerEmailEvidence}`,
   );
 
   const groundedRun = snapshot.agentRuns.some((run) => {
