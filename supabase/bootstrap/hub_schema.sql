@@ -668,6 +668,11 @@ BEGIN
 END;
 $function$;
 
+-- Function privilege hardening captured from production catalog.
+REVOKE ALL ON FUNCTION hub.authenticate_api_key(text) FROM PUBLIC;
+COMMENT ON FUNCTION hub.authenticate_api_key(text)
+  IS 'Server-only API key bootstrap lookup. Returns tenant only after hash/status/expiry validation and updates last_used_at atomically.';
+
 -- Triggers
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_ticket_number' AND tgrelid = 'hub.itsm_ticket'::regclass) THEN
