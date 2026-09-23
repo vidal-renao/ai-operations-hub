@@ -48,3 +48,6 @@ export {
   consumeApiRateLimit, searchTenantContent,
 } from './queries/platform.js';
 export type { TenantMemberRow, TenantSearchResult } from './queries/platform.js';
+
+export { getTenantAiObservability } from './queries/observability.js';
+export type { TenantAiObservability, AiCostDay, AiModelCost } from './queries/observability.js';
