@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { getRequestLocale, getTranslations } from '@/lib/i18n';
 import { navCopy } from '@/components/sidebar/nav-copy';
 import { getOrganizationBySlug } from '@/lib/db';
-import { requireTenantPermission } from '@/lib/authorization';
+import { requireTenantAccess, requireTenantPermission } from '@/lib/authorization';
 import { findScaffoldTarget, isScaffoldModuleActive } from './scaffold-target';
 
 /**
@@ -15,7 +15,9 @@ export async function ComingSoon({ tenantSlug, href }: { tenantSlug: string; hre
   const target = findScaffoldTarget(href);
   if (!target) notFound();
 
-  const session = await requireTenantPermission(tenantSlug, target.requiredPermission);
+  const session = target.requiredPermission
+    ? await requireTenantPermission(tenantSlug, target.requiredPermission)
+    : await requireTenantAccess(tenantSlug);
   const tenant = await getOrganizationBySlug(tenantSlug);
   if (!tenant || tenant.id !== session.tenantId || !isScaffoldModuleActive(target, tenant.activeModules)) {
     notFound();

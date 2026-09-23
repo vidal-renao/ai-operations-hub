@@ -3,7 +3,7 @@ import { getAllManifests } from '@hub/modules';
 export interface ScaffoldTarget {
   moduleId: string;
   label: string;
-  requiredPermission: string;
+  requiredPermission: string | null;
 }
 
 export function findScaffoldTarget(href: string): ScaffoldTarget | null {
