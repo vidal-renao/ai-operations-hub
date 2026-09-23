@@ -4,20 +4,22 @@ import { getRequestLocale, getTranslations } from '@/lib/i18n';
 import { navCopy } from '@/components/sidebar/nav-copy';
 import { getOrganizationBySlug } from '@/lib/db';
 import { requireTenantPermission } from '@/lib/authorization';
-import { resolveScaffoldTarget } from './scaffold-target';
+import { findScaffoldTarget, isScaffoldModuleActive } from './scaffold-target';
 
 /**
  * Honest placeholder for a manifest destination that does not yet have an approved functional
- * implementation. Direct URLs are held to the same active-module + permission contract as nav.
+ * implementation. Permission is proven before any tenant-row lookup; module activation is then
+ * checked against the already-authorized workspace.
  */
 export async function ComingSoon({ tenantSlug, href }: { tenantSlug: string; href: string }): Promise<React.ReactElement> {
-  const tenant = await getOrganizationBySlug(tenantSlug);
-  if (!tenant) notFound();
-
-  const target = resolveScaffoldTarget(href, tenant.activeModules);
+  const target = findScaffoldTarget(href);
   if (!target) notFound();
 
-  await requireTenantPermission(tenantSlug, target.requiredPermission);
+  const session = await requireTenantPermission(tenantSlug, target.requiredPermission);
+  const tenant = await getOrganizationBySlug(tenantSlug);
+  if (!tenant || tenant.id !== session.tenantId || !isScaffoldModuleActive(target, tenant.activeModules)) {
+    notFound();
+  }
 
   const [t, locale] = await Promise.all([
     getTranslations('scaffold'),

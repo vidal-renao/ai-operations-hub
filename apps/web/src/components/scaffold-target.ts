@@ -6,14 +6,10 @@ export interface ScaffoldTarget {
   requiredPermission: string;
 }
 
-export function resolveScaffoldTarget(
-  href: string,
-  activeModules: readonly string[],
-): ScaffoldTarget | null {
+export function findScaffoldTarget(href: string): ScaffoldTarget | null {
   for (const manifest of getAllManifests()) {
     const entry = manifest.nav.find((item) => item.href === href);
     if (!entry) continue;
-    if (manifest.id !== 'platform' && !activeModules.includes(manifest.id)) return null;
     return {
       moduleId: manifest.id,
       label: entry.label,
@@ -21,4 +17,11 @@ export function resolveScaffoldTarget(
     };
   }
   return null;
+}
+
+export function isScaffoldModuleActive(
+  target: ScaffoldTarget,
+  activeModules: readonly string[],
+): boolean {
+  return target.moduleId === 'platform' || activeModules.includes(target.moduleId);
 }
