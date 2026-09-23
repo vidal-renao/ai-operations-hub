@@ -295,7 +295,8 @@
       "password": "Passwort",
       "submit": "Anmelden",
       "create": "Konto erstellen",
-      "forgot": "Passwort vergessen?"
+      "forgot": "Passwort vergessen?",
+      "confirmation_error": "Der Bestätigungslink ist ungültig oder abgelaufen. Fordern Sie eine neue Bestätigungs-E-Mail an und versuchen Sie es erneut."
     },
     "register": {
       "title": "Konto erstellen",

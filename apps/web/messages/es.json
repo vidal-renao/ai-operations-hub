@@ -295,7 +295,8 @@
       "password": "Contraseña",
       "submit": "Iniciar sesión",
       "create": "Crear cuenta",
-      "forgot": "¿Has olvidado la contraseña?"
+      "forgot": "¿Has olvidado la contraseña?",
+      "confirmation_error": "El enlace de confirmación no es válido o ha caducado. Solicita un nuevo correo de confirmación e inténtalo de nuevo."
     },
     "register": {
       "title": "Crear cuenta",

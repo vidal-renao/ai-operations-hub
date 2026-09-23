@@ -16,7 +16,7 @@ export default async function LoginPage({ searchParams }: Props) {
       <Link href="/" className="text-small font-mono uppercase tracking-widest text-primary">AI Operations Hub</Link>
       <h1 className="mt-4 text-h2 font-bold text-ink">{t('title')}</h1>
       <p className="mt-1 text-hub-slate-600">{t('subtitle')}</p>
-      {query.error ? <p role="alert" className="mt-4 rounded-md bg-hub-slate-100 px-3 py-2 text-body text-ink">{t('invalid')}</p> : null}
+      {query.error ? <p role="alert" className="mt-4 rounded-md bg-hub-slate-100 px-3 py-2 text-body text-ink">{query.error === 'confirmation' ? t('confirmation_error') : t('invalid')}</p> : null}
       {query.password_reset ? <p role="status" className="mt-4 rounded-md bg-primary-bg px-3 py-2 text-body text-ink">{t('reset_ok')}</p> : null}
       <form method="post" action="/api/auth/login" className="mt-6 space-y-4">
         <input type="hidden" name="next" value={next} />

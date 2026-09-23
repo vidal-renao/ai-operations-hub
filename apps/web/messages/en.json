@@ -295,7 +295,8 @@
       "password": "Password",
       "submit": "Sign in",
       "create": "Create account",
-      "forgot": "Forgot password?"
+      "forgot": "Forgot password?",
+      "confirmation_error": "The confirmation link is invalid or expired. Request a new confirmation email and try again."
     },
     "register": {
       "title": "Create account",
