@@ -1,6 +1,6 @@
 # 0005 — Tasks
 
-**Status:** APPROVED · **Owner:** CTO · **Last updated:** 2026-07-06
+**Status:** APPROVED · **Owner:** CTO · **Last updated:** 2026-09-23
 
 > Atomic, checkable. Take the top unchecked task **in the current milestone**. Reference the requirement ID it satisfies. Check off with the commit SHA. Run `pnpm verify` before checking off.
 
@@ -41,6 +41,12 @@
 - [x] T-0304 Ticket list + filters (tRPC + RSC table). [44ddc87]
 - [x] T-0305 Ticket detail + create/edit (Zod-validated procedures). [44ddc87]
 - [x] T-0306 i18n ES/EN for all ITSM strings; a11y pass on ticket screens. [44ddc87]
+
+### M3.1 — ITSM reference completion  (spec 0012)
+
+- [x] T-0310 Expose validated SLA/source/client/assignee/asset fields in ticket create/edit flows. [551271e]
+- [x] T-0311 Replace the Assets scaffold with tenant-scoped, audited list/create/update functionality under `itsm.asset.manage`. [551271e]
+- [x] T-0312 Enqueue one idempotent workflow run per overdue unresolved ticket and post the escalation comment through the existing workflow engine. [551271e]
 
 ## M4 — AI gateway + Copilot  (FR-AI-01/04)  ✓ GATE M4 878df58
 - [x] T-0401 `@hub/ai` gateway: `complete/stream/embed/extract`, provider adapters (Anthropic). [878df58]

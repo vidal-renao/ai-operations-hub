@@ -1,6 +1,6 @@
 # 0012 — ITSM Reference Module Completion
 
-**Status:** APPROVED · **Owner:** CTO / Principal Engineer · **Date:** 2026-09-22
+**Status:** IMPLEMENTED · **Owner:** CTO / Principal Engineer · **Date:** 2026-09-22
 **Requirements:** FR-ITSM-01/02/03, v1 acceptance §6
 
 ## Goal
@@ -62,3 +62,8 @@ destructive operations require a separate action contract and are not invented h
 - cross-tenant RLS remains green;
 - all mutations are audited;
 - CI and production build pass.
+
+## Implementation evidence
+
+- Commit `551271e` implements the ticket fields, audited asset management and idempotent SLA workflow enqueue.
+- Local verification: typecheck and lint green; 272 tests passed (1 skipped); Next.js production build green.
