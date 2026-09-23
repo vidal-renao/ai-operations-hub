@@ -25,9 +25,9 @@ A company signs up, picks an **industry template** (Hotel, IT/MSP, Legal, …), 
 | Framework | Next.js 15 (App Router) + TypeScript (strict) | SSR + RSC, one repo for API + UI |
 | DB | Supabase **PostgreSQL 16 + `pgvector`** | Relational + RLS multi-tenancy + embeddings in one engine |
 | ORM | Drizzle ORM | Typed SQL, migration-first, RLS-friendly |
-| API | tRPC (internal) + REST/OpenAPI (external, planned) | Typed internal calls, standard external contract |
-| Auth | Demo-mode access gate today; **Supabase Auth / SSO planned (T-0105)** | Ships protected before SSO lands |
-| UI | Tailwind + design tokens (`/design`) | One token system, light/dark aware |
+| API | tRPC (internal) + scoped REST v1/OpenAPI (external) | Typed internal calls, hashed tenant API keys, rate limiting |
+| Auth | **Supabase Auth email/password** + verified-email onboarding; enterprise SSO remains additive | Managed password custody, secure HttpOnly session cookies, tenant authorization from `hub.membership` + `hub.role` |
+| UI | Tailwind + design tokens (`/design`) | Responsive shell, EN/ES/DE production flows, accessibility baseline |
 | Jobs | **Postgres queue + `pg_cron`** (see `specs/adr/ADR-001`) | No extra infra; the DB is the queue, cron drives a serverless runner |
 | AI | Provider-agnostic gateway (`@hub/ai`) — Anthropic (`claude-haiku-4-5`) | Swap models per agent; cost-tagged + audited |
 | Infra | **Vercel** (web) + **Supabase** (DB/auth/storage) + GitHub Actions | Serverless, auto-deploy, `pnpm verify` in CI |
@@ -62,6 +62,8 @@ pnpm install
 pnpm db:seed        # seed 3 demo tenants (grand-vista-hotel, novatech-msp, lex-partners-legal) — needs DATABASE_URL
 pnpm dev            # next dev
 pnpm verify         # typecheck + lint + test + rls-check  (must pass before any commit)
+pnpm acceptance:v1  # strict read-only v1 acceptance gate; stays non-zero while external/live criteria are pending
+pnpm perf:load       # authenticated load harness; requires explicit real credentials
 pnpm rls-check      # RLS introspection + cross-tenant red-team
 ```
 
