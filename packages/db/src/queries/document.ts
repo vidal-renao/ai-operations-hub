@@ -1,7 +1,7 @@
 import { and, desc, eq } from 'drizzle-orm';
 import type { HubDb } from '../client.js';
-import { document } from '../schema/document.js';
-import type { Document, NewDocument } from '../schema/document.js';
+import { document, knowledgeSource } from '../schema/document.js';
+import type { Document, NewDocument, KnowledgeSource } from '../schema/document.js';
 
 // All calls run inside withTenant() (RLS) — tenant filters are defense in depth.
 

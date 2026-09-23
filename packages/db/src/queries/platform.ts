@@ -167,8 +167,8 @@ export async function upsertOrganizationSettings(
   db: HubDb,
   input: {
     tenantId: string;
-    displayName?: string | null;
-    supportEmail?: string | null;
+    displayName: string | null;
+    supportEmail: string | null;
     defaultLocale: string;
     timezone: string;
     allowedEmailDomains: string[];
