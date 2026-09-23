@@ -101,6 +101,7 @@
         "created": "Creado"
       },
       "filters": {
+        "label": "Filtros de tickets",
         "all_statuses": "Todos los estados",
         "all_priorities": "Todas las prioridades"
       },
@@ -125,8 +126,12 @@
       },
       "detail": {
         "comments": "Comentarios",
+        "no_comments": "Todavía no hay comentarios.",
         "add_comment": "Añadir comentario",
         "comment_placeholder": "Escribe un comentario…",
+        "comment_body": "Contenido del comentario",
+        "posting_comment": "Publicando…",
+        "comment_count": "{count} comentarios",
         "post_comment": "Publicar",
         "edit": "Editar",
         "back": "Volver a Tickets",
@@ -354,6 +359,7 @@
       "default_language": "Idioma predeterminado",
       "timezone": "Zona horaria",
       "domains": "Dominios de correo permitidos",
+      "domains_placeholder": "empresa.com, filial.ch",
       "domains_hint": "Política opcional de alta; separados por comas.",
       "ai_enabled": "Activar funciones de IA para esta organización",
       "save": "Guardar cambios",
@@ -367,6 +373,8 @@
       "subtitle": "Miembros y autorización solo para esta organización.",
       "add_title": "Añadir usuario registrado",
       "add_hint": "El correo debe pertenecer a una cuenta verificada de AI Operations Hub.",
+      "email_label": "Correo del usuario registrado",
+      "email_placeholder": "usuario@empresa.com",
       "add": "Añadir miembro",
       "members": "Miembros",
       "user": "Usuario",
@@ -382,6 +390,29 @@
       "owner_locked": "Rol de propietario protegido",
       "save_role": "Guardar rol",
       "delete_role": "Eliminar rol sin uso",
+      "permissions": {
+        "platform_dashboard_view": "Ver el panel",
+        "platform_search_use": "Usar la búsqueda global",
+        "platform_admin": "Administrar la organización",
+        "platform_billing_manage": "Gestionar la facturación",
+        "platform_users_manage": "Gestionar usuarios y roles",
+        "platform_marketplace_manage": "Activar o desactivar módulos",
+        "platform_audit_view": "Ver registros de auditoría",
+        "ai_copilot_use": "Usar el Copiloto de IA",
+        "ai_agents_manage": "Crear y gestionar agentes de IA",
+        "ai_workflows_manage": "Crear y gestionar flujos",
+        "ai_action_execute": "Permitir acciones de IA auditadas",
+        "itsm_ticket_view": "Ver tickets",
+        "itsm_ticket_create": "Crear tickets",
+        "itsm_ticket_edit": "Editar tickets",
+        "itsm_ticket_close": "Cerrar tickets",
+        "itsm_comment_create": "Comentar en tickets",
+        "itsm_asset_manage": "Gestionar activos",
+        "crm_record_view": "Ver registros de CRM",
+        "crm_record_manage": "Gestionar registros de CRM",
+        "docs_view": "Ver documentos",
+        "docs_manage": "Subir y gestionar documentos"
+      },
       "messages": {
         "member_saved": "Miembro guardado.",
         "member_updated": "Miembro actualizado.",
@@ -415,6 +446,9 @@
       "prefix": "Prefijo",
       "last_used": "Último uso",
       "status": "Estado",
+      "status_active": "Activa",
+      "status_revoked": "Revocada",
+      "actions": "Acciones",
       "never": "Nunca",
       "revoke": "Revocar",
       "revoke_confirm": "¿Revocar esta clave API? Los clientes que la usen dejarán de funcionar.",
@@ -432,6 +466,19 @@
       "error_body": "Una fuente registrada informa de un error. Vuelve a verificar las credenciales externas antes de confiar en la sincronización.",
       "needs_body": "Las credenciales OAuth/de aplicación no se han verificado para este tenant. Los controles permanecen desactivados en lugar de simular una conexión.",
       "sync_status": "Estado de sincronización"
+    },
+    "audit": {
+      "title": "Registro de auditoría",
+      "subtitle": "Cada mutación, inmutable y aislada por organización. Primero las más recientes.",
+      "empty": "Todavía no hay actividad registrada.",
+      "when": "Fecha",
+      "action": "Acción",
+      "entity": "Entidad",
+      "actor": "Actor",
+      "pagination": "Paginación",
+      "newer": "Más recientes",
+      "older": "Más antiguas",
+      "page": "Página {page}"
     }
   },
   "platform": {
@@ -443,5 +490,41 @@
       "empty": "No se han encontrado resultados accesibles.",
       "no_excerpt": "No hay extracto disponible."
     }
+  },
+  "dashboard": {
+    "summary": "{industry} · plan {plan} · {count} módulos activos",
+    "tickets": { "label": "Tickets activos", "hint": "{count} en total", "cta": "Ver tickets" },
+    "ai": { "label": "Gasto de IA · este mes", "hint": "{count} llamadas", "cta": "Abrir Copiloto" },
+    "workflows": { "label": "Éxito de flujos", "hint": "{total} ejecuciones · {failed} fallidas", "cta": "Ver flujos" },
+    "activity": {
+      "title": "Actividad reciente",
+      "audit": "Registro completo",
+      "empty": "Todavía no ha ocurrido nada. Crea un ticket o ejecuta un flujo para verlo aquí."
+    }
+  },
+  "marketplace": {
+    "title": "Marketplace",
+    "subtitle_before": "Activa o desactiva módulos para",
+    "subtitle_after": "Los cambios se aplican al instante, sin volver a desplegar.",
+    "active": "Activo",
+    "activate": "Haz clic para activar",
+    "deactivate": "Haz clic para desactivar",
+    "tier": { "starter": "Inicial", "growth": "Crecimiento", "industry": "Industria", "ai": "IA" }
+  },
+  "scaffold": {
+    "eyebrow": "Próximamente",
+    "body": "Esta sección forma parte de la plataforma, pero aún no está construida. La navegación y los permisos ya están listos; la pantalla sigue en la hoja de ruta.",
+    "back": "Volver al panel"
+  },
+  "not_found": {
+    "title": "Página no encontrada",
+    "body": "La página no existe o se ha movido. Comprueba la dirección o vuelve a la consola.",
+    "back": "Ir a la consola"
+  },
+  "gate": {
+    "body": "Entorno restringido: introduce la clave de acceso para continuar.",
+    "key": "Clave de acceso",
+    "invalid": "La clave no es correcta. Inténtalo de nuevo.",
+    "submit": "Desbloquear"
   }
 }

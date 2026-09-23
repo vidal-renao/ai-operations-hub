@@ -101,6 +101,7 @@
         "created": "Created"
       },
       "filters": {
+        "label": "Ticket filters",
         "all_statuses": "All statuses",
         "all_priorities": "All priorities"
       },
@@ -125,8 +126,12 @@
       },
       "detail": {
         "comments": "Comments",
+        "no_comments": "No comments yet.",
         "add_comment": "Add comment",
         "comment_placeholder": "Write a comment…",
+        "comment_body": "Comment body",
+        "posting_comment": "Posting…",
+        "comment_count": "{count} comments",
         "post_comment": "Post",
         "edit": "Edit",
         "back": "Back to Tickets",
@@ -354,6 +359,7 @@
       "default_language": "Default language",
       "timezone": "Timezone",
       "domains": "Allowed email domains",
+      "domains_placeholder": "company.com, subsidiary.ch",
       "domains_hint": "Optional onboarding policy; comma separated.",
       "ai_enabled": "Enable AI features for this organization",
       "save": "Save changes",
@@ -367,6 +373,8 @@
       "subtitle": "Membership and authorization for this organization only.",
       "add_title": "Add registered user",
       "add_hint": "The email must already have a verified AI Operations Hub account.",
+      "email_label": "Registered user email",
+      "email_placeholder": "user@company.com",
       "add": "Add member",
       "members": "Members",
       "user": "User",
@@ -382,6 +390,29 @@
       "owner_locked": "Protected owner role",
       "save_role": "Save role",
       "delete_role": "Delete unused role",
+      "permissions": {
+        "platform_dashboard_view": "View dashboard",
+        "platform_search_use": "Use global search",
+        "platform_admin": "Administer tenant",
+        "platform_billing_manage": "Manage billing",
+        "platform_users_manage": "Manage users & roles",
+        "platform_marketplace_manage": "Activate/deactivate modules",
+        "platform_audit_view": "View audit logs",
+        "ai_copilot_use": "Use AI Copilot",
+        "ai_agents_manage": "Build & manage AI agents",
+        "ai_workflows_manage": "Build & manage workflows",
+        "ai_action_execute": "Let AI take actions (audited)",
+        "itsm_ticket_view": "View tickets",
+        "itsm_ticket_create": "Create tickets",
+        "itsm_ticket_edit": "Edit tickets",
+        "itsm_ticket_close": "Close tickets",
+        "itsm_comment_create": "Comment on tickets",
+        "itsm_asset_manage": "Manage assets",
+        "crm_record_view": "View CRM records",
+        "crm_record_manage": "Manage CRM records",
+        "docs_view": "View documents",
+        "docs_manage": "Upload & manage documents"
+      },
       "messages": {
         "member_saved": "Member saved.",
         "member_updated": "Member updated.",
@@ -415,6 +446,9 @@
       "prefix": "Prefix",
       "last_used": "Last used",
       "status": "Status",
+      "status_active": "Active",
+      "status_revoked": "Revoked",
+      "actions": "Actions",
       "never": "Never",
       "revoke": "Revoke",
       "revoke_confirm": "Revoke this API key? Existing clients will stop working.",
@@ -432,6 +466,19 @@
       "error_body": "A registered source is reporting an error. Re-verify the external credentials before relying on sync.",
       "needs_body": "OAuth/application credentials have not been verified for this tenant. Connection controls stay disabled rather than simulating success.",
       "sync_status": "Sync status"
+    },
+    "audit": {
+      "title": "Audit log",
+      "subtitle": "Every mutation, immutable and tenant-scoped. Newest first.",
+      "empty": "No activity recorded yet.",
+      "when": "When",
+      "action": "Action",
+      "entity": "Entity",
+      "actor": "Actor",
+      "pagination": "Pagination",
+      "newer": "Newer",
+      "older": "Older",
+      "page": "Page {page}"
     }
   },
   "platform": {
@@ -443,5 +490,41 @@
       "empty": "No accessible results found.",
       "no_excerpt": "No excerpt available."
     }
+  },
+  "dashboard": {
+    "summary": "{industry} · {plan} plan · {count} modules active",
+    "tickets": { "label": "Active tickets", "hint": "{count} total", "cta": "View tickets" },
+    "ai": { "label": "AI spend · this month", "hint": "{count} calls", "cta": "Open Copilot" },
+    "workflows": { "label": "Workflow success", "hint": "{total} runs · {failed} failed", "cta": "View workflows" },
+    "activity": {
+      "title": "Recent activity",
+      "audit": "Full audit log",
+      "empty": "Nothing has happened yet. Create a ticket or run a workflow to see it here."
+    }
+  },
+  "marketplace": {
+    "title": "Marketplace",
+    "subtitle_before": "Activate or deactivate modules for",
+    "subtitle_after": "Changes take effect immediately — no redeploy needed.",
+    "active": "Active",
+    "activate": "Click to activate",
+    "deactivate": "Click to deactivate",
+    "tier": { "starter": "Starter", "growth": "Growth", "industry": "Industry", "ai": "AI" }
+  },
+  "scaffold": {
+    "eyebrow": "Coming soon",
+    "body": "This section is part of the platform but isn’t built yet. Navigation and permissions are already in place; the screen remains on the roadmap.",
+    "back": "Back to dashboard"
+  },
+  "not_found": {
+    "title": "Page not found",
+    "body": "The page you’re after doesn’t exist or has moved. Check the address, or return to the console.",
+    "back": "Go to the console"
+  },
+  "gate": {
+    "body": "Restricted environment — enter the access key to continue.",
+    "key": "Access key",
+    "invalid": "Incorrect key. Try again.",
+    "submit": "Unlock"
   }
 }

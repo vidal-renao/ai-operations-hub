@@ -66,8 +66,8 @@ export function navCopy(locale: Locale, label: string): string {
   return LABELS[locale][label] ?? label;
 }
 
-export const SHELL_COPY: Record<Locale, { menu: string; signOut: string; organization: string; language: string }> = {
-  en: { menu: 'Menu', signOut: 'Sign out', organization: 'Organization', language: 'Language' },
-  es: { menu: 'Menú', signOut: 'Cerrar sesión', organization: 'Organización', language: 'Idioma' },
-  de: { menu: 'Menü', signOut: 'Abmelden', organization: 'Organisation', language: 'Sprache' },
+export const SHELL_COPY: Record<Locale, { menu: string; signOut: string; organization: string; language: string; mainNavigation: string; mobileShortcuts: string }> = {
+  en: { menu: 'Menu', signOut: 'Sign out', organization: 'Organization', language: 'Language', mainNavigation: 'Main navigation', mobileShortcuts: 'Mobile shortcuts' },
+  es: { menu: 'Menú', signOut: 'Cerrar sesión', organization: 'Organización', language: 'Idioma', mainNavigation: 'Navegación principal', mobileShortcuts: 'Accesos rápidos móviles' },
+  de: { menu: 'Menü', signOut: 'Abmelden', organization: 'Organisation', language: 'Sprache', mainNavigation: 'Hauptnavigation', mobileShortcuts: 'Mobile Schnellzugriffe' },
 };

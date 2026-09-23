@@ -1,3 +1,5 @@
+import { getTranslations } from '@/lib/i18n';
+
 export const dynamic = 'force-dynamic';
 
 interface GatePageProps {
@@ -10,18 +12,19 @@ interface GatePageProps {
  */
 export default async function GatePage({ searchParams }: GatePageProps): Promise<React.ReactElement> {
   const { from = '/', error } = await searchParams;
+  const t = await getTranslations('gate');
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-surface px-4">
       <div className="w-full max-w-sm rounded-xl border border-hub-slate-200 bg-white p-8 shadow-sm">
         <h1 className="text-h2 font-bold text-hub-slate-900">AI Operations Hub</h1>
-        <p className="mt-1 text-hub-slate-600">Restricted environment — enter the access key to continue.</p>
+        <p className="mt-1 text-hub-slate-600">{t('body')}</p>
 
         <form method="post" action="/api/gate" className="mt-6 space-y-4">
           <input type="hidden" name="from" value={from} />
           <div>
             <label htmlFor="key" className="block font-medium text-hub-slate-900">
-              Access key
+              {t('key')}
             </label>
             <input
               id="key"
@@ -35,14 +38,14 @@ export default async function GatePage({ searchParams }: GatePageProps): Promise
           </div>
           {error ? (
             <p role="alert" className="text-hub-slate-600">
-              Incorrect key. Try again.
+              {t('invalid')}
             </p>
           ) : null}
           <button
             type="submit"
             className="w-full rounded-lg bg-primary px-4 py-2 font-medium text-white transition-opacity hover:opacity-90"
           >
-            Unlock
+            {t('submit')}
           </button>
         </form>
       </div>

@@ -18,7 +18,7 @@ export function Sidebar({ sections, tenantSlug, tenantName, locale, memberships 
   return (
     <nav
       className="hidden md:flex w-60 min-h-screen bg-ink flex-col shrink-0"
-      aria-label="Main navigation"
+      aria-label={SHELL_COPY[locale].mainNavigation}
     >
       {/* Tenant header */}
       <div className="px-4 py-5 border-b border-sidebar-active">

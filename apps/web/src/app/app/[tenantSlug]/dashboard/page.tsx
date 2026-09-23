@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getOrganizationBySlug, withTenant, getDashboardMetrics, listAuditLog } from '@hub/db';
 import { requireTenantPermission } from '@/lib/authorization';
+import { getRequestLocale, getTranslations } from '@/lib/i18n';
 
 interface DashboardPageProps {
   params: Promise<{ tenantSlug: string }>;
@@ -13,18 +14,23 @@ function money(usd: number): string {
     : `$${usd.toFixed(4)}`;
 }
 
-function relTime(d: Date): string {
+function relTime(d: Date, locale: string): string {
   const s = Math.floor((Date.now() - d.getTime()) / 1000);
-  if (s < 60) return 'just now';
-  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-  return `${Math.floor(s / 86400)}d ago`;
+  const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  if (s < 60) return relative.format(-s, 'second');
+  if (s < 3600) return relative.format(-Math.floor(s / 60), 'minute');
+  if (s < 86400) return relative.format(-Math.floor(s / 3600), 'hour');
+  return relative.format(-Math.floor(s / 86400), 'day');
 }
 
 export default async function DashboardPage({ params }: DashboardPageProps): Promise<React.ReactElement> {
   const { tenantSlug } = await params;
   await requireTenantPermission(tenantSlug, 'platform.dashboard.view');
-  const org = await getOrganizationBySlug(tenantSlug);
+  const [org, t, locale] = await Promise.all([
+    getOrganizationBySlug(tenantSlug),
+    getTranslations('dashboard'),
+    getRequestLocale(),
+  ]);
   if (!org) notFound();
 
   const active = new Set(org.activeModules);
@@ -47,50 +53,55 @@ export default async function DashboardPage({ params }: DashboardPageProps): Pro
       <header className="mb-6">
         <h1 className="text-h2 font-bold text-ink">{org.name}</h1>
         <p className="text-hub-slate-600 mt-1 capitalize">
-          {org.industry} · {org.plan} plan · {org.activeModules.length} modules active
+          {t('summary')
+            .replace('{industry}', org.industry)
+            .replace('{plan}', org.plan)
+            .replace('{count}', String(org.activeModules.length))}
         </p>
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {hasItsm && (
           <Widget
-            label="Active tickets"
+            label={t('tickets.label')}
             value={String(metrics.activeTickets)}
-            hint={`${metrics.totalTickets} total`}
+            hint={t('tickets.hint').replace('{count}', String(metrics.totalTickets))}
             href={`${base}/itsm/tickets`}
-            cta="View tickets"
+            cta={t('tickets.cta')}
           />
         )}
         {hasAi && (
           <Widget
-            label="AI spend · this month"
+            label={t('ai.label')}
             value={money(metrics.aiSpendMonthUsd)}
-            hint={`${metrics.aiCallsMonth} calls`}
+            hint={t('ai.hint').replace('{count}', String(metrics.aiCallsMonth))}
             href={`${base}/ai/copilot`}
-            cta="Open Copilot"
+            cta={t('ai.cta')}
           />
         )}
         {hasWorkflows && (
           <Widget
-            label="Workflow success"
+            label={t('workflows.label')}
             value={wfSuccess === null ? '—' : `${wfSuccess}%`}
-            hint={`${metrics.workflowTotal} runs · ${metrics.workflowFailed} failed`}
+            hint={t('workflows.hint')
+              .replace('{total}', String(metrics.workflowTotal))
+              .replace('{failed}', String(metrics.workflowFailed))}
             href={`${base}/ai/workflows`}
-            cta="View workflows"
+            cta={t('workflows.cta')}
           />
         )}
       </div>
 
       <section className="mt-10">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-body font-semibold text-ink uppercase tracking-wide">Recent activity</h2>
+          <h2 className="text-body font-semibold text-ink uppercase tracking-wide">{t('activity.title')}</h2>
           <Link href={`${base}/admin/audit`} className="text-small text-primary hover:underline">
-            Full audit log →
+            {t('activity.audit')} →
           </Link>
         </div>
         {activity.length === 0 ? (
           <p className="text-hub-slate-600 py-10 text-center rounded-lg border border-hub-slate-200 bg-white">
-            Nothing has happened yet. Create a ticket or run a workflow to see it here.
+            {t('activity.empty')}
           </p>
         ) : (
           <ul className="rounded-lg border border-hub-slate-200 bg-white shadow-card divide-y divide-hub-slate-200">
@@ -99,7 +110,7 @@ export default async function DashboardPage({ params }: DashboardPageProps): Pro
                 <span className="font-mono text-small text-ink">{e.action}</span>
                 <span className="text-hub-slate-400 text-small">{e.entityType}</span>
                 <span className="ml-auto text-hub-slate-400 text-small whitespace-nowrap">
-                  {relTime(e.createdAt)}
+                  {relTime(e.createdAt, locale)}
                 </span>
               </li>
             ))}

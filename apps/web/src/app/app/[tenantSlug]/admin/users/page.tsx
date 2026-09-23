@@ -28,7 +28,7 @@ export default async function UsersAdminPage({ params, searchParams }: Props) {
     <section className="rounded-xl border border-hub-slate-200 bg-white p-5 shadow-card">
       <h2 className="text-subhead font-semibold text-ink">{t('add_title')}</h2><p className="mt-1 text-small text-hub-slate-500">{t('add_hint')}</p>
       <form action={addMemberAction} className="mt-4 grid gap-3 md:grid-cols-[1fr_14rem_auto]">
-        <input type="hidden" name="tenantSlug" value={tenantSlug}/><input name="email" type="email" required placeholder="user@company.com" className="rounded-md border border-hub-slate-300 px-3 py-2"/>
+        <input type="hidden" name="tenantSlug" value={tenantSlug}/><input name="email" type="email" required placeholder={t('email_placeholder')} aria-label={t('email_label')} className="rounded-md border border-hub-slate-300 px-3 py-2"/>
         <select name="roleId" required className="rounded-md border border-hub-slate-300 px-3 py-2 bg-white">{roles.map((role)=><option key={role.id} value={role.id}>{role.name}</option>)}</select>
         <button className="rounded-md bg-primary px-4 py-2 font-semibold text-white">{t('add')}</button>
       </form>
@@ -53,12 +53,12 @@ export default async function UsersAdminPage({ params, searchParams }: Props) {
       <form action={createRoleAction} className="rounded-xl border border-hub-slate-200 bg-white p-5 shadow-card">
         <input type="hidden" name="tenantSlug" value={tenantSlug}/>
         <div className="flex flex-wrap items-end gap-3"><label className="flex-1 min-w-52"><span className="block text-small font-medium text-ink mb-1">{t('new_role')}</span><input name="name" required minLength={2} maxLength={80} className="w-full rounded-md border border-hub-slate-300 px-3 py-2"/></label><button className="rounded-md bg-primary px-4 py-2 font-semibold text-white">{t('create_role')}</button></div>
-        <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{permissions.map((permission)=><label key={permission.key} className="flex gap-2 text-small"><input type="checkbox" name="permissions" value={permission.key}/><span>{permission.label}</span></label>)}</div>
+        <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{permissions.map((permission)=><label key={permission.key} className="flex gap-2 text-small"><input type="checkbox" name="permissions" value={permission.key}/><span>{t(`permissions.${permission.key.replaceAll('.', '_')}`) || permission.label}</span></label>)}</div>
       </form>
       {roles.map((role)=><form key={role.id} action={updateRoleAction} className="rounded-xl border border-hub-slate-200 bg-white p-5 shadow-card">
         <input type="hidden" name="tenantSlug" value={tenantSlug}/><input type="hidden" name="roleId" value={role.id}/>
         <div className="flex items-center gap-3"><input name="name" defaultValue={role.name} disabled={role.permissions.includes('*')} className="rounded-md border border-hub-slate-300 px-3 py-2 font-semibold"/>{role.permissions.includes('*')?<span className="text-small text-hub-slate-500">{t('owner_locked')}</span>:<button className="rounded-md border border-hub-slate-300 px-3 py-2 font-medium">{t('save_role')}</button>}</div>
-        {!role.permissions.includes('*')?<div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{permissions.map((permission)=><label key={permission.key} className="flex gap-2 text-small"><input type="checkbox" name="permissions" value={permission.key} defaultChecked={role.permissions.includes(permission.key)}/><span>{permission.label}</span></label>)}</div>:null}
+        {!role.permissions.includes('*')?<div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{permissions.map((permission)=><label key={permission.key} className="flex gap-2 text-small"><input type="checkbox" name="permissions" value={permission.key} defaultChecked={role.permissions.includes(permission.key)}/><span>{t(`permissions.${permission.key.replaceAll('.', '_')}`) || permission.label}</span></label>)}</div>:null}
         {!role.permissions.includes('*')?<button formAction={deleteRoleAction} className="mt-4 text-small font-medium text-hub-slate-600 hover:text-ink">{t('delete_role')}</button>:null}
       </form>)}
     </section>

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Public_Sans, IBM_Plex_Mono } from 'next/font/google';
+import { getRequestLocale } from '@/lib/i18n';
 import './globals.css';
 
 const publicSans = Public_Sans({
@@ -21,9 +22,10 @@ export const metadata: Metadata = {
   description: 'One platform. Every industry. Configured, not customized.',
 };
 
-export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  const locale = await getRequestLocale();
   return (
-    <html lang="en" className={`${publicSans.variable} ${plexMono.variable}`}>
+    <html lang={locale} className={`${publicSans.variable} ${plexMono.variable}`}>
       <body className="bg-surface text-hub-slate-900 font-sans antialiased">
         {children}
       </body>

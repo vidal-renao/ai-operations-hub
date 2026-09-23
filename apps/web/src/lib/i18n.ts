@@ -19,7 +19,7 @@ function detectHeaderLocale(acceptLanguage: string | null): Locale {
   return ordered[0] ?? 'en';
 }
 
-async function resolveRequestLocale(): Promise<Locale> {
+export async function getRequestLocale(): Promise<Locale> {
   const [cookieStore, hdrs] = await Promise.all([cookies(), headers()]);
   return normalizeLocale(cookieStore.get(LOCALE_COOKIE)?.value) ?? detectHeaderLocale(hdrs.get('accept-language'));
 }
@@ -64,12 +64,12 @@ export const i18nCatalog: Record<Locale, Record<string, unknown>> = catalog as R
 >;
 
 export async function getTranslations(namespace: string): Promise<(key: string) => string> {
-  const locale = await resolveRequestLocale();
+  const locale = await getRequestLocale();
   const ns = getNamespace(catalog[locale] as Record<string, unknown>, namespace);
   return (key: string) => resolveKey(ns, key);
 }
 
 export async function getMessages(namespace: string): Promise<Record<string, unknown>> {
-  const locale = await resolveRequestLocale();
+  const locale = await getRequestLocale();
   return getNamespace(catalog[locale] as Record<string, unknown>, namespace);
 }

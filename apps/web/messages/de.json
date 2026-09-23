@@ -101,6 +101,7 @@
         "created": "Erstellt"
       },
       "filters": {
+        "label": "Ticketfilter",
         "all_statuses": "Alle Status",
         "all_priorities": "Alle Prioritäten"
       },
@@ -125,8 +126,12 @@
       },
       "detail": {
         "comments": "Kommentare",
+        "no_comments": "Noch keine Kommentare.",
         "add_comment": "Kommentar hinzufügen",
         "comment_placeholder": "Kommentar schreiben…",
+        "comment_body": "Kommentarinhalt",
+        "posting_comment": "Wird veröffentlicht…",
+        "comment_count": "{count} Kommentare",
         "post_comment": "Veröffentlichen",
         "edit": "Bearbeiten",
         "back": "Zurück zu Tickets",
@@ -354,6 +359,7 @@
       "default_language": "Standardsprache",
       "timezone": "Zeitzone",
       "domains": "Zulässige E-Mail-Domains",
+      "domains_placeholder": "unternehmen.de, tochter.ch",
       "domains_hint": "Optionale Registrierungsrichtlinie; durch Kommas getrennt.",
       "ai_enabled": "KI-Funktionen für diese Organisation aktivieren",
       "save": "Änderungen speichern",
@@ -367,6 +373,8 @@
       "subtitle": "Mitgliedschaft und Berechtigungen nur für diese Organisation.",
       "add_title": "Registrierten Benutzer hinzufügen",
       "add_hint": "Die E-Mail-Adresse muss bereits zu einem verifizierten AI-Operations-Hub-Konto gehören.",
+      "email_label": "E-Mail des registrierten Benutzers",
+      "email_placeholder": "benutzer@unternehmen.de",
       "add": "Mitglied hinzufügen",
       "members": "Mitglieder",
       "user": "Benutzer",
@@ -382,6 +390,29 @@
       "owner_locked": "Geschützte Eigentümerrolle",
       "save_role": "Rolle speichern",
       "delete_role": "Unbenutzte Rolle löschen",
+      "permissions": {
+        "platform_dashboard_view": "Übersicht anzeigen",
+        "platform_search_use": "Globale Suche verwenden",
+        "platform_admin": "Organisation verwalten",
+        "platform_billing_manage": "Abrechnung verwalten",
+        "platform_users_manage": "Benutzer und Rollen verwalten",
+        "platform_marketplace_manage": "Module aktivieren oder deaktivieren",
+        "platform_audit_view": "Audit-Protokolle anzeigen",
+        "ai_copilot_use": "KI-Copilot verwenden",
+        "ai_agents_manage": "KI-Agenten erstellen und verwalten",
+        "ai_workflows_manage": "Workflows erstellen und verwalten",
+        "ai_action_execute": "Auditierte KI-Aktionen zulassen",
+        "itsm_ticket_view": "Tickets anzeigen",
+        "itsm_ticket_create": "Tickets erstellen",
+        "itsm_ticket_edit": "Tickets bearbeiten",
+        "itsm_ticket_close": "Tickets schließen",
+        "itsm_comment_create": "Tickets kommentieren",
+        "itsm_asset_manage": "Assets verwalten",
+        "crm_record_view": "CRM-Datensätze anzeigen",
+        "crm_record_manage": "CRM-Datensätze verwalten",
+        "docs_view": "Dokumente anzeigen",
+        "docs_manage": "Dokumente hochladen und verwalten"
+      },
       "messages": {
         "member_saved": "Mitglied gespeichert.",
         "member_updated": "Mitglied aktualisiert.",
@@ -415,6 +446,9 @@
       "prefix": "Präfix",
       "last_used": "Zuletzt verwendet",
       "status": "Status",
+      "status_active": "Aktiv",
+      "status_revoked": "Widerrufen",
+      "actions": "Aktionen",
       "never": "Nie",
       "revoke": "Widerrufen",
       "revoke_confirm": "Diesen API-Schlüssel widerrufen? Bestehende Clients funktionieren danach nicht mehr.",
@@ -432,6 +466,19 @@
       "error_body": "Eine registrierte Quelle meldet einen Fehler. Prüfen Sie die externen Zugangsdaten erneut, bevor Sie der Synchronisierung vertrauen.",
       "needs_body": "OAuth-/Anwendungszugangsdaten wurden für diesen Mandanten nicht verifiziert. Verbindungssteuerungen bleiben deaktiviert, statt Erfolg vorzutäuschen.",
       "sync_status": "Synchronisierungsstatus"
+    },
+    "audit": {
+      "title": "Audit-Protokoll",
+      "subtitle": "Jede Änderung ist unveränderlich und mandantenbezogen. Neueste zuerst.",
+      "empty": "Noch keine Aktivität erfasst.",
+      "when": "Zeitpunkt",
+      "action": "Aktion",
+      "entity": "Entität",
+      "actor": "Akteur",
+      "pagination": "Seitennavigation",
+      "newer": "Neuer",
+      "older": "Älter",
+      "page": "Seite {page}"
     }
   },
   "platform": {
@@ -443,5 +490,41 @@
       "empty": "Keine zugänglichen Ergebnisse gefunden.",
       "no_excerpt": "Kein Auszug verfügbar."
     }
+  },
+  "dashboard": {
+    "summary": "{industry} · Tarif {plan} · {count} aktive Module",
+    "tickets": { "label": "Aktive Tickets", "hint": "{count} insgesamt", "cta": "Tickets anzeigen" },
+    "ai": { "label": "KI-Ausgaben · diesen Monat", "hint": "{count} Aufrufe", "cta": "Copilot öffnen" },
+    "workflows": { "label": "Workflow-Erfolg", "hint": "{total} Läufe · {failed} fehlgeschlagen", "cta": "Workflows anzeigen" },
+    "activity": {
+      "title": "Letzte Aktivitäten",
+      "audit": "Vollständiges Audit-Protokoll",
+      "empty": "Noch ist nichts passiert. Erstellen Sie ein Ticket oder starten Sie einen Workflow, um hier Aktivität zu sehen."
+    }
+  },
+  "marketplace": {
+    "title": "Marketplace",
+    "subtitle_before": "Module aktivieren oder deaktivieren für",
+    "subtitle_after": "Änderungen gelten sofort, ohne erneute Bereitstellung.",
+    "active": "Aktiv",
+    "activate": "Zum Aktivieren klicken",
+    "deactivate": "Zum Deaktivieren klicken",
+    "tier": { "starter": "Starter", "growth": "Wachstum", "industry": "Branche", "ai": "KI" }
+  },
+  "scaffold": {
+    "eyebrow": "Demnächst",
+    "body": "Dieser Bereich gehört zur Plattform, ist aber noch nicht umgesetzt. Navigation und Berechtigungen sind bereits vorhanden; die Ansicht bleibt auf der Roadmap.",
+    "back": "Zurück zur Übersicht"
+  },
+  "not_found": {
+    "title": "Seite nicht gefunden",
+    "body": "Die gesuchte Seite existiert nicht oder wurde verschoben. Prüfen Sie die Adresse oder kehren Sie zur Konsole zurück.",
+    "back": "Zur Konsole"
+  },
+  "gate": {
+    "body": "Eingeschränkte Umgebung — geben Sie den Zugriffsschlüssel ein, um fortzufahren.",
+    "key": "Zugriffsschlüssel",
+    "invalid": "Falscher Schlüssel. Bitte erneut versuchen.",
+    "submit": "Entsperren"
   }
 }

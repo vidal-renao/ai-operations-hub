@@ -31,7 +31,7 @@ export function MobileNavigation({ sections, tenantSlug, tenantName, locale, mem
         </div>
         <details className="relative">
           <summary className="cursor-pointer list-none rounded-md border border-hub-slate-300 px-3 py-2 text-small font-semibold text-ink">
-            Menu
+            {SHELL_COPY[locale].menu}
           </summary>
           <div className="absolute right-0 mt-2 max-h-[72vh] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-hub-slate-200 bg-ink p-3 shadow-card">
             <OrganizationSwitcher current={tenantSlug} memberships={memberships} label={SHELL_COPY[locale].organization} />
@@ -65,7 +65,7 @@ export function MobileNavigation({ sections, tenantSlug, tenantName, locale, mem
       </header>
       {shortcuts.length > 0 ? (
         <nav
-          aria-label="Mobile shortcuts"
+          aria-label={SHELL_COPY[locale].mobileShortcuts}
           className="fixed inset-x-0 bottom-0 z-40 grid border-t border-hub-slate-200 bg-white p-1"
           style={{ gridTemplateColumns: `repeat(${shortcuts.length}, minmax(0, 1fr))` }}
         >
@@ -75,7 +75,7 @@ export function MobileNavigation({ sections, tenantSlug, tenantName, locale, mem
               href={`/app/${tenantSlug}${item.href}`}
               className="rounded-md px-2 py-2 text-center text-small font-medium text-ink"
             >
-              {item.label}
+              {navCopy(locale, item.label)}
             </Link>
           ))}
         </nav>

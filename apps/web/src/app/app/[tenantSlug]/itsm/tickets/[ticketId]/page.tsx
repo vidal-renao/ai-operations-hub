@@ -108,6 +108,7 @@ export default async function TicketDetailPage({ params }: Props) {
             tenantSlug={tenantSlug}
             ticketId={ticketId}
             initialCount={initialCommentCount}
+            messages={messages}
           />
         </section>
       </div>
