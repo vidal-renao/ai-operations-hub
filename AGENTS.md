@@ -76,7 +76,7 @@ with other, unrelated apps** (Ticket System, …) that own `public` and other sc
 
 - **Every table of this project lives in the Postgres schema `hub`** (`pgSchema('hub')` in Drizzle) — the namespace alias that isolates us.
 - **Never create, read, or migrate tables outside `hub`.** A table in `public` is a collision risk with the other apps.
-- Migrations, RLS policies, `rls-check`, seeds target `hub.*` only. `pg_cron`/`pg_net` are database-global (shared); our only job is `workflow-runner` — do not touch jobs you did not create.
+- Versioned migrations, RLS policies, `rls-check`, and seeds target `hub.*` only. New Supabase projects are initialized once from `supabase/bootstrap/hub_schema.sql`, then use the versioned `supabase/migrations` history. Supabase-managed `storage.*` is touched only for the private `hub-documents` bucket. `pg_cron`/`pg_net` are database-global (shared); our only job is `workflow-runner` — do not touch jobs you did not create.
 
 ## Hard constraints
 
@@ -94,7 +94,8 @@ specs/            SDD contract (0000 overview → 0006 improvements) + adr/ + OP
 config/           module.registry.json · industry.templates.json · nav.order.json · rbac.json (Zod-validated)
 design/           tokens.json (design system source of truth)
 apps/web/         Next.js app — src/app (routes), src/server (tRPC), src/lib (auth/db/ai/workflow), src/middleware.ts (session presence + refresh)
-packages/db/      Drizzle schema, queries, RLS policies, rls-check, seed  (schema 'hub')
+packages/db/      Drizzle schema, queries, RLS verification, seed  (schema 'hub')
+supabase/          current hub bootstrap + authoritative versioned SQL migrations
 packages/ai/      @hub/ai gateway (complete/stream/embed/extract), cost, workflow engine
 packages/modules/ ModuleManifest, registry, resolveNavigation()
 packages/core/    config loader, rbac (hasPermission), i18n
@@ -109,6 +110,7 @@ pnpm acceptance:v1 # strict read-only v1 acceptance gate
 pnpm perf:load      # authenticated performance harness (explicit credentials required)
 pnpm test          # vitest
 pnpm rls-check  # RLS introspection + cross-tenant red-team
+pnpm db:migrate # supabase db push + RLS apply (authoritative migration path)
 pnpm db:seed    # 3 demo tenants: grand-vista-hotel, novatech-msp, lex-partners-legal
 ```
 
