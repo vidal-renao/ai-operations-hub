@@ -11,7 +11,8 @@
     "migrate": "tsx --env-file-if-exists ../../.env.local src/migrate.ts",
     "rls:apply": "tsx --env-file-if-exists ../../.env.local src/rls/apply.ts",
     "rls:check": "tsx --env-file-if-exists ../../.env.local src/rls/check.ts",
-    "seed": "tsx --env-file-if-exists ../../.env.local src/seed.ts"
+    "seed": "tsx --env-file-if-exists ../../.env.local src/seed.ts",
+    "migration:check": "tsx --env-file-if-exists ../../.env.local src/migration-check.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.33.0",

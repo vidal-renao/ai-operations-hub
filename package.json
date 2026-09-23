@@ -21,9 +21,10 @@
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "rls-check": "pnpm --filter @hub/db rls:check",
-    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm rls-check",
+    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm migration-check && pnpm rls-check",
     "perf:load": "node scripts/perf/load-test.mjs",
-    "acceptance:v1": "pnpm rls-check && pnpm --filter @hub/web acceptance:v1"
+    "acceptance:v1": "pnpm rls-check && pnpm --filter @hub/web acceptance:v1",
+    "migration-check": "pnpm --filter @hub/db migration:check"
   },
   "devDependencies": {
     "typescript": "^5.5.0",
