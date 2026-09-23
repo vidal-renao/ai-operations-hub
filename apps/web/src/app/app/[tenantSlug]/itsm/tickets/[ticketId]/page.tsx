@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getOrganizationBySlug, withTenant, getTicket, listComments } from '@hub/db';
-import { getTranslations } from '@/lib/i18n';
+import { getOrganizationBySlug, withTenant, getTicket, listAssets, listComments } from '@hub/db';
+import { getMessages, getTranslations } from '@/lib/i18n';
 import { TrpcProvider } from '@/lib/trpc/provider';
 import { TicketForm } from '@/components/itsm/ticket-form';
 import { CommentThread } from '@/components/itsm/comment-thread';
@@ -22,14 +22,15 @@ const STATUS_COLORS: Record<string, string> = {
 export default async function TicketDetailPage({ params }: Props) {
   const { tenantSlug, ticketId } = await params;
   await requireTenantPermission(tenantSlug, 'itsm.ticket.view');
-  const [t, org] = await Promise.all([
+  const [t, messages, org] = await Promise.all([
     getTranslations('itsm.tickets'),
+    getMessages('itsm.tickets'),
     getOrganizationBySlug(tenantSlug),
   ]);
   if (!org) notFound();
 
-  const [ticket, comments] = await withTenant(org.id, async (db) =>
-    Promise.all([getTicket(db, ticketId), listComments(db, ticketId)]),
+  const [ticket, comments, assets] = await withTenant(org.id, async (db) =>
+    Promise.all([getTicket(db, ticketId), listComments(db, ticketId), listAssets(db, org.id)]),
   );
   if (!ticket) notFound();
   const initialCommentCount = comments.length;
@@ -87,7 +88,14 @@ export default async function TicketDetailPage({ params }: Props) {
               description: ticket.description ?? '',
               status:      ticket.status,
               priority:    ticket.priority,
+              assigneeId:  ticket.assigneeId,
+              assetId:     ticket.assetId,
+              slaDueAt:    ticket.slaDueAt?.toISOString() ?? null,
+              clientId:    ticket.clientId,
+              source:      ticket.source,
             }}
+            messages={messages}
+            assets={assets.map((asset) => ({ id: asset.id, name: asset.name, serialNumber: asset.serialNumber }))}
           />
         </section>
 

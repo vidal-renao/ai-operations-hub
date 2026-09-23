@@ -56,6 +56,9 @@ async function runAction(node: ActionNode, ctx: RunContext, deps: HandlerDeps): 
           priority,
           assigneeId: null,
           assetId: null,
+          slaDueAt: null,
+          clientId: null,
+          source: 'workflow',
           createdBy: WORKFLOW_ACTOR,
         });
         await audit(db, {

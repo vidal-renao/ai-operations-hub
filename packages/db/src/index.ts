@@ -13,11 +13,12 @@ export {
 export type { AuthUserInput, UserTenantAccess } from './queries/auth.js';
 export {
   listTickets, getTicket, createTicket, updateTicket,
-  listAssets, createAsset,
+  listAssets, createAsset, updateAsset,
+  listOverdueSlaCandidates, claimSlaBreach,
   listComments, addComment,
   insertAuditEntry, listAuditLog,
 } from './queries/itsm.js';
-export type { TicketFilters } from './queries/itsm.js';
+export type { TicketFilters, UpdateAssetData, SlaBreachCandidate } from './queries/itsm.js';
 export { audit } from './audit.js';
 export type { AuditEntry } from './audit.js';
 export { getDashboardMetrics } from './queries/dashboard.js';
@@ -26,7 +27,7 @@ export { writeCostEntry, getDailyTokenUsage, upsertEmbedding, deleteEmbeddingsBe
 export { listDocuments, getDocument, createDocument, updateDocumentPipeline, listKnowledgeSources } from './queries/document.js';
 export type { DocumentPipelineUpdate } from './queries/document.js';
 export {
-  listWorkflows, getWorkflow, createWorkflow, updateWorkflow,
+  listWorkflows, getWorkflow, createWorkflow, updateWorkflow, getOrCreateSystemWorkflow,
   createWorkflowRun, getWorkflowRun, listWorkflowRuns,
   markRunStarted, appendRunStep, markRunFinished, claimPendingRuns,
   requeueRun, touchCronHeartbeat, getCronHealthSnapshot,

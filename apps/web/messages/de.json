@@ -86,6 +86,12 @@
         "high": "Hoch",
         "critical": "Kritisch"
       },
+      "source": {
+        "portal": "Portal",
+        "email": "E-Mail",
+        "api": "API",
+        "workflow": "Workflow"
+      },
       "fields": {
         "number": "#",
         "title": "Titel",
@@ -104,8 +110,17 @@
         "description_label": "Beschreibung",
         "description_placeholder": "Schritte zur Reproduktion, erwartetes und tatsächliches Verhalten…",
         "priority_label": "Priorität",
+        "status_label": "Status",
+        "source_label": "Quelle",
+        "sla_due_label": "SLA-Fälligkeit",
+        "assignee_label": "Zuständigenreferenz",
+        "client_label": "Kundenreferenz",
+        "asset_label": "Zugeordnetes Asset",
+        "no_asset": "Kein Asset zugeordnet",
         "submit_create": "Ticket erstellen",
         "submit_update": "Änderungen speichern",
+        "creating": "Wird erstellt…",
+        "saving": "Wird gespeichert…",
         "cancel": "Abbrechen"
       },
       "detail": {
@@ -127,7 +142,38 @@
     },
     "assets": {
       "title": "Assets",
-      "empty": "Keine Assets registriert."
+      "subtitle": "Verwalten Sie Geräte und Dienste dieses Arbeitsbereichs.",
+      "list": "Asset-Liste",
+      "empty": "Noch keine Assets registriert. Fügen Sie das erste Asset zum Betriebsinventar hinzu.",
+      "new": "Weiteres hinzufügen",
+      "new_title": "Asset registrieren",
+      "edit": "Bearbeiten",
+      "edit_title": "Asset bearbeiten",
+      "create": "Asset registrieren",
+      "save": "Änderungen speichern",
+      "saving": "Wird gespeichert…",
+      "cancel": "Abbrechen",
+      "attributes_hint": "JSON-Objekt für zusätzliche technische Metadaten.",
+      "fields": {
+        "name": "Name",
+        "type": "Typ",
+        "serial": "Seriennummer",
+        "status": "Status",
+        "assigned_to": "Zugewiesen an",
+        "client": "Kundenreferenz",
+        "attributes": "Attribute"
+      },
+      "status": {
+        "active": "Aktiv",
+        "inactive": "Inaktiv",
+        "maintenance": "Wartung",
+        "retired": "Ausgemustert"
+      },
+      "errors": {
+        "create_failed": "Das Asset konnte nicht erstellt werden.",
+        "update_failed": "Die Asset-Änderungen konnten nicht gespeichert werden.",
+        "invalid_json": "Attribute müssen ein gültiges JSON-Objekt sein."
+      }
     }
   },
   "agents": {

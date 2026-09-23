@@ -86,6 +86,12 @@
         "high": "High",
         "critical": "Critical"
       },
+      "source": {
+        "portal": "Portal",
+        "email": "Email",
+        "api": "API",
+        "workflow": "Workflow"
+      },
       "fields": {
         "number": "#",
         "title": "Title",
@@ -104,8 +110,17 @@
         "description_label": "Description",
         "description_placeholder": "Steps to reproduce, expected vs actual behaviour…",
         "priority_label": "Priority",
+        "status_label": "Status",
+        "source_label": "Source",
+        "sla_due_label": "SLA due date",
+        "assignee_label": "Assignee reference",
+        "client_label": "Client reference",
+        "asset_label": "Related asset",
+        "no_asset": "No related asset",
         "submit_create": "Create Ticket",
         "submit_update": "Save Changes",
+        "creating": "Creating…",
+        "saving": "Saving…",
         "cancel": "Cancel"
       },
       "detail": {
@@ -127,7 +142,38 @@
     },
     "assets": {
       "title": "Assets",
-      "empty": "No assets registered."
+      "subtitle": "Track the devices and services linked to this workspace.",
+      "list": "Asset list",
+      "empty": "No assets registered. Add the first asset to start the operational inventory.",
+      "new": "Add another",
+      "new_title": "Register asset",
+      "edit": "Edit",
+      "edit_title": "Edit asset",
+      "create": "Register asset",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "attributes_hint": "JSON object for additional technical metadata.",
+      "fields": {
+        "name": "Name",
+        "type": "Type",
+        "serial": "Serial number",
+        "status": "Status",
+        "assigned_to": "Assigned to",
+        "client": "Client reference",
+        "attributes": "Attributes"
+      },
+      "status": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "maintenance": "Maintenance",
+        "retired": "Retired"
+      },
+      "errors": {
+        "create_failed": "The asset could not be created.",
+        "update_failed": "The asset changes could not be saved.",
+        "invalid_json": "Attributes must be a valid JSON object."
+      }
     }
   },
   "agents": {

@@ -86,6 +86,12 @@
         "high": "Alta",
         "critical": "Crítica"
       },
+      "source": {
+        "portal": "Portal",
+        "email": "Correo",
+        "api": "API",
+        "workflow": "Workflow"
+      },
       "fields": {
         "number": "#",
         "title": "Título",
@@ -104,8 +110,17 @@
         "description_label": "Descripción",
         "description_placeholder": "Pasos para reproducir, comportamiento esperado vs actual…",
         "priority_label": "Prioridad",
+        "status_label": "Estado",
+        "source_label": "Origen",
+        "sla_due_label": "Vencimiento del SLA",
+        "assignee_label": "Referencia del responsable",
+        "client_label": "Referencia del cliente",
+        "asset_label": "Activo relacionado",
+        "no_asset": "Sin activo relacionado",
         "submit_create": "Crear ticket",
         "submit_update": "Guardar cambios",
+        "creating": "Creando…",
+        "saving": "Guardando…",
         "cancel": "Cancelar"
       },
       "detail": {
@@ -127,7 +142,38 @@
     },
     "assets": {
       "title": "Activos",
-      "empty": "No hay activos registrados."
+      "subtitle": "Controla los dispositivos y servicios vinculados a este espacio de trabajo.",
+      "list": "Lista de activos",
+      "empty": "No hay activos registrados. Añade el primero para iniciar el inventario operativo.",
+      "new": "Añadir otro",
+      "new_title": "Registrar activo",
+      "edit": "Editar",
+      "edit_title": "Editar activo",
+      "create": "Registrar activo",
+      "save": "Guardar cambios",
+      "saving": "Guardando…",
+      "cancel": "Cancelar",
+      "attributes_hint": "Objeto JSON con metadatos técnicos adicionales.",
+      "fields": {
+        "name": "Nombre",
+        "type": "Tipo",
+        "serial": "Número de serie",
+        "status": "Estado",
+        "assigned_to": "Asignado a",
+        "client": "Referencia del cliente",
+        "attributes": "Atributos"
+      },
+      "status": {
+        "active": "Activo",
+        "inactive": "Inactivo",
+        "maintenance": "Mantenimiento",
+        "retired": "Retirado"
+      },
+      "errors": {
+        "create_failed": "No se pudo crear el activo.",
+        "update_failed": "No se pudieron guardar los cambios del activo.",
+        "invalid_json": "Los atributos deben ser un objeto JSON válido."
+      }
     }
   },
   "agents": {

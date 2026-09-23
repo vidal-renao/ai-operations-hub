@@ -1,4 +1,4 @@
-import { eq, desc, sql } from 'drizzle-orm';
+import { eq, and, desc, sql } from 'drizzle-orm';
 import type { HubDb } from '../client.js';
 import { workflow, workflowRun } from '../schema/workflow.js';
 import type { Workflow, NewWorkflow, WorkflowRun, NewWorkflowRun } from '../schema/workflow.js';
@@ -39,6 +39,25 @@ export async function updateWorkflow(
     .returning();
   if (!rows[0]) throw new Error('updateWorkflow: no row updated');
   return rows[0];
+}
+
+/**
+ * Returns a named tenant system workflow, creating it once when absent.
+ * A transaction advisory lock prevents duplicate definitions across cron ticks.
+ */
+export async function getOrCreateSystemWorkflow(
+  db: HubDb,
+  entry: Omit<NewWorkflow, 'id' | 'createdAt' | 'updatedAt'>,
+): Promise<Workflow> {
+  const lockKey = `${entry.tenantId}:${entry.name}`;
+  await db.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))`);
+  const existing = await db
+    .select()
+    .from(workflow)
+    .where(and(eq(workflow.tenantId, entry.tenantId), eq(workflow.name, entry.name)))
+    .limit(1);
+  if (existing[0]) return existing[0];
+  return createWorkflow(db, entry);
 }
 
 // ── workflow runs ─────────────────────────────────────────────────────────────
