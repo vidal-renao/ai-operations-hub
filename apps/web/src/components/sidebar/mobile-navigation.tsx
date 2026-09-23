@@ -14,6 +14,13 @@ interface Props {
 }
 
 export function MobileNavigation({ sections, tenantSlug, tenantName, locale, memberships }: Props) {
+  const allItems = sections.flatMap((section) => section.items);
+  const preferred = ['/dashboard', '/search', '/ai/copilot'];
+  const shortcuts = preferred
+    .map((href) => allItems.find((item) => item.href === href))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item))
+    .slice(0, 3);
+
   return (
     <div className="md:hidden">
       <header className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between border-b border-hub-slate-200 bg-white px-4">
@@ -55,11 +62,23 @@ export function MobileNavigation({ sections, tenantSlug, tenantName, locale, mem
           </div>
         </details>
       </header>
-      <nav aria-label="Mobile shortcuts" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-hub-slate-200 bg-white p-1">
-        <Link href={`/app/${tenantSlug}/dashboard`} className="rounded-md px-2 py-2 text-center text-small font-medium text-ink">Dashboard</Link>
-        <Link href={`/app/${tenantSlug}/search`} className="rounded-md px-2 py-2 text-center text-small font-medium text-ink">Search</Link>
-        <Link href={`/app/${tenantSlug}/ai/copilot`} className="rounded-md px-2 py-2 text-center text-small font-medium text-ink">Copilot</Link>
-      </nav>
+      {shortcuts.length > 0 ? (
+        <nav
+          aria-label="Mobile shortcuts"
+          className="fixed inset-x-0 bottom-0 z-40 grid border-t border-hub-slate-200 bg-white p-1"
+          style={{ gridTemplateColumns: `repeat(${shortcuts.length}, minmax(0, 1fr))` }}
+        >
+          {shortcuts.map((item) => (
+            <Link
+              key={item.href}
+              href={`/app/${tenantSlug}${item.href}`}
+              className="rounded-md px-2 py-2 text-center text-small font-medium text-ink"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
     </div>
   );
 }
