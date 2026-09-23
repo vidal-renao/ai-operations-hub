@@ -5,7 +5,11 @@
     "empty": "Noch keine Workflows. Installieren Sie den Referenz-Workflow, um zu beginnen.",
     "install_reference": "Referenz-Workflow installieren",
     "open_builder": "Builder öffnen",
-    "status": { "draft": "Entwurf", "active": "Aktiv", "archived": "Archiviert" },
+    "status": {
+      "draft": "Entwurf",
+      "active": "Aktiv",
+      "archived": "Archiviert"
+    },
     "builder": {
       "back": "Zurück zu Workflows",
       "save": "Speichern",
@@ -13,7 +17,13 @@
       "save_error": "Speichern fehlgeschlagen",
       "validation_failed": "Graph-Validierung fehlgeschlagen:",
       "add_node": "Knoten hinzufügen",
-      "node_types": { "trigger": "Auslöser", "action": "Aktion", "ai": "KI", "branch": "Bedingung", "notify": "Benachrichtigen" },
+      "node_types": {
+        "trigger": "Auslöser",
+        "action": "Aktion",
+        "ai": "KI",
+        "branch": "Bedingung",
+        "notify": "Benachrichtigen"
+      },
       "name": "Name",
       "event": "Auslösendes Ereignis",
       "action_kind": "Aktion",
@@ -41,7 +51,12 @@
       "trigger_payload": "Auslöser-Payload (JSON)",
       "run_now": "Jetzt ausführen",
       "steps": "Schritte",
-      "status": { "queued": "In Warteschlange", "running": "Wird ausgeführt", "succeeded": "Erfolgreich", "failed": "Fehlgeschlagen" },
+      "status": {
+        "queued": "In Warteschlange",
+        "running": "Wird ausgeführt",
+        "succeeded": "Erfolgreich",
+        "failed": "Fehlgeschlagen"
+      },
       "queue_unavailable": "Warteschlange nicht verfügbar — die Workflow-Worker-Infrastruktur ist noch nicht verbunden."
     }
   },
@@ -59,10 +74,30 @@
       "title": "Tickets",
       "new": "Neues Ticket",
       "empty": "Noch keine Tickets. Erstellen Sie Ihr erstes Ticket.",
-      "status": { "open": "Offen", "in_progress": "In Bearbeitung", "resolved": "Gelöst", "closed": "Geschlossen" },
-      "priority": { "low": "Niedrig", "medium": "Mittel", "high": "Hoch", "critical": "Kritisch" },
-      "fields": { "number": "#", "title": "Titel", "status": "Status", "priority": "Priorität", "assignee": "Zugewiesen an", "created": "Erstellt" },
-      "filters": { "all_statuses": "Alle Status", "all_priorities": "Alle Prioritäten" },
+      "status": {
+        "open": "Offen",
+        "in_progress": "In Bearbeitung",
+        "resolved": "Gelöst",
+        "closed": "Geschlossen"
+      },
+      "priority": {
+        "low": "Niedrig",
+        "medium": "Mittel",
+        "high": "Hoch",
+        "critical": "Kritisch"
+      },
+      "fields": {
+        "number": "#",
+        "title": "Titel",
+        "status": "Status",
+        "priority": "Priorität",
+        "assignee": "Zugewiesen an",
+        "created": "Erstellt"
+      },
+      "filters": {
+        "all_statuses": "Alle Status",
+        "all_priorities": "Alle Prioritäten"
+      },
       "form": {
         "title_label": "Titel",
         "title_placeholder": "Kurze Beschreibung des Problems",
@@ -90,7 +125,10 @@
         "comment_failed": "Kommentar konnte nicht veröffentlicht werden. Versuchen Sie es erneut."
       }
     },
-    "assets": { "title": "Assets", "empty": "Keine Assets registriert." }
+    "assets": {
+      "title": "Assets",
+      "empty": "Keine Assets registriert."
+    }
   },
   "agents": {
     "title": "KI-Agenten",
@@ -98,7 +136,11 @@
     "empty": "Noch keine Agenten — erstellen Sie Ihren ersten Agenten.",
     "new": "Neuer Agent",
     "created_on": "Erstellt am {date}",
-    "status": { "draft": "Entwurf", "active": "Aktiv", "archived": "Archiviert" },
+    "status": {
+      "draft": "Entwurf",
+      "active": "Aktiv",
+      "archived": "Archiviert"
+    },
     "form": {
       "new_title": "Neuer Agent",
       "edit_title": "Agent bearbeiten",
@@ -140,8 +182,19 @@
       "error": "Die Agent-Ausführung ist fehlgeschlagen.",
       "empty": "Führen Sie den Agenten aus, um seine Antwort zu sehen."
     },
-    "runs": { "title": "Letzte Ausführungen", "empty": "Noch keine Ausführungen.", "succeeded": "Erfolgreich", "failed": "Fehlgeschlagen" },
-    "analytics": { "title": "Analysen", "runs": "Ausführungen", "success": "Erfolgsquote", "spend": "Gesamtkosten", "tokens": "Tokens gesamt" },
+    "runs": {
+      "title": "Letzte Ausführungen",
+      "empty": "Noch keine Ausführungen.",
+      "succeeded": "Erfolgreich",
+      "failed": "Fehlgeschlagen"
+    },
+    "analytics": {
+      "title": "Analysen",
+      "runs": "Ausführungen",
+      "success": "Erfolgsquote",
+      "spend": "Gesamtkosten",
+      "tokens": "Tokens gesamt"
+    },
     "back": "Zurück zu KI-Agenten"
   },
   "documents": {
@@ -157,7 +210,75 @@
     "uploaded_ok": "Hochgeladen — Extraktion und Indexierung laufen im Hintergrund (etwa eine Minute).",
     "upload_failed": "Upload fehlgeschlagen",
     "limits": "PDF bis 20 MB · JPG/PNG bis 5 MB · DOCX/XLSX bis 15 MB",
-    "status": { "uploaded": "Hochgeladen", "extracting": "Wird extrahiert", "indexed": "Indexiert", "failed": "Fehlgeschlagen" },
-    "fields": { "type": "Typ", "size": "Größe", "status": "Status", "summary": "Zusammenfassung", "entities": "Entitäten", "chunks": "Indexierte Abschnitte", "error": "Fehler" }
+    "status": {
+      "uploaded": "Hochgeladen",
+      "extracting": "Wird extrahiert",
+      "indexed": "Indexiert",
+      "failed": "Fehlgeschlagen"
+    },
+    "fields": {
+      "type": "Typ",
+      "size": "Größe",
+      "status": "Status",
+      "summary": "Zusammenfassung",
+      "entities": "Entitäten",
+      "chunks": "Indexierte Abschnitte",
+      "error": "Fehler"
+    }
+  },
+  "auth": {
+    "home": {
+      "headline": "Eine zentrale Betriebsebene für Menschen, Workflows und KI.",
+      "body": "Eine mandantenfähige Plattform, die sich über Branchenvorlagen, aktive Module, Rollen und Berechtigungen an jedes Unternehmen anpasst – ohne Code-Forks.",
+      "start_title": "Arbeitsbereich starten",
+      "start_body": "Erstellen Sie ein Konto oder melden Sie sich mit einem bestehenden Konto an.",
+      "create": "Konto erstellen",
+      "sign_in": "Anmelden"
+    },
+    "login": {
+      "title": "Anmelden",
+      "subtitle": "Weiter zum Arbeitsbereich Ihrer Organisation.",
+      "invalid": "E-Mail-Adresse oder Passwort ist falsch.",
+      "reset_ok": "Passwort aktualisiert. Melden Sie sich mit dem neuen Passwort an.",
+      "email": "E-Mail",
+      "password": "Passwort",
+      "submit": "Anmelden",
+      "create": "Konto erstellen",
+      "forgot": "Passwort vergessen?"
+    },
+    "register": {
+      "title": "Konto erstellen",
+      "subtitle": "Richten Sie Ihr sicheres Konto ein und erstellen Sie anschließend Ihre Organisation.",
+      "check_email": "Prüfen Sie Ihren Posteingang und bestätigen Sie Ihre E-Mail-Adresse, um fortzufahren.",
+      "error": "Das Konto konnte nicht erstellt werden. Prüfen Sie die Angaben und versuchen Sie es erneut.",
+      "name": "Name",
+      "email": "E-Mail",
+      "password": "Passwort",
+      "password_hint": "Verwenden Sie mindestens 12 Zeichen.",
+      "language": "Sprache",
+      "submit": "Konto erstellen",
+      "already": "Bereits registriert?",
+      "sign_in": "Anmelden"
+    },
+    "forgot": {
+      "title": "Passwort zurücksetzen",
+      "subtitle": "Geben Sie Ihre E-Mail-Adresse ein. Wenn ein Konto besteht, senden wir einen sicheren Link.",
+      "sent": "Wenn ein Konto zu dieser Adresse besteht, ist die Wiederherstellungs-E-Mail unterwegs.",
+      "email": "E-Mail",
+      "submit": "Link senden",
+      "back": "Zurück zur Anmeldung"
+    }
+  },
+  "onboarding": {
+    "eyebrow": "Arbeitsbereich einrichten",
+    "title": "Organisation konfigurieren",
+    "subtitle": "Wählen Sie eine Startvorlage. AI Operations Hub bleibt eine Plattform; Module können später aktiviert oder entfernt werden.",
+    "org_name": "Organisationsname",
+    "industry": "Branchenvorlage",
+    "industry_hint": "Damit werden die Startmodule ausgewählt. Sie können sie später ändern.",
+    "language": "Sprache",
+    "creating": "Arbeitsbereich wird erstellt…",
+    "create": "Arbeitsbereich erstellen",
+    "error": "Die Organisation konnte nicht erstellt werden."
   }
 }

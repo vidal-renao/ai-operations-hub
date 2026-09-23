@@ -225,5 +225,60 @@
       "chunks": "Indexed chunks",
       "error": "Error"
     }
+  },
+  "auth": {
+    "home": {
+      "headline": "One operating layer for people, workflows and AI.",
+      "body": "A multi-tenant operations platform that adapts to each company through industry templates, active modules, roles and permissions — never code forks.",
+      "start_title": "Start your workspace",
+      "start_body": "Create an account or continue with an existing one.",
+      "create": "Create account",
+      "sign_in": "Sign in"
+    },
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Continue to your organization workspace.",
+      "invalid": "Email or password is incorrect.",
+      "reset_ok": "Password updated. Sign in with your new password.",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "create": "Create account",
+      "forgot": "Forgot password?"
+    },
+    "register": {
+      "title": "Create account",
+      "subtitle": "Set up your secure account, then create your organization.",
+      "check_email": "Check your inbox and confirm your email address to continue.",
+      "error": "We could not create the account. Check the details and try again.",
+      "name": "Name",
+      "email": "Email",
+      "password": "Password",
+      "password_hint": "Use at least 12 characters.",
+      "language": "Language",
+      "submit": "Create account",
+      "already": "Already registered?",
+      "sign_in": "Sign in"
+    },
+    "forgot": {
+      "title": "Reset password",
+      "subtitle": "Enter your email address. If an account exists, we’ll send a secure reset link.",
+      "sent": "If an account exists for that address, the reset email is on its way.",
+      "email": "Email",
+      "submit": "Send reset link",
+      "back": "Back to sign in"
+    }
+  },
+  "onboarding": {
+    "eyebrow": "Workspace setup",
+    "title": "Configure your organization",
+    "subtitle": "Choose a starting template. AI Operations Hub stays one platform; modules can be activated or removed later.",
+    "org_name": "Organization name",
+    "industry": "Industry template",
+    "industry_hint": "This selects the initial modules. You can change them later.",
+    "language": "Language",
+    "creating": "Creating workspace…",
+    "create": "Create workspace",
+    "error": "Could not create the organization."
   }
 }

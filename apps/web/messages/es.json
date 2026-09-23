@@ -225,5 +225,60 @@
       "chunks": "Chunks indexados",
       "error": "Error"
     }
+  },
+  "auth": {
+    "home": {
+      "headline": "Una sola capa operativa para personas, flujos de trabajo e IA.",
+      "body": "Una plataforma multiempresa que se adapta a cada organización mediante plantillas sectoriales, módulos activos, roles y permisos, sin duplicar el código.",
+      "start_title": "Empieza tu espacio de trabajo",
+      "start_body": "Crea una cuenta o continúa con una existente.",
+      "create": "Crear cuenta",
+      "sign_in": "Iniciar sesión"
+    },
+    "login": {
+      "title": "Iniciar sesión",
+      "subtitle": "Continúa al espacio de trabajo de tu organización.",
+      "invalid": "El correo o la contraseña no son correctos.",
+      "reset_ok": "Contraseña actualizada. Inicia sesión con tu nueva contraseña.",
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "submit": "Iniciar sesión",
+      "create": "Crear cuenta",
+      "forgot": "¿Has olvidado la contraseña?"
+    },
+    "register": {
+      "title": "Crear cuenta",
+      "subtitle": "Configura tu cuenta segura y después crea tu organización.",
+      "check_email": "Revisa tu bandeja de entrada y confirma tu correo para continuar.",
+      "error": "No hemos podido crear la cuenta. Revisa los datos e inténtalo de nuevo.",
+      "name": "Nombre",
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "password_hint": "Usa al menos 12 caracteres.",
+      "language": "Idioma",
+      "submit": "Crear cuenta",
+      "already": "¿Ya tienes una cuenta?",
+      "sign_in": "Iniciar sesión"
+    },
+    "forgot": {
+      "title": "Restablecer contraseña",
+      "subtitle": "Introduce tu correo. Si existe una cuenta, enviaremos un enlace seguro para restablecerla.",
+      "sent": "Si existe una cuenta con esa dirección, el correo de recuperación ya está en camino.",
+      "email": "Correo electrónico",
+      "submit": "Enviar enlace",
+      "back": "Volver al inicio de sesión"
+    }
+  },
+  "onboarding": {
+    "eyebrow": "Configuración del espacio",
+    "title": "Configura tu organización",
+    "subtitle": "Elige una plantilla inicial. AI Operations Hub sigue siendo una sola plataforma y podrás activar o quitar módulos después.",
+    "org_name": "Nombre de la organización",
+    "industry": "Plantilla sectorial",
+    "industry_hint": "Esto selecciona los módulos iniciales. Podrás cambiarlos más adelante.",
+    "language": "Idioma",
+    "creating": "Creando espacio…",
+    "create": "Crear espacio",
+    "error": "No se ha podido crear la organización."
   }
 }
