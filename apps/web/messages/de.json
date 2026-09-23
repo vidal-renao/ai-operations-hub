@@ -427,7 +427,8 @@
         "role_exists": "Eine Rolle mit diesem Namen existiert bereits.",
         "owner_role_locked": "Die geschützte Eigentümerrolle kann nicht geändert werden.",
         "role_update_failed": "Rolle konnte nicht aktualisiert werden.",
-        "role_in_use": "Die Rolle ist noch einem oder mehreren Mitgliedern zugewiesen."
+        "role_in_use": "Die Rolle ist noch einem oder mehreren Mitgliedern zugewiesen.",
+        "domain_not_allowed": "Die Domain dieser E-Mail-Adresse ist für diese Organisation nicht zugelassen."
       }
     },
     "api_keys": {

@@ -427,7 +427,8 @@
         "role_exists": "Ya existe un rol con ese nombre.",
         "owner_role_locked": "El rol de propietario protegido no se puede modificar.",
         "role_update_failed": "No se ha podido actualizar el rol.",
-        "role_in_use": "El rol sigue asignado a uno o más miembros."
+        "role_in_use": "El rol sigue asignado a uno o más miembros.",
+        "domain_not_allowed": "El dominio de ese correo no está permitido por esta organización."
       }
     },
     "api_keys": {

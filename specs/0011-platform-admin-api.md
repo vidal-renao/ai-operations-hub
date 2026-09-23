@@ -38,7 +38,7 @@ tenant-scoped `hub.organization_settings` row for mutable presentation/security 
 - support email;
 - default locale (`en|es|de`);
 - timezone;
-- allowed email domains (optional);
+- allowed email domains (optional); when non-empty, member attachment must reject registered-user emails outside the normalized allowlist;
 - AI enabled switch.
 
 Secrets never live in this table.

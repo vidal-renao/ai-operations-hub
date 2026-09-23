@@ -427,7 +427,8 @@
         "role_exists": "A role with that name already exists.",
         "owner_role_locked": "The protected owner role cannot be changed.",
         "role_update_failed": "Role could not be updated.",
-        "role_in_use": "The role is still assigned to one or more members."
+        "role_in_use": "The role is still assigned to one or more members.",
+        "domain_not_allowed": "That email domain is not allowed by this organization."
       }
     },
     "api_keys": {

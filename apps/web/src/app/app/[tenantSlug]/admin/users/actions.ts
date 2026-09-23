@@ -5,9 +5,10 @@ import { revalidatePath } from 'next/cache';
 import { hubConfig } from '@hub/core';
 import {
   addRegisteredUserMembership, audit, countOtherActiveOwners, createTenantRole,
-  deleteTenantRole, listTenantMembers, listTenantRoles, updateMembership, updateTenantRole, withTenant,
+  deleteTenantRole, getOrganizationSettings, listTenantMembers, listTenantRoles, updateMembership, updateTenantRole, withTenant,
 } from '@hub/db';
 import { requireTenantPermission } from '@/lib/authorization';
+import { isEmailDomainAllowed } from '@/lib/email-domain-policy';
 
 function adminPath(tenantSlug: string, notice?: string, error?: string): string {
   const query = new URLSearchParams();
@@ -35,6 +36,9 @@ export async function addMemberAction(formData: FormData): Promise<void> {
   if (!email || !roleId || !session.tenantId) redirect(adminPath(tenantSlug, undefined, 'invalid_member'));
 
   const added = await withTenant(session.tenantId, async (db) => {
+    const settings = await getOrganizationSettings(db, session.tenantId!);
+    if (!isEmailDomainAllowed(email, settings?.allowedEmailDomains ?? [])) return 'domain_not_allowed' as const;
+
     const result = await addRegisteredUserMembership(db, { tenantId: session.tenantId!, email, roleId });
     if (!result) return null;
     await audit(db, {
@@ -45,6 +49,7 @@ export async function addMemberAction(formData: FormData): Promise<void> {
     return result;
   });
 
+  if (added === 'domain_not_allowed') redirect(adminPath(tenantSlug, undefined, 'domain_not_allowed'));
   if (!added) redirect(adminPath(tenantSlug, undefined, 'user_not_registered'));
   revalidatePath(adminPath(tenantSlug));
   redirect(adminPath(tenantSlug, 'member_saved'));
