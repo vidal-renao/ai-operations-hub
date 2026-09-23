@@ -6,6 +6,7 @@ import {
   type UserTenantAccess,
 } from '@hub/db';
 import { ACCESS_COOKIE, getAuthUser } from './auth-api';
+import { isVerifiedAuthUser, selectAuthorizedTenant } from './authz';
 
 export interface Session {
   actorId: string;
@@ -40,7 +41,7 @@ export async function getSession(opts: GetSessionOptions = {}): Promise<Session 
     return null;
   }
 
-  if (!identity.id || !identity.email) return null;
+  if (!isVerifiedAuthUser(identity)) return null;
 
   let hubUser = await findHubUserByAuthId(identity.id);
   if (!hubUser) {
@@ -57,9 +58,7 @@ export async function getSession(opts: GetSessionOptions = {}): Promise<Session 
   }
 
   const memberships = await listUserTenantAccess(hubUser.id);
-  const selected = opts.tenantSlug
-    ? memberships.find((m) => m.tenantSlug === opts.tenantSlug)
-    : undefined;
+  const selected = selectAuthorizedTenant(memberships, opts.tenantSlug);
 
   return {
     actorId: hubUser.id,
