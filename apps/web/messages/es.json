@@ -479,6 +479,19 @@
       "newer": "Más recientes",
       "older": "Más antiguas",
       "page": "Página {page}"
+    },
+    "observability": {
+      "title": "Observabilidad",
+      "subtitle": "Uso de IA y coste estimado del proveedor para este tenant durante los últimos 30 días.",
+      "calls": "Llamadas de IA",
+      "tokens": "Tokens",
+      "cost": "Coste estimado",
+      "daily": "Coste diario de IA",
+      "daily_hint": "Libro mayor del tenant de 30 días, agrupado por día UTC.",
+      "models": "Uso por modelo",
+      "models_hint": "Modelos principales por coste estimado en la misma ventana de 30 días.",
+      "model": "Modelo",
+      "no_usage": "No se ha registrado uso de IA para este tenant durante los últimos 30 días."
     }
   },
   "platform": {
@@ -493,9 +506,21 @@
   },
   "dashboard": {
     "summary": "{industry} · plan {plan} · {count} módulos activos",
-    "tickets": { "label": "Tickets activos", "hint": "{count} en total", "cta": "Ver tickets" },
-    "ai": { "label": "Gasto de IA · este mes", "hint": "{count} llamadas", "cta": "Abrir Copiloto" },
-    "workflows": { "label": "Éxito de flujos", "hint": "{total} ejecuciones · {failed} fallidas", "cta": "Ver flujos" },
+    "tickets": {
+      "label": "Tickets activos",
+      "hint": "{count} en total",
+      "cta": "Ver tickets"
+    },
+    "ai": {
+      "label": "Gasto de IA · este mes",
+      "hint": "{count} llamadas",
+      "cta": "Abrir Copiloto"
+    },
+    "workflows": {
+      "label": "Éxito de flujos",
+      "hint": "{total} ejecuciones · {failed} fallidas",
+      "cta": "Ver flujos"
+    },
     "activity": {
       "title": "Actividad reciente",
       "audit": "Registro completo",
@@ -509,7 +534,12 @@
     "active": "Activo",
     "activate": "Haz clic para activar",
     "deactivate": "Haz clic para desactivar",
-    "tier": { "starter": "Inicial", "growth": "Crecimiento", "industry": "Industria", "ai": "IA" }
+    "tier": {
+      "starter": "Inicial",
+      "growth": "Crecimiento",
+      "industry": "Industria",
+      "ai": "IA"
+    }
   },
   "scaffold": {
     "eyebrow": "Próximamente",

@@ -479,6 +479,19 @@
       "newer": "Newer",
       "older": "Older",
       "page": "Page {page}"
+    },
+    "observability": {
+      "title": "Observability",
+      "subtitle": "Tenant-scoped AI usage and estimated provider cost for the last 30 days.",
+      "calls": "AI calls",
+      "tokens": "Tokens",
+      "cost": "Estimated cost",
+      "daily": "Daily AI cost",
+      "daily_hint": "30-day tenant ledger, UTC day buckets.",
+      "models": "Model usage",
+      "models_hint": "Top models by estimated cost in the same 30-day window.",
+      "model": "Model",
+      "no_usage": "No AI usage has been recorded for this tenant in the last 30 days."
     }
   },
   "platform": {
@@ -493,9 +506,21 @@
   },
   "dashboard": {
     "summary": "{industry} · {plan} plan · {count} modules active",
-    "tickets": { "label": "Active tickets", "hint": "{count} total", "cta": "View tickets" },
-    "ai": { "label": "AI spend · this month", "hint": "{count} calls", "cta": "Open Copilot" },
-    "workflows": { "label": "Workflow success", "hint": "{total} runs · {failed} failed", "cta": "View workflows" },
+    "tickets": {
+      "label": "Active tickets",
+      "hint": "{count} total",
+      "cta": "View tickets"
+    },
+    "ai": {
+      "label": "AI spend · this month",
+      "hint": "{count} calls",
+      "cta": "Open Copilot"
+    },
+    "workflows": {
+      "label": "Workflow success",
+      "hint": "{total} runs · {failed} failed",
+      "cta": "View workflows"
+    },
     "activity": {
       "title": "Recent activity",
       "audit": "Full audit log",
@@ -509,7 +534,12 @@
     "active": "Active",
     "activate": "Click to activate",
     "deactivate": "Click to deactivate",
-    "tier": { "starter": "Starter", "growth": "Growth", "industry": "Industry", "ai": "AI" }
+    "tier": {
+      "starter": "Starter",
+      "growth": "Growth",
+      "industry": "Industry",
+      "ai": "AI"
+    }
   },
   "scaffold": {
     "eyebrow": "Coming soon",

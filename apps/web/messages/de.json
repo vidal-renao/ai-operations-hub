@@ -479,6 +479,19 @@
       "newer": "Neuer",
       "older": "Älter",
       "page": "Seite {page}"
+    },
+    "observability": {
+      "title": "Beobachtbarkeit",
+      "subtitle": "Mandantenbezogene KI-Nutzung und geschätzte Providerkosten der letzten 30 Tage.",
+      "calls": "KI-Aufrufe",
+      "tokens": "Tokens",
+      "cost": "Geschätzte Kosten",
+      "daily": "Tägliche KI-Kosten",
+      "daily_hint": "30-Tage-Mandantenledger, gruppiert nach UTC-Tag.",
+      "models": "Modellnutzung",
+      "models_hint": "Top-Modelle nach geschätzten Kosten im selben 30-Tage-Zeitraum.",
+      "model": "Modell",
+      "no_usage": "Für diesen Mandanten wurde in den letzten 30 Tagen keine KI-Nutzung erfasst."
     }
   },
   "platform": {
@@ -493,9 +506,21 @@
   },
   "dashboard": {
     "summary": "{industry} · Tarif {plan} · {count} aktive Module",
-    "tickets": { "label": "Aktive Tickets", "hint": "{count} insgesamt", "cta": "Tickets anzeigen" },
-    "ai": { "label": "KI-Ausgaben · diesen Monat", "hint": "{count} Aufrufe", "cta": "Copilot öffnen" },
-    "workflows": { "label": "Workflow-Erfolg", "hint": "{total} Läufe · {failed} fehlgeschlagen", "cta": "Workflows anzeigen" },
+    "tickets": {
+      "label": "Aktive Tickets",
+      "hint": "{count} insgesamt",
+      "cta": "Tickets anzeigen"
+    },
+    "ai": {
+      "label": "KI-Ausgaben · diesen Monat",
+      "hint": "{count} Aufrufe",
+      "cta": "Copilot öffnen"
+    },
+    "workflows": {
+      "label": "Workflow-Erfolg",
+      "hint": "{total} Läufe · {failed} fehlgeschlagen",
+      "cta": "Workflows anzeigen"
+    },
     "activity": {
       "title": "Letzte Aktivitäten",
       "audit": "Vollständiges Audit-Protokoll",
@@ -509,7 +534,12 @@
     "active": "Aktiv",
     "activate": "Zum Aktivieren klicken",
     "deactivate": "Zum Deaktivieren klicken",
-    "tier": { "starter": "Starter", "growth": "Wachstum", "industry": "Branche", "ai": "KI" }
+    "tier": {
+      "starter": "Starter",
+      "growth": "Wachstum",
+      "industry": "Branche",
+      "ai": "KI"
+    }
   },
   "scaffold": {
     "eyebrow": "Demnächst",
