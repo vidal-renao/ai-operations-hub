@@ -1,6 +1,6 @@
 import { and, desc, eq, ilike, ne, or, sql } from 'drizzle-orm';
 import type { HubDb } from '../client.js';
-import { getDb } from '../client.js';
+import { getSql } from '../client.js';
 import {
   apiKey, embedding, itsmTicket, membership, organization, organizationSettings, role, user,
   type ApiKey, type OrganizationSettings,
@@ -239,23 +239,22 @@ export async function revokeApiKey(db: HubDb, tenantId: string, id: string): Pro
   return row;
 }
 
-/** Service-side API-key authentication lookup. Caller must hash the presented secret first. */
-export async function findActiveApiKeyByHash(keyHash: string): Promise<ApiKey | null> {
-  const db = getDb();
-  const rows = await db
-    .select()
-    .from(apiKey)
-    .where(and(eq(apiKey.keyHash, keyHash), eq(apiKey.status, 'active')))
-    .limit(1);
-  const row = rows[0] ?? null;
-  if (!row) return null;
-  if (row.expiresAt && row.expiresAt.getTime() <= Date.now()) return null;
-  return row;
+export interface AuthenticatedApiKey {
+  id: string;
+  tenantId: string;
+  scopes: string[];
 }
 
-export async function touchApiKey(id: string): Promise<void> {
-  const db = getDb();
-  await db.update(apiKey).set({ lastUsedAt: new Date(), updatedAt: new Date() }).where(eq(apiKey.id, id));
+/**
+ * Server-only bootstrap authentication before tenant context is known.
+ * This is the single audited exception to withTenant(): the SECURITY DEFINER function validates
+ * hash/status/expiry, returns only the tenant identity + scopes, and atomically updates last_used_at.
+ */
+export async function authenticateApiKeyHash(keyHash: string): Promise<AuthenticatedApiKey | null> {
+  const client = getSql();
+  const rows = await client<{ id: string; tenant_id: string; scopes: string[] }[]>`SELECT id, tenant_id, scopes FROM hub.authenticate_api_key(${keyHash})`;
+  const row = rows[0];
+  return row ? { id: row.id, tenantId: row.tenant_id, scopes: row.scopes } : null;
 }
 
 export async function consumeApiRateLimit(

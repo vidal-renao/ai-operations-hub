@@ -44,10 +44,10 @@ export {
   listTenantMembers, listTenantRoles, createTenantRole, updateTenantRole, deleteTenantRole,
   addRegisteredUserMembership, updateMembership, countOtherActiveOwners,
   getOrganizationSettings, upsertOrganizationSettings, updateOrganizationProfile,
-  listApiKeys, insertApiKey, revokeApiKey, findActiveApiKeyByHash, touchApiKey,
+  listApiKeys, insertApiKey, revokeApiKey, authenticateApiKeyHash,
   consumeApiRateLimit, searchTenantContent,
 } from './queries/platform.js';
-export type { TenantMemberRow, TenantSearchResult } from './queries/platform.js';
+export type { TenantMemberRow, TenantSearchResult, AuthenticatedApiKey } from './queries/platform.js';
 
 export { getTenantAiObservability } from './queries/observability.js';
 export type { TenantAiObservability, AiCostDay, AiModelCost } from './queries/observability.js';
