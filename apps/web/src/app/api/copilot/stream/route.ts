@@ -3,6 +3,7 @@ import { hasPermission } from '@hub/core';
 import { stream as aiStream } from '@hub/ai';
 import type { AiMessage } from '@hub/ai';
 import { getSession } from '@/lib/auth';
+import { isSameOriginMutation } from '@/lib/request-origin';
 
 const DAILY_TOKEN_LIMIT = 100_000;
 
@@ -10,6 +11,7 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 export async function POST(req: Request): Promise<Response> {
+  if (!isSameOriginMutation(req)) return Response.json({ error: 'invalid_origin' }, { status: 403 });
   let body: { tenantSlug?: string; message?: string; history?: AiMessage[] };
   try {
     body = await req.json() as typeof body;
