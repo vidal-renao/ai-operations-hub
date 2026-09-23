@@ -282,322 +282,322 @@ CREATE TABLE IF NOT EXISTS hub."workflow_run" (
 
 -- Constraints
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "account_pkey" AND conrelid = 'hub.account'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'account_pkey' AND conrelid = 'hub.account'::regclass) THEN
     ALTER TABLE hub."account" ADD CONSTRAINT "account_pkey" PRIMARY KEY (id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "account_provider_provider_account_id_key" AND conrelid = 'hub.account'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'account_provider_provider_account_id_key' AND conrelid = 'hub.account'::regclass) THEN
     ALTER TABLE hub."account" ADD CONSTRAINT "account_provider_provider_account_id_key" UNIQUE (provider, provider_account_id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "account_user_id_fkey" AND conrelid = 'hub.account'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'account_user_id_fkey' AND conrelid = 'hub.account'::regclass) THEN
     ALTER TABLE hub."account" ADD CONSTRAINT "account_user_id_fkey" FOREIGN KEY (user_id) REFERENCES hub."user"(id) ON DELETE CASCADE;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "ai_agent_pkey" AND conrelid = 'hub.ai_agent'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ai_agent_pkey' AND conrelid = 'hub.ai_agent'::regclass) THEN
     ALTER TABLE hub."ai_agent" ADD CONSTRAINT "ai_agent_pkey" PRIMARY KEY (id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "ai_agent_tenant_id_fkey" AND conrelid = 'hub.ai_agent'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ai_agent_tenant_id_fkey' AND conrelid = 'hub.ai_agent'::regclass) THEN
     ALTER TABLE hub."ai_agent" ADD CONSTRAINT "ai_agent_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES hub.organization(id) ON DELETE CASCADE;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "ai_agent_run_pkey" AND conrelid = 'hub.ai_agent_run'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ai_agent_run_pkey' AND conrelid = 'hub.ai_agent_run'::regclass) THEN
     ALTER TABLE hub."ai_agent_run" ADD CONSTRAINT "ai_agent_run_pkey" PRIMARY KEY (id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "ai_agent_run_agent_id_fkey" AND conrelid = 'hub.ai_agent_run'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ai_agent_run_agent_id_fkey' AND conrelid = 'hub.ai_agent_run'::regclass) THEN
     ALTER TABLE hub."ai_agent_run" ADD CONSTRAINT "ai_agent_run_agent_id_fkey" FOREIGN KEY (agent_id) REFERENCES hub.ai_agent(id) ON DELETE CASCADE;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "ai_agent_run_tenant_id_fkey" AND conrelid = 'hub.ai_agent_run'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ai_agent_run_tenant_id_fkey' AND conrelid = 'hub.ai_agent_run'::regclass) THEN
     ALTER TABLE hub."ai_agent_run" ADD CONSTRAINT "ai_agent_run_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES hub.organization(id) ON DELETE CASCADE;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "ai_cost_ledger_pkey" AND conrelid = 'hub.ai_cost_ledger'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ai_cost_ledger_pkey' AND conrelid = 'hub.ai_cost_ledger'::regclass) THEN
     ALTER TABLE hub."ai_cost_ledger" ADD CONSTRAINT "ai_cost_ledger_pkey" PRIMARY KEY (id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "ai_cost_ledger_tenant_id_fkey" AND conrelid = 'hub.ai_cost_ledger'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ai_cost_ledger_tenant_id_fkey' AND conrelid = 'hub.ai_cost_ledger'::regclass) THEN
     ALTER TABLE hub."ai_cost_ledger" ADD CONSTRAINT "ai_cost_ledger_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES hub.organization(id) ON DELETE CASCADE;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "api_key_pkey" AND conrelid = 'hub.api_key'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'api_key_pkey' AND conrelid = 'hub.api_key'::regclass) THEN
     ALTER TABLE hub."api_key" ADD CONSTRAINT "api_key_pkey" PRIMARY KEY (id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "api_key_key_hash_key" AND conrelid = 'hub.api_key'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'api_key_key_hash_key' AND conrelid = 'hub.api_key'::regclass) THEN
     ALTER TABLE hub."api_key" ADD CONSTRAINT "api_key_key_hash_key" UNIQUE (key_hash);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "api_key_status_check" AND conrelid = 'hub.api_key'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'api_key_status_check' AND conrelid = 'hub.api_key'::regclass) THEN
     ALTER TABLE hub."api_key" ADD CONSTRAINT "api_key_status_check" CHECK (status = ANY (ARRAY['active'::text, 'revoked'::text]));
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "api_key_tenant_id_fkey" AND conrelid = 'hub.api_key'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'api_key_tenant_id_fkey' AND conrelid = 'hub.api_key'::regclass) THEN
     ALTER TABLE hub."api_key" ADD CONSTRAINT "api_key_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES hub.organization(id) ON DELETE CASCADE;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "api_rate_limit_pkey" AND conrelid = 'hub.api_rate_limit'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'api_rate_limit_pkey' AND conrelid = 'hub.api_rate_limit'::regclass) THEN
     ALTER TABLE hub."api_rate_limit" ADD CONSTRAINT "api_rate_limit_pkey" PRIMARY KEY (id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "api_rate_limit_api_key_id_window_start_key" AND conrelid = 'hub.api_rate_limit'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'api_rate_limit_api_key_id_window_start_key' AND conrelid = 'hub.api_rate_limit'::regclass) THEN
     ALTER TABLE hub."api_rate_limit" ADD CONSTRAINT "api_rate_limit_api_key_id_window_start_key" UNIQUE (api_key_id, window_start);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "api_rate_limit_request_count_check" AND conrelid = 'hub.api_rate_limit'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'api_rate_limit_request_count_check' AND conrelid = 'hub.api_rate_limit'::regclass) THEN
     ALTER TABLE hub."api_rate_limit" ADD CONSTRAINT "api_rate_limit_request_count_check" CHECK (request_count >= 0);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "api_rate_limit_api_key_id_fkey" AND conrelid = 'hub.api_rate_limit'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'api_rate_limit_api_key_id_fkey' AND conrelid = 'hub.api_rate_limit'::regclass) THEN
     ALTER TABLE hub."api_rate_limit" ADD CONSTRAINT "api_rate_limit_api_key_id_fkey" FOREIGN KEY (api_key_id) REFERENCES hub.api_key(id) ON DELETE CASCADE;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "api_rate_limit_tenant_id_fkey" AND conrelid = 'hub.api_rate_limit'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'api_rate_limit_tenant_id_fkey' AND conrelid = 'hub.api_rate_limit'::regclass) THEN
     ALTER TABLE hub."api_rate_limit" ADD CONSTRAINT "api_rate_limit_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES hub.organization(id) ON DELETE CASCADE;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "audit_log_pkey" AND conrelid = 'hub.audit_log'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'audit_log_pkey' AND conrelid = 'hub.audit_log'::regclass) THEN
     ALTER TABLE hub."audit_log" ADD CONSTRAINT "audit_log_pkey" PRIMARY KEY (id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "audit_log_tenant_id_fkey" AND conrelid = 'hub.audit_log'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'audit_log_tenant_id_fkey' AND conrelid = 'hub.audit_log'::regclass) THEN
     ALTER TABLE hub."audit_log" ADD CONSTRAINT "audit_log_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES hub.organization(id) ON DELETE CASCADE;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "cron_heartbeat_pkey" AND conrelid = 'hub.cron_heartbeat'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'cron_heartbeat_pkey' AND conrelid = 'hub.cron_heartbeat'::regclass) THEN
     ALTER TABLE hub."cron_heartbeat" ADD CONSTRAINT "cron_heartbeat_pkey" PRIMARY KEY (id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "cron_heartbeat_id_check" AND conrelid = 'hub.cron_heartbeat'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'cron_heartbeat_id_check' AND conrelid = 'hub.cron_heartbeat'::regclass) THEN
     ALTER TABLE hub."cron_heartbeat" ADD CONSTRAINT "cron_heartbeat_id_check" CHECK (id = 1);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "document_pkey" AND conrelid = 'hub.document'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'document_pkey' AND conrelid = 'hub.document'::regclass) THEN
     ALTER TABLE hub."document" ADD CONSTRAINT "document_pkey" PRIMARY KEY (id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "document_source_id_fkey" AND conrelid = 'hub.document'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'document_source_id_fkey' AND conrelid = 'hub.document'::regclass) THEN
     ALTER TABLE hub."document" ADD CONSTRAINT "document_source_id_fkey" FOREIGN KEY (source_id) REFERENCES hub.knowledge_source(id) ON DELETE SET NULL;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "document_tenant_id_fkey" AND conrelid = 'hub.document'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'document_tenant_id_fkey' AND conrelid = 'hub.document'::regclass) THEN
     ALTER TABLE hub."document" ADD CONSTRAINT "document_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES hub.organization(id) ON DELETE CASCADE;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "embedding_pkey" AND conrelid = 'hub.embedding'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'embedding_pkey' AND conrelid = 'hub.embedding'::regclass) THEN
     ALTER TABLE hub."embedding" ADD CONSTRAINT "embedding_pkey" PRIMARY KEY (id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "embedding_tenant_source_chunk_key" AND conrelid = 'hub.embedding'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'embedding_tenant_source_chunk_key' AND conrelid = 'hub.embedding'::regclass) THEN
     ALTER TABLE hub."embedding" ADD CONSTRAINT "embedding_tenant_source_chunk_key" UNIQUE (tenant_id, source_type, source_id, chunk_index);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "embedding_tenant_id_fkey" AND conrelid = 'hub.embedding'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'embedding_tenant_id_fkey' AND conrelid = 'hub.embedding'::regclass) THEN
     ALTER TABLE hub."embedding" ADD CONSTRAINT "embedding_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES hub.organization(id) ON DELETE CASCADE;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "itsm_asset_pkey" AND conrelid = 'hub.itsm_asset'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'itsm_asset_pkey' AND conrelid = 'hub.itsm_asset'::regclass) THEN
     ALTER TABLE hub."itsm_asset" ADD CONSTRAINT "itsm_asset_pkey" PRIMARY KEY (id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "itsm_asset_tenant_id_fkey" AND conrelid = 'hub.itsm_asset'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'itsm_asset_tenant_id_fkey' AND conrelid = 'hub.itsm_asset'::regclass) THEN
     ALTER TABLE hub."itsm_asset" ADD CONSTRAINT "itsm_asset_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES hub.organization(id) ON DELETE CASCADE;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "itsm_comment_pkey" AND conrelid = 'hub.itsm_comment'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'itsm_comment_pkey' AND conrelid = 'hub.itsm_comment'::regclass) THEN
     ALTER TABLE hub."itsm_comment" ADD CONSTRAINT "itsm_comment_pkey" PRIMARY KEY (id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "itsm_comment_tenant_id_fkey" AND conrelid = 'hub.itsm_comment'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'itsm_comment_tenant_id_fkey' AND conrelid = 'hub.itsm_comment'::regclass) THEN
     ALTER TABLE hub."itsm_comment" ADD CONSTRAINT "itsm_comment_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES hub.organization(id) ON DELETE CASCADE;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "itsm_comment_ticket_id_fkey" AND conrelid = 'hub.itsm_comment'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'itsm_comment_ticket_id_fkey' AND conrelid = 'hub.itsm_comment'::regclass) THEN
     ALTER TABLE hub."itsm_comment" ADD CONSTRAINT "itsm_comment_ticket_id_fkey" FOREIGN KEY (ticket_id) REFERENCES hub.itsm_ticket(id) ON DELETE CASCADE;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "itsm_ticket_pkey" AND conrelid = 'hub.itsm_ticket'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'itsm_ticket_pkey' AND conrelid = 'hub.itsm_ticket'::regclass) THEN
     ALTER TABLE hub."itsm_ticket" ADD CONSTRAINT "itsm_ticket_pkey" PRIMARY KEY (id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "itsm_ticket_source_check" AND conrelid = 'hub.itsm_ticket'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'itsm_ticket_source_check' AND conrelid = 'hub.itsm_ticket'::regclass) THEN
     ALTER TABLE hub."itsm_ticket" ADD CONSTRAINT "itsm_ticket_source_check" CHECK (source = ANY (ARRAY['portal'::text, 'email'::text, 'api'::text, 'workflow'::text]));
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "itsm_ticket_asset_id_fkey" AND conrelid = 'hub.itsm_ticket'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'itsm_ticket_asset_id_fkey' AND conrelid = 'hub.itsm_ticket'::regclass) THEN
     ALTER TABLE hub."itsm_ticket" ADD CONSTRAINT "itsm_ticket_asset_id_fkey" FOREIGN KEY (asset_id) REFERENCES hub.itsm_asset(id) ON DELETE SET NULL;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "itsm_ticket_tenant_id_fkey" AND conrelid = 'hub.itsm_ticket'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'itsm_ticket_tenant_id_fkey' AND conrelid = 'hub.itsm_ticket'::regclass) THEN
     ALTER TABLE hub."itsm_ticket" ADD CONSTRAINT "itsm_ticket_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES hub.organization(id) ON DELETE CASCADE;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "knowledge_source_pkey" AND conrelid = 'hub.knowledge_source'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'knowledge_source_pkey' AND conrelid = 'hub.knowledge_source'::regclass) THEN
     ALTER TABLE hub."knowledge_source" ADD CONSTRAINT "knowledge_source_pkey" PRIMARY KEY (id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "knowledge_source_tenant_id_fkey" AND conrelid = 'hub.knowledge_source'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'knowledge_source_tenant_id_fkey' AND conrelid = 'hub.knowledge_source'::regclass) THEN
     ALTER TABLE hub."knowledge_source" ADD CONSTRAINT "knowledge_source_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES hub.organization(id) ON DELETE CASCADE;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "membership_pkey" AND conrelid = 'hub.membership'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'membership_pkey' AND conrelid = 'hub.membership'::regclass) THEN
     ALTER TABLE hub."membership" ADD CONSTRAINT "membership_pkey" PRIMARY KEY (id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "membership_tenant_id_user_id_key" AND conrelid = 'hub.membership'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'membership_tenant_id_user_id_key' AND conrelid = 'hub.membership'::regclass) THEN
     ALTER TABLE hub."membership" ADD CONSTRAINT "membership_tenant_id_user_id_key" UNIQUE (tenant_id, user_id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "membership_role_id_fkey" AND conrelid = 'hub.membership'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'membership_role_id_fkey' AND conrelid = 'hub.membership'::regclass) THEN
     ALTER TABLE hub."membership" ADD CONSTRAINT "membership_role_id_fkey" FOREIGN KEY (role_id) REFERENCES hub.role(id) ON DELETE SET NULL;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "membership_tenant_id_fkey" AND conrelid = 'hub.membership'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'membership_tenant_id_fkey' AND conrelid = 'hub.membership'::regclass) THEN
     ALTER TABLE hub."membership" ADD CONSTRAINT "membership_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES hub.organization(id) ON DELETE CASCADE;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "membership_user_id_fkey" AND conrelid = 'hub.membership'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'membership_user_id_fkey' AND conrelid = 'hub.membership'::regclass) THEN
     ALTER TABLE hub."membership" ADD CONSTRAINT "membership_user_id_fkey" FOREIGN KEY (user_id) REFERENCES hub."user"(id) ON DELETE CASCADE;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "organization_pkey" AND conrelid = 'hub.organization'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'organization_pkey' AND conrelid = 'hub.organization'::regclass) THEN
     ALTER TABLE hub."organization" ADD CONSTRAINT "organization_pkey" PRIMARY KEY (id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "organization_slug_key" AND conrelid = 'hub.organization'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'organization_slug_key' AND conrelid = 'hub.organization'::regclass) THEN
     ALTER TABLE hub."organization" ADD CONSTRAINT "organization_slug_key" UNIQUE (slug);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "organization_settings_pkey" AND conrelid = 'hub.organization_settings'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'organization_settings_pkey' AND conrelid = 'hub.organization_settings'::regclass) THEN
     ALTER TABLE hub."organization_settings" ADD CONSTRAINT "organization_settings_pkey" PRIMARY KEY (id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "organization_settings_tenant_id_key" AND conrelid = 'hub.organization_settings'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'organization_settings_tenant_id_key' AND conrelid = 'hub.organization_settings'::regclass) THEN
     ALTER TABLE hub."organization_settings" ADD CONSTRAINT "organization_settings_tenant_id_key" UNIQUE (tenant_id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "organization_settings_default_locale_check" AND conrelid = 'hub.organization_settings'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'organization_settings_default_locale_check' AND conrelid = 'hub.organization_settings'::regclass) THEN
     ALTER TABLE hub."organization_settings" ADD CONSTRAINT "organization_settings_default_locale_check" CHECK (default_locale = ANY (ARRAY['en'::text, 'es'::text, 'de'::text]));
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "organization_settings_tenant_id_fkey" AND conrelid = 'hub.organization_settings'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'organization_settings_tenant_id_fkey' AND conrelid = 'hub.organization_settings'::regclass) THEN
     ALTER TABLE hub."organization_settings" ADD CONSTRAINT "organization_settings_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES hub.organization(id) ON DELETE CASCADE;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "role_pkey" AND conrelid = 'hub.role'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'role_pkey' AND conrelid = 'hub.role'::regclass) THEN
     ALTER TABLE hub."role" ADD CONSTRAINT "role_pkey" PRIMARY KEY (id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "role_tenant_id_name_key" AND conrelid = 'hub.role'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'role_tenant_id_name_key' AND conrelid = 'hub.role'::regclass) THEN
     ALTER TABLE hub."role" ADD CONSTRAINT "role_tenant_id_name_key" UNIQUE (tenant_id, name);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "role_tenant_id_fkey" AND conrelid = 'hub.role'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'role_tenant_id_fkey' AND conrelid = 'hub.role'::regclass) THEN
     ALTER TABLE hub."role" ADD CONSTRAINT "role_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES hub.organization(id) ON DELETE CASCADE;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "session_pkey" AND conrelid = 'hub.session'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'session_pkey' AND conrelid = 'hub.session'::regclass) THEN
     ALTER TABLE hub."session" ADD CONSTRAINT "session_pkey" PRIMARY KEY (id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "session_session_token_key" AND conrelid = 'hub.session'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'session_session_token_key' AND conrelid = 'hub.session'::regclass) THEN
     ALTER TABLE hub."session" ADD CONSTRAINT "session_session_token_key" UNIQUE (session_token);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "session_user_id_fkey" AND conrelid = 'hub.session'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'session_user_id_fkey' AND conrelid = 'hub.session'::regclass) THEN
     ALTER TABLE hub."session" ADD CONSTRAINT "session_user_id_fkey" FOREIGN KEY (user_id) REFERENCES hub."user"(id) ON DELETE CASCADE;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "user_pkey" AND conrelid = 'hub.user'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'user_pkey' AND conrelid = 'hub.user'::regclass) THEN
     ALTER TABLE hub."user" ADD CONSTRAINT "user_pkey" PRIMARY KEY (id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "user_email_key" AND conrelid = 'hub.user'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'user_email_key' AND conrelid = 'hub.user'::regclass) THEN
     ALTER TABLE hub."user" ADD CONSTRAINT "user_email_key" UNIQUE (email);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "workflow_pkey" AND conrelid = 'hub.workflow'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'workflow_pkey' AND conrelid = 'hub.workflow'::regclass) THEN
     ALTER TABLE hub."workflow" ADD CONSTRAINT "workflow_pkey" PRIMARY KEY (id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "workflow_tenant_id_fkey" AND conrelid = 'hub.workflow'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'workflow_tenant_id_fkey' AND conrelid = 'hub.workflow'::regclass) THEN
     ALTER TABLE hub."workflow" ADD CONSTRAINT "workflow_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES hub.organization(id) ON DELETE CASCADE;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "workflow_run_pkey" AND conrelid = 'hub.workflow_run'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'workflow_run_pkey' AND conrelid = 'hub.workflow_run'::regclass) THEN
     ALTER TABLE hub."workflow_run" ADD CONSTRAINT "workflow_run_pkey" PRIMARY KEY (id);
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "workflow_run_tenant_id_fkey" AND conrelid = 'hub.workflow_run'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'workflow_run_tenant_id_fkey' AND conrelid = 'hub.workflow_run'::regclass) THEN
     ALTER TABLE hub."workflow_run" ADD CONSTRAINT "workflow_run_tenant_id_fkey" FOREIGN KEY (tenant_id) REFERENCES hub.organization(id) ON DELETE CASCADE;
   END IF;
 END $$;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = "workflow_run_workflow_id_fkey" AND conrelid = 'hub.workflow_run'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'workflow_run_workflow_id_fkey' AND conrelid = 'hub.workflow_run'::regclass) THEN
     ALTER TABLE hub."workflow_run" ADD CONSTRAINT "workflow_run_workflow_id_fkey" FOREIGN KEY (workflow_id) REFERENCES hub.workflow(id) ON DELETE CASCADE;
   END IF;
 END $$;
@@ -670,7 +670,7 @@ $function$;
 
 -- Triggers
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = "trg_ticket_number" AND tgrelid = 'hub.itsm_ticket'::regclass) THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_ticket_number' AND tgrelid = 'hub.itsm_ticket'::regclass) THEN
     CREATE TRIGGER trg_ticket_number BEFORE INSERT ON hub.itsm_ticket FOR EACH ROW EXECUTE FUNCTION hub.set_ticket_number();
   END IF;
 END $$;
