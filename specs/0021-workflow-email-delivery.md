@@ -24,7 +24,7 @@ No provider secret reaches the browser or tenant database.
 
 1. validates the recipient and non-empty body;
 2. fails visibly with `email_transport_not_configured` when provider configuration is missing;
-3. sends through the Resend HTTPS API with a bounded timeout;
+3. sends through the Resend HTTPS API with a bounded timeout and a deterministic `Idempotency-Key` derived from workflow run + node so runner retries cannot duplicate the email;
 4. treats non-2xx or missing provider message id as failure;
 5. writes `workflow.email.respond` audit evidence only **after** provider acceptance, including
    `transport: "resend"` and the provider message id;

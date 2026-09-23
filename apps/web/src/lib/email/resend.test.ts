@@ -13,6 +13,7 @@ describe('workflow email delivery', () => {
       to: 'user@example.com',
       subject: 'Test',
       text: 'Hello',
+      idempotencyKey: 'workflow/run-1/node-1',
     })).rejects.toMatchObject({ code: 'email_transport_not_configured' });
   });
 
@@ -23,6 +24,7 @@ describe('workflow email delivery', () => {
       to: 'not-an-email',
       subject: 'Test',
       text: 'Hello',
+      idempotencyKey: 'workflow/run-1/node-1',
     })).rejects.toBeInstanceOf(EmailDeliveryError);
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -30,17 +32,22 @@ describe('workflow email delivery', () => {
   it('reports sent only after a provider message id is returned', async () => {
     process.env['RESEND_API_KEY'] = 're_test';
     process.env['EMAIL_FROM'] = 'AI Operations Hub <noreply@example.com>';
-    vi.stubGlobal('fetch', vi.fn(async () =>
+    const fetchMock = vi.fn(async () =>
       new Response(JSON.stringify({ id: 'msg_123' }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
       }),
-    ));
+    );
+    vi.stubGlobal('fetch', fetchMock);
 
     await expect(sendWorkflowEmail({
       to: 'user@example.com',
       subject: 'Test',
       text: 'Hello',
+      idempotencyKey: 'workflow/run-1/node-1',
     })).resolves.toEqual({ transport: 'resend', messageId: 'msg_123' });
+
+    const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
+    expect(new Headers(init.headers).get('Idempotency-Key')).toBe('workflow/run-1/node-1');
   });
 });

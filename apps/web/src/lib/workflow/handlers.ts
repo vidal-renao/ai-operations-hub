@@ -117,7 +117,12 @@ async function runAction(node: ActionNode, ctx: RunContext, deps: HandlerDeps): 
           ? params['subject'].trim()
           : 'AI Operations Hub notification';
 
-      const delivered = await sendWorkflowEmail({ to, subject, text: body });
+      const delivered = await sendWorkflowEmail({
+        to,
+        subject,
+        text: body,
+        idempotencyKey: `workflow/${deps.runId}/${node.id}`,
+      });
 
       await withTenant(deps.tenantId, (db) =>
         audit(db, {

@@ -38,6 +38,7 @@ export async function sendWorkflowEmail(input: {
   to: string;
   subject: string;
   text: string;
+  idempotencyKey: string;
 }): Promise<EmailDeliveryResult> {
   const to = input.to.trim().toLowerCase();
   if (!EMAIL_RE.test(to)) {
@@ -58,6 +59,7 @@ export async function sendWorkflowEmail(input: {
       headers: {
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
+        'Idempotency-Key': input.idempotencyKey.slice(0, 256),
       },
       body: JSON.stringify({
         from,
