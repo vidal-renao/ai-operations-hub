@@ -3,8 +3,13 @@
   "private": true,
   "version": "0.1.0",
   "packageManager": "pnpm@9.0.0",
-  "engines": { "node": ">=22" },
-  "workspaces": ["apps/*", "packages/*"],
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "dev": "pnpm --filter @hub/web dev",
     "build": "pnpm -r build",
@@ -16,7 +21,8 @@
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "rls-check": "pnpm --filter @hub/db rls:check",
-    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm rls-check"
+    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm rls-check",
+    "perf:load": "node scripts/perf/load-test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.5.0",
