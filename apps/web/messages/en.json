@@ -345,7 +345,24 @@
     "language": "Language",
     "creating": "Creating workspace…",
     "create": "Create workspace",
-    "error": "Could not create the organization."
+    "error": "Could not create the organization.",
+    "templates": {
+      "hotel": "Hotel",
+      "restaurant": "Restaurant",
+      "it_msp": "IT / MSP",
+      "consulting": "Consulting",
+      "legal": "Legal",
+      "clinic": "Clinic / Healthcare",
+      "cleaning": "Cleaning Services",
+      "construction": "Construction",
+      "logistics": "Logistics",
+      "hr_firm": "HR / Staffing",
+      "finance_firm": "Finance",
+      "education": "Education",
+      "retail": "Retail",
+      "manufacturing": "Manufacturing",
+      "general": "Other / General Business"
+    }
   },
   "admin": {
     "settings": {

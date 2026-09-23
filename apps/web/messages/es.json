@@ -345,7 +345,24 @@
     "language": "Idioma",
     "creating": "Creando espacio…",
     "create": "Crear espacio",
-    "error": "No se ha podido crear la organización."
+    "error": "No se ha podido crear la organización.",
+    "templates": {
+      "hotel": "Hotel",
+      "restaurant": "Restaurante",
+      "it_msp": "IT / MSP",
+      "consulting": "Consultoría",
+      "legal": "Legal",
+      "clinic": "Clínica / Salud",
+      "cleaning": "Servicios de limpieza",
+      "construction": "Construcción",
+      "logistics": "Logística",
+      "hr_firm": "RR. HH. / Selección",
+      "finance_firm": "Finanzas",
+      "education": "Educación",
+      "retail": "Comercio minorista",
+      "manufacturing": "Fabricación",
+      "general": "Otro / Negocio general"
+    }
   },
   "admin": {
     "settings": {

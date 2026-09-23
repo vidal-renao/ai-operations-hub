@@ -345,7 +345,24 @@
     "language": "Sprache",
     "creating": "Arbeitsbereich wird erstellt…",
     "create": "Arbeitsbereich erstellen",
-    "error": "Die Organisation konnte nicht erstellt werden."
+    "error": "Die Organisation konnte nicht erstellt werden.",
+    "templates": {
+      "hotel": "Hotel",
+      "restaurant": "Restaurant",
+      "it_msp": "IT / MSP",
+      "consulting": "Beratung",
+      "legal": "Recht",
+      "clinic": "Klinik / Gesundheitswesen",
+      "cleaning": "Reinigungsdienste",
+      "construction": "Baugewerbe",
+      "logistics": "Logistik",
+      "hr_firm": "Personal / Recruiting",
+      "finance_firm": "Finanzdienstleistungen",
+      "education": "Bildung",
+      "retail": "Einzelhandel",
+      "manufacturing": "Produktion",
+      "general": "Sonstiges / Allgemeines Unternehmen"
+    }
   },
   "admin": {
     "settings": {
