@@ -38,10 +38,11 @@ A company signs up, picks an **industry template** (Hotel, IT/MSP, Legal, …), 
 /specs           → SDD specifications (source of truth)
 /design          → design tokens + component contracts (from the design doc)
 /apps/web        → Next.js app (UI + tRPC + REST)
-/packages/db     → Drizzle schema, migrations, RLS policies
+/packages/db     → Drizzle schema, tenant query layer, RLS verification
 /packages/ai     → AI gateway, embeddings, agent runtime
 /packages/modules→ module registry + per-module manifests
 /packages/ui     → shared component library
+/supabase        → reproducible hub bootstrap + versioned Supabase migrations
 /config          → module.registry.json, industry.templates.json, rbac.json
 CLAUDE.md        → instructions for Claude Code
 AGENTS.md        → instructions for Codex / other agents
@@ -59,6 +60,7 @@ AGENTS.md        → instructions for Codex / other agents
 
 ```bash
 pnpm install
+pnpm db:migrate     # authoritative schema migration path: supabase db push + RLS apply
 pnpm db:seed        # seed 3 demo tenants (grand-vista-hotel, novatech-msp, lex-partners-legal) — needs DATABASE_URL
 pnpm dev            # next dev
 pnpm verify         # typecheck + lint + test + rls-check  (must pass before any commit)
@@ -67,8 +69,10 @@ pnpm perf:load       # authenticated load harness; requires explicit real creden
 pnpm rls-check      # RLS introspection + cross-tenant red-team
 ```
 
-> Migrations are applied to the shared Supabase project (schema `hub`) via the Supabase MCP /
-> SQL editor, not a local Postgres. See `AGENTS.md` → "Database layout".
+> Product tables live in Supabase schema `hub`. For a brand-new Supabase project, apply
+> `supabase/bootstrap/hub_schema.sql` once, then use `pnpm db:migrate` for the normal versioned
+> migration history. Existing production remains governed by Supabase migration history. See
+> `supabase/bootstrap/README.md` and `AGENTS.md` → "Database layout".
 
 ## License
 
