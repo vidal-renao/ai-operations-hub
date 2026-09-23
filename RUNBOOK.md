@@ -170,3 +170,21 @@ however gated or short-lived. Precedent: `/api/admin/verify-index` (2026-07-14, 
 not the implementer's to make.
 
 Begin with Phase A and show me your M0 plan first.
+
+## Supabase Auth email templates
+
+For the preferred server-side email-confirmation flow, configure the Supabase **Confirm signup**
+template link to:
+
+`{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`
+
+The route verifies the token hash directly with Supabase Auth and writes only Secure/HttpOnly
+session cookies before redirecting into the application. The existing `/auth/callback` flow remains
+as a compatibility fallback for Supabase links that return a refresh token in the URL fragment.
+
+Before public launch also verify:
+
+- Supabase Site URL points at the real production domain.
+- Production redirect URLs include the production domain only (plus explicit development URLs).
+- Leaked-password protection is enabled in Supabase Auth; ADR-007 treats this as a launch blocker.
+- Email confirmation remains enabled for password sign-up.

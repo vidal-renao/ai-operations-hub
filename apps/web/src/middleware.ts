@@ -15,6 +15,7 @@ const PUBLIC_PATHS = new Set([
   '/forgot-password',
   '/reset-password',
   '/auth/callback',
+  '/auth/confirm',
 ]);
 
 function isPublic(pathname: string): boolean {
