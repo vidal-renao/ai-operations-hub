@@ -491,7 +491,9 @@
       "models": "Modellnutzung",
       "models_hint": "Top-Modelle nach geschätzten Kosten im selben 30-Tage-Zeitraum.",
       "model": "Modell",
-      "no_usage": "Für diesen Mandanten wurde in den letzten 30 Tagen keine KI-Nutzung erfasst."
+      "no_usage": "Für diesen Mandanten wurde in den letzten 30 Tagen keine KI-Nutzung erfasst.",
+      "chart_label": "Tägliche KI-Kosten der letzten 30 Tage",
+      "date": "Datum"
     }
   },
   "platform": {

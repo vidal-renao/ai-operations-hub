@@ -491,7 +491,9 @@
       "models": "Uso por modelo",
       "models_hint": "Modelos principales por coste estimado en la misma ventana de 30 días.",
       "model": "Modelo",
-      "no_usage": "No se ha registrado uso de IA para este tenant durante los últimos 30 días."
+      "no_usage": "No se ha registrado uso de IA para este tenant durante los últimos 30 días.",
+      "chart_label": "Coste diario de IA durante los últimos 30 días",
+      "date": "Fecha"
     }
   },
   "platform": {

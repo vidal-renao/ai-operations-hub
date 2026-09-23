@@ -491,7 +491,9 @@
       "models": "Model usage",
       "models_hint": "Top models by estimated cost in the same 30-day window.",
       "model": "Model",
-      "no_usage": "No AI usage has been recorded for this tenant in the last 30 days."
+      "no_usage": "No AI usage has been recorded for this tenant in the last 30 days.",
+      "chart_label": "Daily AI cost for the last 30 days",
+      "date": "Date"
     }
   },
   "platform": {
