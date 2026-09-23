@@ -25,7 +25,7 @@ Work through these phases. **Stop for my approval at each 🔔 GATE.** Never pri
 ## Phase C — Supabase
 1. `supabase init`; create/link the project (`supabase link` — ask me for the project ref if not obvious).
 2. Enable the `vector` extension. Product-owned objects live in the dedicated PostgreSQL schema `hub` (never mixed into shared `public`). Create the M1 tables (`organization`, `user`, `membership`, `role`) via Drizzle migrations under `packages/db`.
-3. Generate + apply the RLS policy for every `@tenant` table (`packages/db` `rls:apply`), and the `SET LOCAL app.tenant_id` transaction wrapper.
+3. Apply versioned SQL with `pnpm db:migrate` (root command → `supabase db push`), then apply the RLS policy for every `@tenant` table and the `SET LOCAL app.tenant_id` transaction wrapper. Never treat the package-local Drizzle migration stub as an applied migration.
 4. Implement `rls:check` (introspect policies + red-team cross-tenant read = 0 rows) and add it to `pnpm verify`.
 5. `supabase db push`; then `pnpm db:seed` to create the 3 demo tenants (Hotel, IT, Legal).
 🔔 **GATE C** — show `rls:check` passing and the cross-tenant test failing to read.

@@ -13,7 +13,7 @@
   "scripts": {
     "dev": "pnpm --filter @hub/web dev",
     "build": "pnpm -r build",
-    "db:migrate": "pnpm --filter @hub/db migrate && pnpm --filter @hub/db rls:apply",
+    "db:migrate": "pnpm db:push && pnpm --filter @hub/db rls:apply",
     "db:push": "supabase db push",
     "db:seed": "pnpm --filter @hub/db seed",
     "deploy": "vercel --prod",

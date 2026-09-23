@@ -1,16 +1,14 @@
 /**
- * db:migrate — T-0005
- * In Phase C, migrations are applied via Supabase MCP (001/002/003_*.sql).
- * In Phase D+, this runner applies new Drizzle-generated migrations.
+ * Package-local migration entrypoint.
+ *
+ * Supabase migration history is authoritative for this project. Running schema changes through a
+ * second migration engine risks version drift, so application migrations must be applied from the
+ * repository root with:
+ *
+ *   pnpm db:migrate
+ *
+ * which delegates to `supabase db push` and then re-applies/verifies the RLS contract.
  */
-// DATABASE_URL loaded via tsx --env-file-if-exists (local) or env secret (CI)
-
-const DATABASE_URL = process.env['DATABASE_URL'];
-
-if (!DATABASE_URL) {
-  console.warn('[db:migrate] DATABASE_URL not set — configure Supabase first (Phase C).');
-  process.exit(0);
-}
-
-console.log('[db:migrate] Migrations managed via Supabase MCP in Phase C.');
-console.log('[db:migrate] For new migrations: drizzle-kit generate → apply via supabase MCP.');
+console.error('[db:migrate] Do not run @hub/db migrate directly.');
+console.error('[db:migrate] From the repository root run: pnpm db:migrate');
+process.exit(1);
