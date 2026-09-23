@@ -103,12 +103,19 @@
   **Severity: LOW (S3)** — cost under-reporting of query-time embeds (~$2e-7/occurrence) + marginal weakening of the daily token rate limit. No security or tenant-isolation impact; fails in the platform's favor billing-wise but against observability.
   **Disposition: fixed (trivial, self-contained)** — `resolveGrounding` now has separate failure domains: retrieve failure preserves `emb.usage` (both run-tx paths already ledger it) and records a distinct step `skipped: 'retrieval failed'` instead of mislabeling it as provider unavailability. Contract test updated to pin the billable-usage survival.
 
-## M6.5 — Real Authentication (T-0105, ADR-006)  — see 0009-real-auth.md
-- [ ] T-1051 Fase A: repo audit (auth code, `demo-user` sites, spec conflicts) + confirmed prod exposure probe. Reported to CTO before any architecture decision.
-- [ ] T-1052 Fase B: spec 0009 + ADR-006 (Auth.js v5 + Entra ID on existing `hub.user`/`membership`/`role`) + migration 012 (`hub.session`, `hub.account`, `user.provider`/`provider_account_id`) + Entra ID app registration instructions.
-- [ ] T-1053 Fase C: Auth.js login flow (Entra ID OIDC) + `getSession()` rewritten to resolve real permissions via `hub.membership`, deny-by-default; every `actorId`/`created_by` write repointed from `demo-user`; cross-tenant rejection test (closes the Fase A exposure).
-- [ ] T-1054 Fase D: cutover plan + rollback plan presented — **executed only after explicit CTO confirmation**.
-- [ ] T-1055 Fase E: RUNBOOK (add tenant/IdP, diagnose broken login, emergency rollback) + `pnpm verify` green with `hub.session`/`hub.account` in rls-check (documented non-`@tenant`).
+## M6.5 — Real Authentication — superseded implementation path (ADR-007)
+
+ADR-006 / Auth.js + Entra ID was an earlier enterprise-only direction and is superseded where it
+conflicts with ADR-007. Enterprise SSO remains additive; it is not the customer login baseline.
+
+- [x] T-1061 Link verified Supabase Auth identity to `hub.user.auth_user_id`; preserve `hub.membership` + `hub.role` as authorization source of truth. [816e484]
+- [x] T-1062 Replace demo access gate with server-verified Supabase Auth session seam and deny-by-default tenant authorization. [bd78935 + 1029317]
+- [x] T-1063 Ship email/password signup, sign-in/out, verification, recovery/reset and self-serve onboarding with secure HttpOnly cookies. [bd7c33c + 0647f8f + 4cbf6c3]
+- [x] T-1064 Add cross-tenant/auth-context security tests, verified-email enforcement, exact membership selection and same-origin auth mutation guard. [69fa5e2 + cf17265 + 186f9a4]
+- [x] T-1065 Persist EN/ES/DE locale through auth/onboarding and expose runtime language switching. [2cae9c0 + ffaa317 + 21b2c22 + 8338811]
+
+**Launch external configuration:** Supabase Auth leaked-password protection must be enabled before a
+public production launch (ADR-007). This is not a code workaround item.
 
 ## M7 — Admin / settings / billing / integrations
 - [x] T-0701 Users & Roles & Permissions admin UI (RBAC editor). [b2f0bec + 643c9c7]
