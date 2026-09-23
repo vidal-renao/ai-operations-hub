@@ -118,9 +118,9 @@
 - [ ] T-0705 Connectors: SharePoint, Confluence, Notion, Drive, OneDrive via `KnowledgeSource`.
 
 ## M8 — Responsive / a11y / i18n / hardening
-- [ ] T-0801 Tablet slide-over Copilot; mobile bottom-bar + drawer nav.  (NFR-A11Y-01)
-- [ ] T-0802 WCAG 2.2 AA audit + fixes.
-- [ ] T-0803 Complete ES/EN localization sweep.  (NFR-I18N-01)
+- [x] T-0801 Responsive mobile header/menu and permission-derived bottom shortcuts.  (NFR-A11Y-01) [4d2340c + b8bd99c]
+- [ ] T-0802 WCAG 2.2 AA audit + fixes. Partial: global focus-visible/reduced-motion support, semantic form/table labels, localized error states and keyboard-safe responsive navigation are shipped; authenticated axe/manual audit remains.
+- [x] T-0803 Complete ES/EN/DE localization sweep across production-complete flows and application chrome; persist locale and render the correct document language.  (NFR-I18N-01) [8338811 + 700b4da + 17d41f9 + 643c9c7 + b8bd99c]
 - [ ] T-0804 Load test → NFR-PERF-01 / NFR-SCALE-01; fix hotspots.
 - [ ] T-0805 Observability: OTel traces (tenantId+traceId), per-tenant cost dashboard.
 - [ ] T-0806 Run full v1 acceptance suite (spec §6); all green.

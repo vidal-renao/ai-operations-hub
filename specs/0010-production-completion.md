@@ -97,3 +97,9 @@ multi-industry platform architecture.
 A production-complete item requires: implementation, authorization, validation, tenant isolation,
 error/loading/empty states, localization, tests, auditability, build/CI evidence, and production
 smoke evidence where credentials permit.
+
+## Delivery evidence (2026-09-23)
+
+- Responsive tenant navigation is permission-derived on desktop and mobile (`4d2340c`, polished in `b8bd99c`).
+- Completed public/auth, tenant administration, dashboard, marketplace, ITSM, search and resilience surfaces use the EN/ES/DE catalogs; the request locale now drives the document `lang` attribute (`b8bd99c`).
+- The authenticated WCAG audit, authenticated dashboard/search load test and final production acceptance run remain open because they require a verified test account and an approved load-test window.
