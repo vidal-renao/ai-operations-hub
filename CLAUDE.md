@@ -35,7 +35,7 @@ The database lives in Supabase project `focgfmhgfmhmcbywwsej` (eu-west-1). The a
 
 - **Every table of this project lives in the Postgres schema `hub`** (`pgSchema('hub')` in Drizzle). The schema name is the namespace alias that isolates us from the other apps.
 - **Never create, read, or migrate tables in `public`** or any schema other than `hub`. A table outside `hub` is a collision risk with the other apps sharing the database.
-- Migrations, RLS policies, `rls-check`, and seeds all target `hub.*` only. pg_cron/pg_net are database-global extensions — shared with the other apps; our cron job is named `workflow-runner`, do not touch jobs we did not create.
+- New Supabase projects are bootstrapped once from `supabase/bootstrap/hub_schema.sql`; after that, versioned SQL in `supabase/migrations` plus `pnpm db:migrate` is authoritative. RLS verification and seeds target `hub.*`. The only deliberate non-`hub` database touch is the private Supabase Storage bucket `hub-documents`. pg_cron/pg_net are database-global extensions — shared with the other apps; our cron job is named `workflow-runner`, do not touch jobs we did not create.
 
 ## The dynamic menu (do not get this wrong)
 
