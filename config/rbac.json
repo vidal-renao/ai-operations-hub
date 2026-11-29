@@ -24,7 +24,7 @@
     { "key": "itsm.asset.manage",         "label": "Manage assets" },
 
     { "key": "crm.record.view",           "label": "View CRM records" },
-    { "key": "crm.record.manage",         "label": "Manage CRM records" },
+    { "key": "crm.record.manage",         "label": "Manage CRM records, including viewing" },
 
     { "key": "docs.view",                 "label": "View documents" },
     { "key": "docs.manage",               "label": "Upload & manage documents" }

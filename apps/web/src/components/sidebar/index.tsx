@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { signOutAction } from '@/app/auth/actions';
+import { getTranslations } from '@/lib/i18n';
 import type { NavSection } from '@hub/modules';
 import { NavIcon } from './nav-icon';
 
@@ -8,7 +10,8 @@ interface SidebarProps {
   tenantName: string;
 }
 
-export function Sidebar({ sections, tenantSlug, tenantName }: SidebarProps) {
+export async function Sidebar({ sections, tenantSlug, tenantName }: SidebarProps) {
+  const t = await getTranslations('auth');
   return (
     <nav
       className="w-60 min-h-screen bg-ink flex flex-col shrink-0"
@@ -44,6 +47,9 @@ export function Sidebar({ sections, tenantSlug, tenantName }: SidebarProps) {
           </div>
         ))}
       </div>
+      <form action={signOutAction} className="border-t border-sidebar-active p-4">
+        <button className="text-body text-hub-slate-400 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">{t('signout')}</button>
+      </form>
     </nav>
   );
 }

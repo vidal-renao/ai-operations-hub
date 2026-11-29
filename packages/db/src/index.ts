@@ -1,7 +1,7 @@
 export * from './schema/index.js';
-export { withTenant, requireTenantId, getDb } from './client.js';
+export { withTenant, requireTenantId, getDb, getServiceDb } from './client.js';
 export type { HubDb } from './client.js';
-export { getOrganizationBySlug, updateOrganizationModules } from './queries/organization.js';
+export { getOrganizationBySlug, updateOrganizationModules, toggleOrganizationModule } from './queries/organization.js';
 export {
   listTickets, getTicket, createTicket, updateTicket,
   listAssets, createAsset,
@@ -29,3 +29,47 @@ export {
   createAgentRun, listAgentRuns, getAgentRunStats,
 } from './queries/agent.js';
 export type { AgentRunStats } from './queries/agent.js';
+export { getSupabaseMembership } from './queries/auth.js';
+export type { SupabaseMembership } from './queries/auth.js';
+export { provisionOrganizationForUser } from './queries/onboarding.js';
+export {
+  listCrmAccounts, getCrmAccount, createCrmAccount, updateCrmAccount, listCrmAccountOptions,
+  listCrmContacts, getCrmContact, createCrmContact, updateCrmContact,
+  listCrmContactOptions,
+  listCrmDeals, getCrmDeal, createCrmDeal, updateCrmDeal, listCrmDealOptions,
+  listCrmTasks, getCrmTask, createCrmTask, updateCrmTask,
+} from './queries/crm.js';
+export type {
+  CrmListFilters, CreateCrmAccountData, CreateCrmContactData,
+  UpdateCrmAccountData, UpdateCrmContactData,
+  CreateCrmDealData, UpdateCrmDealData, CreateCrmTaskData, UpdateCrmTaskData, CrmTaskListFilters,
+} from './queries/crm.js';
+export { listCrmActivity } from './queries/crm-activity.js';
+export type { CrmActivityEntity } from './queries/crm-activity.js';
+export {
+  listCrmLinkableDocuments, listCrmDocumentLinks, getCrmLinkableDocument, getCrmDocumentLink,
+  createCrmDocumentLink, deleteCrmDocumentLink,
+} from './queries/crm-document.js';
+export type { CrmDocumentTarget } from './queries/crm-document.js';
+export {
+  getMspSettings, getMspSettingsForUpdate, setMspCurrency,
+  listMspContracts, listMspContractOptions, getMspContract, createMspContract, updateMspContract,
+  listMspQuotes, getMspQuote, getMspQuoteForUpdate,
+  listMspQuoteLines, replaceMspQuoteLines, createMspQuote, updateMspQuote,
+} from './queries/msp-crm.js';
+export type { MspListFilters, MspContractFields, MspQuoteFields, MspQuoteLineFields } from './queries/msp-crm.js';
+export {
+  hotelDateIsValid, validateHotelReservationDates,
+  getHotelSettings, getHotelSettingsForUpdate, setHotelSettings,
+  listHotelGuests, listHotelGuestOptions, getHotelGuest, createHotelGuest, updateHotelGuest,
+  listHotelRooms, listHotelRoomOptions, getHotelRoom, createHotelRoom, updateHotelRoom,
+  listHotelReservations, getHotelReservation, getHotelReservationForUpdate,
+  createHotelReservation, updateHotelReservation, hasHotelRoomConflict,
+} from './queries/hotel-crm.js';
+export type {
+  HotelListFilters, HotelGuestFields, HotelRoomFields,
+  HotelReservationDates, HotelReservationFields, HotelReservationListFilters, HotelGuestSummary,
+  HotelQuoteSnapshot,
+} from './queries/hotel-crm.js';
+export * from './queries/real-estate.js';
+export * from './queries/msp-service.js';

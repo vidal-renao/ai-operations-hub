@@ -71,6 +71,32 @@ describe('resolveNavigation', () => {
     expect(hrefs).toContain('/ai/copilot');
   });
 
+  it('exposes common CRM tasks only to CRM readers', () => {
+    const reader = resolveNavigation({ activeModules: ['crm'], userPermissions: ['crm.record.view'], config: testConfig });
+    const outsider = resolveNavigation({ activeModules: ['crm'], userPermissions: [], config: testConfig });
+    expect(reader.flatMap((section) => section.items.map((item) => item.href))).toContain('/crm/tasks');
+    expect(outsider.flatMap((section) => section.items.map((item) => item.href))).not.toContain('/crm/tasks');
+  });
+
+  it('shows sector screens only when their module and CRM permission are active', () => {
+    const hotelReader = resolveNavigation({ activeModules: ['hotel', 'crm'], userPermissions: ['crm.record.view'], config: testConfig });
+    const hotelOutsider = resolveNavigation({ activeModules: ['hotel'], userPermissions: [], config: testConfig });
+    const realEstateReader = resolveNavigation({ activeModules: ['real_estate', 'crm'], userPermissions: ['crm.record.view'], config: testConfig });
+    const hrefs = (sections: ReturnType<typeof resolveNavigation>) => sections.flatMap((section) => section.items.map((item) => item.href));
+    expect(hrefs(hotelReader)).toContain('/hotel/reservations');
+    expect(hrefs(hotelOutsider)).not.toContain('/hotel/reservations');
+    expect(hrefs(realEstateReader)).toContain('/real-estate/properties');
+    expect(hrefs(hotelReader)).not.toContain('/real-estate/properties');
+  });
+
+  it('requires both CRM view and asset management for MSP assets and maintenance', () => {
+    const hrefs = (permissions: string[]) => resolveNavigation({ activeModules: ['msp_crm'], userPermissions: permissions, config: testConfig })
+      .flatMap((section) => section.items.map((item) => item.href));
+    expect(hrefs(['crm.record.view'])).not.toContain('/crm/msp/assets');
+    expect(hrefs(['itsm.asset.manage'])).not.toContain('/crm/msp/maintenance');
+    expect(hrefs(['crm.record.view', 'itsm.asset.manage'])).toEqual(expect.arrayContaining(['/crm/msp/assets', '/crm/msp/maintenance']));
+  });
+
   it('sections are ordered by nav.order position (home < modules < ai < insights < admin)', () => {
     const sections = resolveNavigation({
       activeModules: ['itsm', 'analytics', 'ai_agents'],

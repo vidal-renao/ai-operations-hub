@@ -32,3 +32,11 @@
 - Recommendation: <your pick + one-line why>
 - Status: OPEN
 ```
+
+## OQ-003 — Alcance de revisión humana al adaptar el harness
+
+- Contexto. La plantilla VIDAL exige intervención humana antes de consolidar o exportar. FR-AI-03 y el flujo de referencia aprobado automatizan creación, asignación y respuesta de tickets.
+- Pregunta. Qué acciones deben requerir confirmación individual y cuáles podrán ejecutarse mediante automatizaciones previamente aprobadas.
+- Opciones. A) Confirmar cada mutación. B) Aprobar previamente flujos acotados y confirmar acciones sensibles. C) Aplicar confirmación solo a funcionalidades nuevas.
+- Recomendación. B, con permisos, límites y registro de auditoría por acción definidos en una especificación de producto.
+- Estado. OPEN. La revisión técnica continúa sobre contratos aprobados existentes. La aprobación humana de producción sigue pendiente de Gate 1 y T-1054 cuando corresponda.

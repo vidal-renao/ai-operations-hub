@@ -7,6 +7,7 @@ import {
 } from '@hub/db';
 import { validateGraph, referenceWorkflowGraph } from '@hub/workflow';
 import { router, permissionProcedure } from '../trpc.js';
+import { serializeWorkflowRun } from '@/lib/workflow/public-errors';
 
 const TenantInput = z.object({ tenantSlug: z.string().min(1) });
 
@@ -161,7 +162,7 @@ export const workflowRouter = router({
           entityId: created.id,
           payload: { workflowId: wf.id },
         });
-        return created;
+        return serializeWorkflowRun(created);
       });
     }),
 
@@ -172,7 +173,7 @@ export const workflowRouter = router({
       return withTenant(tenantId, async (db) => {
         const run = await getWorkflowRun(db, input.runId);
         if (!run) throw new TRPCError({ code: 'NOT_FOUND', message: 'Run not found' });
-        return run;
+        return serializeWorkflowRun(run);
       });
     }),
 
@@ -180,7 +181,10 @@ export const workflowRouter = router({
     .input(TenantInput.extend({ workflowId: z.string().uuid() }))
     .query(async ({ input }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
-      return withTenant(tenantId, (db) => listWorkflowRuns(db, input.workflowId));
+      return withTenant(tenantId, async (db) => {
+        const runs = await listWorkflowRuns(db, input.workflowId);
+        return runs.map(serializeWorkflowRun);
+      });
     }),
 });
 

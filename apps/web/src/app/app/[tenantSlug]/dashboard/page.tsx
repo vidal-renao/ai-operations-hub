@@ -1,3 +1,4 @@
+import { requireTenantAccess } from '@/app/app/[tenantSlug]/authorize';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getOrganizationBySlug, withTenant, getDashboardMetrics, listAuditLog } from '@hub/db';
@@ -22,6 +23,7 @@ function relTime(d: Date): string {
 
 export default async function DashboardPage({ params }: DashboardPageProps): Promise<React.ReactElement> {
   const { tenantSlug } = await params;
+  await requireTenantAccess(tenantSlug, 'platform.dashboard.view');
   const org = await getOrganizationBySlug(tenantSlug);
   if (!org) notFound();
 

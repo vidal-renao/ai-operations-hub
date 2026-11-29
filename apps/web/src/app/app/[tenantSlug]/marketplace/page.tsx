@@ -1,3 +1,4 @@
+import { requireTenantAccess } from '@/app/app/[tenantSlug]/authorize';
 import { notFound } from 'next/navigation';
 import { hubConfig } from '@hub/core';
 import { getOrganizationBySlug } from '@/lib/db';
@@ -9,6 +10,7 @@ interface MarketplacePageProps {
 
 export default async function MarketplacePage({ params }: MarketplacePageProps) {
   const { tenantSlug } = await params;
+  await requireTenantAccess(tenantSlug, 'platform.marketplace.manage');
   const tenant = await getOrganizationBySlug(tenantSlug);
   if (!tenant) notFound();
 
@@ -33,6 +35,9 @@ export default async function MarketplacePage({ params }: MarketplacePageProps) 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {modules.map(module => {
           const isActive = activeSet.has(module.id);
+          const missingDependencies = isActive ? [] : module.dependsOn.filter((id) => !activeSet.has(id));
+          const dependents = isActive ? modules.filter((other) => activeSet.has(other.id) && other.dependsOn.includes(module.id)).map((other) => other.name) : [];
+          const blocked = missingDependencies.length > 0 || dependents.length > 0;
           return (
             <form key={module.id} action={toggleModuleAction}>
               <input type="hidden" name="tenantSlug" value={tenantSlug} />
@@ -41,8 +46,10 @@ export default async function MarketplacePage({ params }: MarketplacePageProps) 
 
               <button
                 type="submit"
+                disabled={blocked}
                 className={[
-                  'w-full text-left p-4 rounded-lg border-2 transition-all cursor-pointer',
+                  'w-full text-left p-4 rounded-lg border-2 transition-all',
+                  blocked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
                   isActive
                     ? 'border-primary bg-primary-bg'
                     : 'border-hub-slate-200 bg-white hover:border-primary hover:bg-primary-bg/30',
@@ -62,7 +69,9 @@ export default async function MarketplacePage({ params }: MarketplacePageProps) 
                   </span>
                 </div>
                 <p className="text-small text-hub-slate-600">
-                  {isActive ? 'Click to deactivate' : 'Click to activate'}
+                  {missingDependencies.length > 0 ? `Requires: ${missingDependencies.join(', ')}`
+                    : dependents.length > 0 ? `Required by: ${dependents.join(', ')}`
+                      : isActive ? 'Click to deactivate' : 'Click to activate'}
                 </p>
               </button>
             </form>

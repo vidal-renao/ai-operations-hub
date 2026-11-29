@@ -1,0 +1,37 @@
+[
+  {
+    "name": "tenant dashboard",
+    "from": "/app/novatech-msp/dashboard?tab=open",
+    "expected": "/app/novatech-msp/dashboard?tab=open"
+  },
+  {
+    "name": "external URL",
+    "from": "https://example.invalid/",
+    "expected": "/"
+  },
+  {
+    "name": "protocol relative",
+    "from": "//example.invalid/",
+    "expected": "/"
+  },
+  {
+    "name": "backslash authority",
+    "from": "/\\example.invalid/",
+    "expected": "/"
+  },
+  {
+    "name": "tab normalized authority",
+    "from": "/\t/example.invalid/",
+    "expected": "/"
+  },
+  {
+    "name": "newline normalized authority",
+    "from": "/\n/example.invalid/",
+    "expected": "/"
+  },
+  {
+    "name": "empty target",
+    "from": "",
+    "expected": "/"
+  }
+]

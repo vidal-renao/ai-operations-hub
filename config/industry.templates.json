@@ -3,9 +3,10 @@
   "version": 1,
   "note": "Industry only selects DEFAULT active modules at onboarding. Admins can add/remove modules later. There is no per-industry menu file.",
   "templates": [
-    { "id": "hotel",        "name": "Hotel",              "defaultModules": ["hotel","crm","finance","knowledge","ai_agents","automation"] },
+    { "id": "hotel",        "name": "Hotel",              "defaultModules": ["hotel","crm","documents","finance","knowledge","ai_agents","automation"] },
+    { "id": "real_estate", "name": "Real Estate",        "defaultModules": ["crm","documents","real_estate"] },
     { "id": "restaurant",   "name": "Restaurant",         "defaultModules": ["crm","finance","procurement","knowledge","ai_agents"] },
-    { "id": "it_msp",       "name": "IT / MSP",           "defaultModules": ["itsm","crm","documents","knowledge","ai_agents","automation"] },
+    { "id": "it_msp",       "name": "IT / MSP",           "defaultModules": ["itsm","crm","msp_crm","documents","knowledge","ai_agents","automation"] },
     { "id": "consulting",   "name": "Consulting",         "defaultModules": ["crm","projects","documents","finance","knowledge","ai_agents"] },
     { "id": "legal",        "name": "Legal",              "defaultModules": ["legal","crm","documents","finance","knowledge","ai_agents"] },
     { "id": "clinic",       "name": "Clinic / Healthcare","defaultModules": ["crm","documents","finance","knowledge","ai_agents"] },

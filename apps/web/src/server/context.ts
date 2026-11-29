@@ -3,19 +3,20 @@ import { getSession } from '@/lib/auth';
 export interface TrpcContext {
   tenantSlug:      string;
   userPermissions: readonly string[];
-  // actorId will be the authenticated user's ID once T-0105 (SSO) is done.
+  // Empty for an unauthenticated request.
   actorId:         string;
 }
 
 /** Creates a tRPC context from a fetch Request.
- *  Reads x-tenant-slug from headers; authorization comes from the single `getSession()` seam.
+ *  The requested tenant is validated by `getSession()`; identity and permissions
+ *  are taken exclusively from its authenticated result.
  */
-export function createContext(req: Request): TrpcContext {
-  const tenantSlug = req.headers.get('x-tenant-slug') ?? '';
-  const session = getSession({ tenantSlug });
+export async function createContext(req: Request): Promise<TrpcContext> {
+  const requestedTenant = req.headers.get('x-tenant-slug') || undefined;
+  const session = await getSession({ tenantSlug: requestedTenant });
   return {
-    tenantSlug,
-    userPermissions: session.permissions,
-    actorId: session.actorId,
+    tenantSlug: session?.tenantSlug ?? '',
+    userPermissions: session?.permissions ?? [],
+    actorId: session?.actorId ?? '',
   };
 }

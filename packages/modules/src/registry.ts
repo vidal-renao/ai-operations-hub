@@ -2,6 +2,8 @@ import type { ModuleManifest } from './types.js';
 import { platformManifest }   from './manifests/platform.js';
 import { itsmManifest }       from './manifests/itsm.js';
 import { crmManifest }        from './manifests/crm.js';
+import { realEstateManifest } from './manifests/real-estate.js';
+import { mspCrmManifest } from './manifests/msp-crm.js';
 import { hotelManifest }      from './manifests/hotel.js';
 import { legalManifest }      from './manifests/legal.js';
 import { documentsManifest }  from './manifests/documents.js';
@@ -20,6 +22,8 @@ const MANIFESTS: ReadonlyMap<string, ModuleManifest> = new Map([
   ['platform',    platformManifest],
   ['itsm',        itsmManifest],
   ['crm',         crmManifest],
+  ['real_estate', realEstateManifest],
+  ['msp_crm',     mspCrmManifest],
   ['hotel',       hotelManifest],
   ['legal',       legalManifest],
   ['documents',   documentsManifest],

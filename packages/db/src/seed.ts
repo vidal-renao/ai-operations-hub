@@ -5,22 +5,19 @@
  *
  * Idempotent: skips tenants/users that already exist (unique slug / email).
  */
-// DATABASE_URL loaded via tsx --env-file-if-exists (local) or env secret (CI)
+// DATABASE_SERVICE_URL loaded via tsx --env-file-if-exists (local) or CI secret.
 import { setDefaultResultOrder } from 'dns';
-import postgres from 'postgres';
+import { getServiceSql } from './client.js';
 
 // Force IPv4: GitHub Actions runners resolve Supabase hosts to IPv6 which is unreachable.
 setDefaultResultOrder('ipv4first');
 
-const DATABASE_URL = process.env['DATABASE_URL'];
-
-if (!DATABASE_URL) {
-  console.error('[db:seed] DATABASE_URL is required. Set it in .env.local.');
+if (!process.env['DATABASE_SERVICE_URL']) {
+  console.error('[db:seed] DATABASE_SERVICE_URL is required. Set it in .env.local.');
   process.exit(1);
 }
 
-// prepare false: Supavisor transaction mode (6543) — no named prepared statements.
-const sql = postgres(DATABASE_URL, { max: 1, prepare: false, ssl: { rejectUnauthorized: false } });
+const sql = getServiceSql();
 
 const TENANTS = [
   {
@@ -124,9 +121,15 @@ async function seed(): Promise<void> {
   console.log('\n[db:seed] Done. 3 tenants seeded.\n');
 }
 
-seed()
-  .catch((err: Error) => {
-    console.error('[db:seed] Error:', err.message);
-    process.exit(1);
-  })
-  .finally(() => sql.end());
+async function main(): Promise<void> {
+  try {
+    await seed();
+  } finally {
+    await sql.end();
+  }
+}
+
+main().catch((err: Error) => {
+  console.error('[db:seed] Error:', err.message);
+  process.exitCode = 1;
+});

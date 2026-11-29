@@ -1,3 +1,4 @@
+import { requireTenantAccess } from '@/app/app/[tenantSlug]/authorize';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getOrganizationBySlug, withTenant, getWorkflow } from '@hub/db';
@@ -11,6 +12,7 @@ interface Props {
 
 export default async function WorkflowBuilderPage({ params }: Props) {
   const { tenantSlug, workflowId } = await params;
+  await requireTenantAccess(tenantSlug, 'ai.workflows.manage');
   const [t, messages, org] = await Promise.all([
     getTranslations('workflows'),
     getMessages('workflows'),

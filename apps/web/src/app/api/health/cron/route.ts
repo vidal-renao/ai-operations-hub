@@ -1,4 +1,4 @@
-import { getDb, getCronHealthSnapshot } from '@hub/db';
+import { getServiceDb, getCronHealthSnapshot } from '@hub/db';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,7 +11,7 @@ const DOWN_AFTER_SECONDS = 300;
  * down: no successful tick in >5 min (pg_cron dead, deploy broken, or secret mismatch).
  */
 export async function GET(): Promise<Response> {
-  const snapshot = await getCronHealthSnapshot(getDb());
+  const snapshot = await getCronHealthSnapshot(getServiceDb());
 
   const lastTickMs = snapshot.lastTickAt ? new Date(snapshot.lastTickAt).getTime() : null;
   const tickAgeSeconds = lastTickMs === null ? null : Math.floor((Date.now() - lastTickMs) / 1000);

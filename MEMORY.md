@@ -1,0 +1,95 @@
+# Estado vigente de AI Operations Hub
+
+Actualizado el 2026-11-29. Este apartado prevalece sobre el registro histórico que sigue.
+
+## Confirmado por el propietario
+
+Supabase Auth, autorregistro con selección de sector, proyecto Supabase remoto compartido, un usuario vinculado a una empresa y sectores IT/MSP, inmobiliarias y hoteles. El propietario delegó el orden y se eligió IT/MSP → inmobiliarias → hoteles. Aprobó el alcance ampliado de `specs/0011-crm-delivery.md`. Las reglas de negocio pendientes se consultan antes de implementar. También delegó la elección segura de permisos CRM y se decidió que gestionar incluye consultar CRM.
+
+## Implementado y verificado localmente
+
+- Login, registro, callback PKCE, alta de empresa y guards de identidad, pertenencia y permisos. Runtime y servicio usan conexiones separadas. El inicio elige una sección permitida y muestra feedback cuando el rol carece de destinos accesibles.
+- CRM común de contactos, empresas, oportunidades y tareas con búsqueda, paginación, alta, detalle, edición y asociaciones limitadas al mismo tenant. Los recordatorios muestran fechas, sin avisos automáticos. Los cuatro tipos muestran actividad paginada y vínculos a documentos existentes. Formularios SSR, API Zod y ES/EN. Gestionar CRM incluye consultar.
+- Deltas SQL 013–021 preparados para identidad, CRM común y los tres sectores, con FK compuestas, políticas RLS forzadas y guardas de negocio en la base donde proceden. Requieren el baseline original antes de aplicación remota. `db:migrate`, `db:push` y `rls:apply` fallan explícitamente hasta recuperar y revisar ese baseline; `db:baseline` ofrece un preflight estructural de solo lectura.
+- Módulos separados `msp_crm` y `real_estate` y módulo hotel existente. IT/MSP incluye contratos, SLA configurado, presupuestos de importe exacto, activos de cliente y mantenimiento programado. Inmobiliaria incluye inmuebles, interesados, coincidencias, visitas, ofertas y operaciones. Hotel incluye huéspedes, habitaciones, solicitudes/reservas y política de ocupación configurable. Los tres tienen API/UI local y pruebas de integración PostgreSQL por grupos.
+- Regresiones PostgreSQL 16 efímeras por grupos con fixture auth/ITSM y deltas 013–021 aplicables a cada flujo. Pasan CRUD por routers, RLS con rol runtime sin BYPASSRLS, FK entre empresas, moneda exacta y carreras de configuración, solapamiento de habitaciones incluso con concurrencia, vínculos de documentos y rollback tras fallo de auditoría. Cada contenedor se detuvo. Estas fixtures no reconstruyen el baseline original completo.
+- Vitest 4.1.12 y Vite 6.4.5 instalados con lock congelado. Tinypool retirado. La auditoría del registro devuelve cero críticos, 34 incidencias altas y 12 moderadas restantes de otras dependencias. XLSX sigue pendiente de remediación; el CDN oficial está bloqueado en el runtime actual y los dominios se añadieron al borrador de entorno para revisión/publicación.
+- Logs y respuestas de Copilot/workflows saneados, incluidos errores históricos mostrados en UI, para no exponer texto crudo de excepciones.
+- Documentos valida el tamaño real descargado mediante el validador existente antes de extracción/IA. Diez pruebas cubren límites existentes, vacío, tipo/extensión, MIME y costes.
+- Public Sans e IBM Plex Mono se sirven desde fuentes originales locales con licencias y SHA-256 en apps/web/src/app/fonts. Se preservan familias y pesos. El build de producción pasa y la prueba con next start sirve login/registro en español y las tres fuentes desde CSS con sus hashes originales. La API anónima devuelve 401. El servidor de prueba se detuvo.
+- Verificación final local de esta sesión: TypeScript, ESLint, 839 pruebas correctas y una integración Claude omitida; build de producción exit0. La prueba HTTP de producción sirvió login/registro 200, rechazó API anónima con 401 y protegió rutas sectoriales. Todos los servidores de prueba se detuvieron. `pnpm verify` pasa typecheck/lint/test y se detiene solo en RLS por `DATABASE_URL` y `DATABASE_SERVICE_URL` ausentes.
+
+## Bloqueos comprobados
+
+La inspección final del runtime sigue sin bindings Supabase/DB. Tampoco existen .env.local raíz ni apps/web/.env.local. Faltan NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, APP_URL, DATABASE_URL runtime y DATABASE_SERVICE_URL. Falta recuperar y revisar la línea base del esquema compartido antes de migrar y validar Supabase completo. El proyecto local de pruebas no sustituye esa línea base. Correo real, datos reales y publicación permanecen pendientes.
+
+El borrador del entorno contiene los requisitos de variables y las instrucciones de inicio. Sus destinos personalizados incluyen el proyecto Supabase documentado y `cdn.sheetjs.com`/`docs.sheetjs.com` para revisar el parser seguro. Google Fonts se retiró porque el build usa fuentes locales. Guardar el borrador no aplica configuración ni publica.
+
+## Continuación
+
+Leer AGENTS.md, specs/0010-sector-crm.md, specs/0011-crm-delivery.md, ADR-007 y docs/tasks/phase-1.md. Recuperar el baseline de `hub`, comprobar roles reales y probar Supabase Auth, Storage, correo y RLS remoto cuando el entorno tenga bindings válidos. Mantener valores de credenciales fuera de memoria y logs. Los cambios siguen locales y sin commit de cierre mientras falte `pnpm verify` completo.
+
+---
+
+# Registro histórico de las sesiones anteriores
+
+Las notas siguientes describen estados anteriores y se conservan para trazabilidad. Las referencias a Entra, modo demo o preguntas ya respondidas no son el estado vigente.
+
+# Memoria de AI Operations Hub
+
+Actualizada el 2026-11-29. Base auditada `f738960`. Harness de referencia `vidal-renao/vidal-harness-template` en `f338d6f0e8a7b960ea76a437d2a45d5cd8883110`.
+
+## Contexto de trabajo
+
+El propietario ha solicitado aplicar su harness para revisar, auditar y mejorar este proyecto existente. Las especificaciones de `/specs` y los ADR conservan autoridad sobre el producto. El plan activo de esta revisión es `docs/tasks/phase-1.md`.
+
+## Resultados locales
+
+- Reproducida redirección externa en POST /api/gate con barra inversa, tabulador y salto de línea. Tres pruebas fallaban antes del parche. Nueve pruebas de la ruta pasan después.
+- Next.js actualizado de 15.5.27 a 15.5.29. El segundo análisis de dependencias devuelve cero avisos de Next.
+- Typecheck, ESLint y 228 pruebas pasan. Una prueba opcional de Claude se omite por falta de credencial.
+- `pnpm verify` falla en rls-check por falta de DATABASE_URL. El build falla por bloqueo del proxy al descargar Google Fonts.
+- Autenticación sigue en modo demo. No hay prueba actual de aislamiento en la base de datos ni validación de producción en esta auditoría.
+
+## Gates
+
+- [ ] Gate 0, casos reales anonimizados validados por el propietario.
+- [ ] Gate 1, MVP y pruebas revisados por el propietario antes de producción.
+- [ ] Corte SSO autorizado según T-1054 cuando corresponda.
+
+## Continuación
+
+Leer `AGENTS.md`, `docs/spec/ears.md`, `docs/plan/architecture.md`, `docs/tasks/phase-1.md` y el informe de auditoría. Empezar por las tareas pendientes de seguridad. No inferir tareas terminadas a partir de la antigüedad de un documento o de una casilla. Ejecutar `pnpm verify` con una base de datos de desarrollo autorizada cuando esté disponible. Mantener valores de credenciales fuera de memoria y documentación.
+
+## Orquestación autorizada por el propietario
+
+El propietario declara cuentas GitHub y Vercel, y Supabase local/remoto. Solicitó organizar agentes para desarrollar el proyecto. Se delegaron una revisión de identidad de solo lectura y la implementación de la frontera HTTP del Copilot. El plan de responsables, entornos, dependencias y criterios de salida está en `docs/plan/orchestration.md`.
+
+- Copilot valida con Zod antes de DB/IA. Nueve casos fallaban antes del parche y las 17 pruebas del handler pasan después. La integración conserva el contrato SSE y el ledger con mocks.
+- La suite global actual tiene 245 pruebas correctas y una integración opcional omitida. Typecheck y lint pasan. La verificación completa sigue fallando por falta de DATABASE_URL en rls-check.
+- La lectura Git de main funciona. La API GitHub con gh devuelve Forbidden. No se ha comprobado permiso de escritura ni vinculación Vercel desde esta máquina.
+- Docker disponible y sin servicios locales en ejecución. No hay migraciones SQL en los 78 commits del historial disponible. `supabase/config.toml` fija PostgreSQL 17 y la documentación indica 16. Confirmar el origen antes de crear la copia local.
+- Preguntas enviadas al propietario sobre disponibilidad de Entra y ubicación del esquema local/remoto. Tener cuentas de servicio no configura automáticamente las credenciales de esta máquina.
+- Revisión de identidad confirma que la pertenencia debe comprobarse en tRPC según input, Copilot SSE, server actions y RSC. Persistencia Auth.js pendiente, con hash de tokens y unicidad de identidad según 0009.
+
+## Decisiones nuevas del propietario
+
+El 2026-11-29 el propietario descartó Microsoft Entra y confirmó Supabase Auth, un usuario vinculado a una sola empresa en la primera versión, y hoteles, inmobiliarias e IT/MSP como sectores iniciales. El contrato actual es `specs/0010-sector-crm.md`, con ADR-007. El propietario pide consultar las dudas y no decidir reglas funcionales por cuenta de los agentes.
+
+Se preguntó por invitación frente a autorregistro y por Supabase dedicado/compartido/local primero. La respuesta «2» es ambigua entre ambas preguntas. Se pidió aclararla y no se ha aplicado a ninguna de esas decisiones.
+
+## Autorregistro y base Supabase implementados
+
+El propietario respondió «1» a la pregunta con opción «Ambas — autorregistro de empresas y Supabase compartido». Quedan confirmadas ambas decisiones y ya sustituyen las dudas anteriores.
+
+Se implementaron login, registro, confirmación PKCE, selección de sector y alta de empresa para una identidad Supabase verificada, además del cierre local de sesión. La persona que registra una empresa recibe Owner dentro de su empresa. Hotel e IT/MSP reutilizan módulos existentes. Inmobiliaria tiene una plantilla inicial con CRM. Las pantallas y flujos CRM de negocio todavía requieren definición e implementación.
+
+Las entradas de datos SSR, tRPC, Copilot y la acción marketplace comprueban sesión, pertenencia y permisos. El middleware admite sesiones Supabase verificadas. Una ACCESS_KEY no concede permisos de propietario. DATABASE_SERVICE_URL es obligatoria y separa identidad, alta y cron del runtime DATABASE_URL, que debe estar sometido a RLS. Las conexiones remotas validan certificados.
+
+La migración 013 es un delta transaccional, reflejado en Drizzle, con unicidad de identidad Supabase, una membresía por usuario y FK empresa/rol. Requiere recuperar el esquema original, revisar duplicados y probar antes de aplicar en el remoto compartido.
+
+La validación actual incluye 345 pruebas correctas y una integración Claude omitida, más TypeScript y ESLint. Se ejecutó un PostgreSQL 16 efímero con un fixture auth/ITSM generado desde los esquemas. Se validaron registros simultáneos idempotentes, resolución de identidad, RLS con rol runtime real, bloqueo de IDs ajenos, constraints de pertenencia y rollback por fallo tardío de auditoría. El contenedor se detuvo. El fixture no valida todas las migraciones originales ni servicios Supabase. GET /login y /register funcionan en Next dev, /setup redirige sin configuración y las APIs anónimas responden 401.
+
+Se guardó un borrador de entorno con start_skill en español y requisitos de NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, APP_URL, DATABASE_URL, DATABASE_SERVICE_URL y SUPABASE_SERVICE_ROLE_KEY. La allowlist propuesta añade focgfmhgfmhmcbywwsej.supabase.co y conserva los dos dominios de Google Fonts. Guardar borrador no aplica ni publica. Faltan valores y pruebas del proyecto remoto, incluido el allowlist de APP_URL/auth/callback en Supabase sin sustituir ajustes de otras apps.
+
+La última instalación congelada, TypeScript, ESLint y las 345 pruebas correctas se repitieron tras integrar todos los agentes. Una prueba Claude sigue omitida. `pnpm verify` falla únicamente al llegar a RLS por ausencia de DATABASE_URL y DATABASE_SERVICE_URL. Seed exige servicio. El red-team comprueba el rol runtime real y un control positivo de lectura de su propia empresa. El build de producción volvió a fallar en la descarga de Google Fonts. Las pruebas web se realizaron antes de detener el servidor dev. La revisión adicional detectó y corrigió la convivencia del gate con Supabase y añadió transacción explícita al delta SQL.

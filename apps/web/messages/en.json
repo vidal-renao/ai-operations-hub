@@ -1,4 +1,91 @@
 {
+  "hotel": {
+    "navigation": "Hotel navigation",
+    "save": "Save",
+    "cancel": "Cancel",
+    "back": "Back to list",
+    "search": "Search",
+    "search_label": "Search",
+    "empty": "No records found.",
+    "previous": "Previous",
+    "next": "Next",
+    "pagination": "Page navigation",
+    "preferences": "Preferences",
+    "notes": "Notes",
+    "choose_contact": "Select a contact",
+    "choose_guest": "Select a guest",
+    "choose_status": "Select a status",
+    "no_account": "No associated company",
+    "no_room": "No assigned room",
+    "errors": {
+      "invalid": "Review the fields, dates and pricing, then try again.",
+      "conflict": "The operation conflicts with an existing record or the room-assignment policy. Review the selected room and dates.",
+      "save_failed": "Unable to save changes. Please try again."
+    },
+    "guests": {
+      "title": "Guest profiles",
+      "new": "New guest profile",
+      "contact": "CRM contact",
+      "create_contact": "Create a contact"
+    },
+    "rooms": {
+      "title": "Rooms",
+      "new": "New room",
+      "label": "Room name or number",
+      "type": "Room type"
+    },
+    "reservations": {
+      "title": "Requests and reservations",
+      "new": "New request or reservation",
+      "name": "Title",
+      "guest": "Guest",
+      "status": "Status",
+      "check_in": "Arrival date",
+      "check_out": "Departure date",
+      "requested_type": "Requested room type",
+      "room": "Assigned room",
+      "company": "Company",
+      "agency": "Agency",
+      "quote_notes": "Quote notes",
+      "date_help": "Pending and confirmed reservations require an arrival date and a later departure date.",
+      "nightly_dates_help": "Saving changed dates recalculates the total using the recorded nightly rate.",
+      "configure_policy": "Configure the hotel policy to assign rooms."
+    },
+    "status": {
+      "request": "Request",
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "cancelled": "Cancelled"
+    },
+    "settings": {
+      "title": "Hotel settings",
+      "pending_policy": "Do pending reservations block assigned rooms?",
+      "choose_policy": "Select a policy",
+      "blocks": "Yes, pending reservations block the room",
+      "does_not_block": "No, only confirmed reservations block the room",
+      "unset": "The room-assignment policy is awaiting configuration.",
+      "currency": "Currency code",
+      "currency_unset": "Currency awaiting configuration",
+      "help": "Choose the room-assignment policy explicitly. Configure a currency to issue quotes."
+    },
+    "quote": {
+      "title": "Quote",
+      "mode": "Pricing method",
+      "choose_mode": "Select a pricing method",
+      "manual": "Manual total",
+      "nightly": "Nightly rate × nights",
+      "manual_total": "Total amount",
+      "nightly_rate": "Nightly rate",
+      "total": "Recorded total",
+      "not_set": "No quote recorded.",
+      "currency_required": "Configure the hotel currency to issue a quote.",
+      "configure": "Configure hotel settings",
+      "dates_required": "Enter arrival and departure dates to use nightly pricing.",
+      "decimal_help": "Enter a decimal point or comma, without thousands separators.",
+      "currency_changed": "The configured currency differs from the previous quote. Enter the amount in the currency shown above.",
+      "save": "Save quote"
+    }
+  },
   "workflows": {
     "title": "Workflows",
     "subtitle": "Automations for {tenant}",
@@ -57,7 +144,10 @@
         "succeeded": "Succeeded",
         "failed": "Failed"
       },
-      "queue_unavailable": "Queue unavailable — the workflow worker infrastructure is not connected yet."
+      "queue_unavailable": "Queue unavailable — the workflow worker infrastructure is not connected yet.",
+      "failure": "The workflow run failed.",
+      "step_failure": "The workflow step failed.",
+      "stale_failure": "The run exceeded its execution time limit."
     }
   },
   "copilot": {
@@ -67,7 +157,8 @@
     "send": "Send",
     "grounded": "Grounded in {n} ticket(s)",
     "empty": "Start a conversation. The Copilot is grounded in your tenant data.",
-    "limit_reached": "Daily AI token limit reached. Try again tomorrow."
+    "limit_reached": "Daily AI token limit reached. Try again tomorrow.",
+    "request_failed": "Unable to complete the AI request."
   },
   "itsm": {
     "tickets": {
@@ -224,6 +315,242 @@
       "entities": "Entities",
       "chunks": "Indexed chunks",
       "error": "Error"
+    }
+  },
+  "auth": {
+    "title": "AI Operations Hub",
+    "login": "Sign in",
+    "register": "Create account",
+    "email": "Email",
+    "password": "Password",
+    "register_link": "Create an account",
+    "login_link": "I already have an account",
+    "company_title": "Create your company",
+    "company_name": "Company name",
+    "sector": "Sector",
+    "choose_sector": "Select your sector",
+    "hotel": "Hotels and accommodation",
+    "real_estate": "Real estate",
+    "it_msp": "IT services / MSP",
+    "create_company": "Create company",
+    "signout": "Sign out",
+    "credentials_error": "Unable to sign in. Check your email and password.",
+    "configuration_error": "Authentication is awaiting environment configuration.",
+    "registration_error": "Unable to create the account. Check your details and try again.",
+    "setup_error": "Unable to create the company. Try again or contact the administrator.",
+    "verify_notice": "Check your email to confirm your account before signing in.",
+    "callback_error": "The confirmation link is invalid or has expired. Sign in or request a new link.",
+    "signout_error": "Unable to sign out. Please try again.",
+    "permissions_error": "Your account has no accessible sections in this company. Contact the administrator or sign out to use another account.",
+    "access_title": "Access unavailable"
+  },
+  "realEstate": {
+    "navigation": "Real estate navigation",
+    "pagination": "Page navigation",
+    "search": "Search",
+    "save": "Save",
+    "back": "Back to list",
+    "cancel": "Cancel",
+    "previous": "Previous",
+    "next": "Next",
+    "empty": "No records found.",
+    "invalid": "Check the fields and try again.",
+    "saveFailed": "Could not save. Try again.",
+    "currencyChanged": "The currency changed while you were editing. Reload the page, review the amount and save again.",
+    "properties": "Properties",
+    "newProperty": "New property",
+    "prospects": "Interested buyers",
+    "newInterest": "New interested buyer",
+    "visits": "Visits",
+    "newVisit": "New visit",
+    "offers": "Offers",
+    "newOffer": "New offer",
+    "operations": "Operations",
+    "newOperation": "New operation",
+    "title": "Title",
+    "notes": "Notes",
+    "address": "Address",
+    "propertyType": "Property type",
+    "bedrooms": "Bedrooms",
+    "minBedrooms": "Minimum bedrooms",
+    "location": "Preferred location",
+    "price": "Price",
+    "budgetMin": "Minimum budget",
+    "budgetMax": "Maximum budget",
+    "offer": "Linked offer",
+    "offerRegistered": "Registered",
+    "configureCurrency": "Set a currency to enter amounts.",
+    "settings": "Currency settings",
+    "selectPropertyFirst": "Choose a property first to see its offers.",
+    "continue": "Continue",
+    "currencyExplanation": "The currency applies to new amounts. Existing amounts keep their original currency.",
+    "currencySaved": "Currency saved.",
+    "currencyMissing": "No currency configured yet.",
+    "matches": "Matching properties",
+    "noMatches": "No properties match the current budget and preferences.",
+    "owner": "Owner",
+    "interested": "Interested buyer",
+    "property": "Property",
+    "dateTime": "Date and time",
+    "timeZone": "Time zone",
+    "budget": "Budget",
+    "amount": "Amount",
+    "currency": "Currency",
+    "preferences": "Preferences",
+    "status": "Status",
+    "searchPlaceholder": "Search by title or address",
+    "noSelection": "No selection",
+    "offerAccepted": "Accepted",
+    "offerRejected": "Rejected",
+    "operationOpen": "Open",
+    "operationClosed": "Closed",
+    "operationCancelled": "Cancelled",
+    "visitScheduled": "Scheduled"
+  },
+  "crm": {
+    "navigation": "CRM navigation",
+    "pagination": "Page navigation",
+    "search_label": "Search by name, email or phone",
+    "search": "Search",
+    "empty": "No records found.",
+    "previous": "Previous",
+    "next": "Next",
+    "save": "Save",
+    "cancel": "Cancel",
+    "back": "Back to list",
+    "no_account": "No associated account",
+    "errors": {
+      "invalid": "Check the form fields and try again.",
+      "save_failed": "The record could not be saved. Review the fields and try again."
+    },
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "notes": "Notes",
+      "account": "Associated account",
+      "title": "Title",
+      "contact": "Associated contact",
+      "deal": "Associated opportunity",
+      "due_at": "Due date and time",
+      "status": "Status"
+    },
+    "contacts": {
+      "title": "Contacts",
+      "new": "New contact"
+    },
+    "accounts": {
+      "title": "Customer accounts",
+      "new": "New customer account"
+    },
+    "deals": {
+      "title": "Opportunities",
+      "new": "New opportunity"
+    },
+    "tasks": {
+      "title": "Tasks and reminders",
+      "new": "New task",
+      "pending": "Pending",
+      "completed": "Completed",
+      "all": "All tasks"
+    },
+    "no_contact": "No associated contact",
+    "no_deal": "No associated opportunity",
+    "no_due_date": "No due date",
+    "time_zone": "Time zone",
+    "work_search_label": "Search by title or notes",
+    "activity": {
+      "title": "Activity history",
+      "empty": "No activity recorded.",
+      "create": "Created",
+      "update": "Updated",
+      "actor": "User"
+    },
+    "documents": {
+      "title": "Linked documents",
+      "open": "Open documents",
+      "empty": "No documents linked.",
+      "attach_title": "Link an existing document",
+      "search_label": "Search documents by filename",
+      "attach": "Link",
+      "detach": "Unlink",
+      "linked": "Linked",
+      "no_available": "No matching documents found.",
+      "linked_pagination": "Linked document pages",
+      "available_pagination": "Available document pages"
+    },
+    "msp": {
+      "navigation": "IT/MSP CRM navigation",
+      "assets": { "title": "Customer assets", "new": "New asset", "type": "Type", "serial": "Serial number" },
+      "maintenance": { "title": "Scheduled maintenance", "new": "New maintenance task", "scheduled_at": "Scheduled date and time", "asset": "Asset" },
+      "choose_asset": "Select an asset",
+      "contract_link": "Service contract",
+      "no_contract": "No associated contract",
+      "choose_account": "Select a customer account",
+      "minutes": "minutes",
+      "currency_required": "Configure the company currency before creating a quote.",
+      "contracts": {
+        "title": "Service contracts",
+        "new": "New service contract",
+        "starts_at": "Contract start",
+        "renews_at": "Renewal date",
+        "sla_title": "Response targets",
+        "sla_mode": "Service schedule",
+        "choose_sla": "Choose a service schedule",
+        "response_help": "Recorded response targets, expressed in minutes."
+      },
+      "quotes": {
+        "title": "Quotes",
+        "new": "New quote",
+        "details": "Quote details",
+        "pricing_title": "Edit pricing",
+        "status_title": "Quote status"
+      },
+      "settings": {
+        "title": "Company currency",
+        "currency": "Currency code",
+        "unset": "Company currency has not been configured.",
+        "help": "The currency applies to new quotes. Existing quotes retain their recorded currency.",
+        "configure": "Configure company currency"
+      },
+      "sla": {
+        "business_hours": "Business hours",
+        "continuous": "24/7",
+        "record_only": "Record only"
+      },
+      "priority": {
+        "low": "Low priority",
+        "medium": "Medium priority",
+        "high": "High priority",
+        "critical": "Critical priority"
+      },
+      "pricing": {
+        "title": "Pricing",
+        "mode": "Pricing method",
+        "choose_mode": "Choose a pricing method",
+        "manual": "Manual total",
+        "lines": "Line items",
+        "manual_amount": "Total amount",
+        "description": "Description",
+        "quantity": "Quantity",
+        "unit_price": "Unit price",
+        "add": "Add line",
+        "remove": "Remove line",
+        "total": "Total",
+        "decimal_help": "Enter a decimal point or comma, without thousands separators. The currency determines the number of decimal places.",
+        "quantity_help": "Quantities support up to four decimal places. Enter values whose totals are exact in this currency."
+      },
+      "status": {
+        "draft": "Draft",
+        "sent": "Sent",
+        "accepted": "Accepted",
+        "rejected": "Rejected"
+      },
+      "transitions": {
+        "sent": "Mark as sent",
+        "accepted": "Mark as accepted",
+        "rejected": "Mark as rejected"
+      }
     }
   }
 }

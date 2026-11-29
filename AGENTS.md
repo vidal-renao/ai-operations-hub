@@ -9,7 +9,7 @@
 ## What this is
 
 **AI Operations Hub** — one multi-tenant, AI-native operations platform that reshapes itself per
-company through **configuration, not code forks**. A hotel, an IT/MSP and a law firm run the *same
+company through **configuration, not code forks**. A hotel, an IT/MSP and a real-estate company run the *same
 build* with different modules, menus, permissions, and AI agents, all derived at runtime from a
 tenant row (`activeModules`) + `config/*.json`. Vision: *"One platform. Every industry. Configured,
 not customized."* Full product intent in `specs/0001-spec.md`.
@@ -31,23 +31,25 @@ SPEC  →  PLAN  →  TASKS  →  IMPLEMENT  →  VERIFY  →  CHECK OFF
 
 Architecture-level decisions are recorded as ADRs in `specs/adr/` (e.g. ADR-001 = the queue pivot).
 
-## Section map — what is real vs scaffolding (as of 2026-07-07, HEAD 2de8c28)
+## Section map — audited against the checkout on 2026-11-29
 
 The dynamic menu (`resolveNavigation`) is complete, but most destinations are not built yet. Know
 what exists before you touch it:
 
 | Area | Route | State |
 |---|---|---|
-| Access gate | `/gate` | ✅ real — demo-mode protection until SSO (T-0105) |
-| Dashboard | `/app/[tenant]/dashboard` | ⚠️ stub (M2-era) — being replaced (T-0906) |
+| Access gate | `/gate` | Legacy environment diagnostics when Supabase is unconfigured. It grants no application identity. |
+| Dashboard | `/app/[tenant]/dashboard` | Live tenant-scoped metrics and activity (T-0906), DB validation pending in this environment |
 | ITSM Tickets | `/app/[tenant]/itsm/tickets` (+`/new`, `/[id]`) | ✅ real — the reference module |
 | ITSM Assets | `/app/[tenant]/itsm/assets` | ❌ not built (entity exists) |
 | Copilot | `/app/[tenant]/ai/copilot` | ✅ real — streaming, grounded |
 | Workflows | `/app/[tenant]/ai/workflows` (+`/[id]`) | ✅ real — builder + runs (Postgres queue) |
-| AI Agents | `/app/[tenant]/ai/agents` | ❌ not built — this is **M6** |
+| AI Agents | `/app/[tenant]/ai/agents` | Builder, test panel and analytics implemented (M6a) |
 | Marketplace | `/app/[tenant]/marketplace` | ✅ real — activate/deactivate modules |
-| Admin (Users/Audit/Settings) | `/app/[tenant]/admin/*` | ❌ not built (Audit UI = T-0905, rest = M7) |
-| CRM / Documents / Knowledge / Finance / Hotel / Legal / HR / ERP / Logistics / Projects / Procurement / Analytics | various | ❌ manifest + nav entry only, **0 pages** |
+| Admin (Users/Audit/Settings) | `/app/[tenant]/admin/*` | Audit UI implemented (T-0905), remaining screens scaffolded (M7) |
+| Documents | `/app/[tenant]/documents` | Upload, processing and retrieval implemented (M6b), external-service validation pending here |
+| CRM contacts and companies | `/app/[tenant]/crm/contacts`, `/crm/accounts` | Lists, search, forms and tenant-scoped API implemented locally. Supabase integration pending. |
+| CRM deals / Knowledge / Finance / Hotel / Legal / HR / ERP / Logistics / Projects / Procurement / Analytics | various | Manifest and navigation with catch-all coming-soon screens |
 
 **Rule for this wave (0006):** a nav entry a seeded tenant can see must never 404 — ship the page,
 ship a "coming soon" scaffold, or gate the entry out.
@@ -55,7 +57,7 @@ ship a "coming soon" scaffold, or gate the entry out.
 ## Shipped architecture (post ADR-001)
 
 - **Hosting:** Vercel (`ai-operations-hub-zeta.vercel.app`), root dir `apps/web`, Next.js 15 App Router (RSC + interactive islands).
-- **DB/Auth/Storage:** Supabase (Postgres 16 + pgvector). Auth is **not wired yet** — the app runs in demo-mode behind the access gate; real SSO is T-0105.
+- **DB/Auth/Storage:** Supabase (Postgres + pgvector). Supabase Auth is implemented locally with verified server sessions and one company per user, according to ADR-007. Remote integration remains pending environment configuration.
 - **Background jobs:** **Postgres queue + `pg_cron`**, NOT BullMQ/Redis/Railway. `hub.workflow_run.status` is the queue; `pg_cron` → `pg_net` POSTs to `/api/cron/workflow-runner` (HMAC-authed) every minute; retry/backoff, circuit breaker, zombie reaper, `/api/health/cron`. Full rationale in `specs/adr/ADR-001-postgres-queue-pg-cron.md`. (Older spec text mentioning BullMQ/Railway/S3/AWS-ECS is superseded by ADR-001.)
 - **AI:** provider-agnostic gateway `@hub/ai` → Anthropic (`claude-haiku-4-5` default). Every call is cost-tagged in `ai_cost_ledger`, rate-limited per tenant, and audited.
 - **Connection:** Supabase pooler port 6543 (transaction mode) → all `postgres.js` clients set `prepare: false`.
@@ -64,7 +66,7 @@ ship a "coming soon" scaffold, or gate the entry out.
 
 - **Security headers everywhere.** `apps/web/src/lib/security-headers.ts` defines the baseline set (CSP, HSTS, `X-Frame-Options: DENY`, nosniff, Referrer-Policy, Permissions-Policy); `next.config.ts` applies it to `/:path*` so error/404 pages carry it too. Changing a header? Update the pinned contract test (`security-headers.test.ts`). CSP `connect-src` must list any new browser-reachable host (Anthropic is server-side only — never add it there).
 - **No naked failures.** The App Router has `global-error.tsx` (root), `app/[tenantSlug]/error.tsx` (recoverable, shows the `digest` as a trace id, **never a stack trace**), a branded `not-found.tsx`, and `loading.tsx` skeletons. A new data-fetching route should ship its own `loading.tsx`; never let a raw Next error screen reach a tenant.
-- **One auth seam.** `['*']` (demo owner) is produced in exactly one place: `getSession()` in `apps/web/src/lib/auth.ts`. tRPC context and the tenant layout both call it. Do not reconstruct permissions inline — landing SSO (T-0105) is a change to this one function.
+- **One auth seam.** `getSession()` verifies Supabase identity and reads the assigned company and permissions. Each data entry point checks membership and its required permission. New company registration stores its Owner role inside that company. There is no demo-owner fallback. See ADR-007 and 0010.
 - **Structured logs.** Server errors log one-line JSON via `apps/web/src/lib/log.ts` (`newTraceId`, bounded error serialization). The tRPC handler logs `INTERNAL_SERVER_ERROR` only; the id a user sees equals the id in the logs. Never log PII/record content — ids, statuses, durations only.
 
 ## Database layout — shared Supabase project (do not get this wrong)
@@ -114,3 +116,11 @@ Halt and append to `specs/OPEN-QUESTIONS.md` (do not improvise) when:
 - A spec section is `DRAFT` or missing for what you're about to build.
 - Two spec files disagree (and it isn't already resolved by an ADR).
 - A task needs a third-party credential or a decision not in the spec.
+
+## Harness VIDAL adaptado al proyecto
+
+La revisión solicitada por el propietario usa el harness de `vidal-renao/vidal-harness-template`. Leer `MEMORY.md`, `docs/spec/ears.md`, `docs/plan/architecture.md` y `docs/tasks/phase-1.md` al continuar esta revisión. `/specs` y sus ADR mantienen los contratos del producto. Trabajar sobre una tarea de la revisión cada vez y vincularla a su requisito original. Para correcciones de comportamiento, reproducir el fallo con una prueba, implementar el cambio mínimo y verificar la regresión. Actualizar MEMORY.md con resultados y bloqueos reales. Mantener pendientes Gate 0 hasta validar casos reales y Gate 1 hasta la revisión humana del MVP y pruebas. La producción requiere Gate 1 y los gates específicos existentes, incluido T-1054. Usar modelos y herramientas disponibles en la sesión. La configuración MCP de la plantilla requiere activación y credenciales propias.
+
+## Alcance actual confirmado por el propietario
+
+Supabase Auth sustituye a Microsoft Entra en la primera versión. Cada usuario pertenece a una sola empresa. Los sectores iniciales son hoteles, inmobiliarias y servicios informáticos/MSP. Leer `specs/0010-sector-crm.md` y `specs/adr/ADR-007-supabase-auth-sector-crm.md` antes de implementar autenticación o CRM. El propietario confirmó autorregistro y proyecto Supabase compartido. El alcance ampliado está en `specs/0011-crm-delivery.md`. Las reglas de negocio pendientes deben consultarse al propietario. Registrar respuestas inequívocas antes de cambiar comportamiento.

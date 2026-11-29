@@ -4,7 +4,7 @@ import { Sidebar } from '@/components/sidebar';
 import { resolveNavigation } from '@hub/modules';
 import { hubConfig } from '@hub/core';
 import { getOrganizationBySlug } from '@/lib/db';
-import { getSession } from '@/lib/auth';
+import { requireTenantAccess } from './authorize';
 
 interface TenantLayoutProps {
   children: ReactNode;
@@ -13,12 +13,12 @@ interface TenantLayoutProps {
 
 export default async function TenantLayout({ children, params }: TenantLayoutProps) {
   const { tenantSlug } = await params;
+  const session = await requireTenantAccess(tenantSlug);
   const tenant = await getOrganizationBySlug(tenantSlug);
 
   if (!tenant) notFound();
 
-  // Authorization comes from the single getSession() seam (demo owner until T-0105 SSO).
-  const { permissions: userPermissions } = getSession({ tenantSlug });
+  const { permissions: userPermissions } = session;
 
   const sections = resolveNavigation({
     activeModules: tenant.activeModules,

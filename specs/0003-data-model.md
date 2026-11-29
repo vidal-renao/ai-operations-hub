@@ -1,5 +1,7 @@
 # 0003 — Data Model
 
+> Decisión actual del propietario, 2026-11-29. Supabase Auth, una empresa por usuario y CRM para hoteles, inmobiliarias e IT/MSP. `specs/0010-sector-crm.md` y ADR-007 sustituyen las referencias Entra y acceso multiempresa del mismo usuario en esta fase.
+
 **Status:** APPROVED · **Owner:** Software Architect · **Last updated:** 2026-07-04
 
 > Convention: tables tagged `@tenant` carry `tenant_id uuid not null` and are RLS-protected. Platform tables (no tag) are global. All tables: `id uuid pk`, `created_at`, `updated_at`. Soft delete via `deleted_at` where noted.

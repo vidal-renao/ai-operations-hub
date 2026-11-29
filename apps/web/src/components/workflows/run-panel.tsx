@@ -53,7 +53,7 @@ export function RunPanel({ tenantSlug, workflowId, t }: Props) {
     ...trpc.workflow.run.mutationOptions(),
     onSuccess(run) { setActiveRunId(run.id); setEnqueueError(null); },
     onError(err) {
-      setEnqueueError(err.data?.code === 'PRECONDITION_FAILED' ? t('runs.queue_unavailable') : err.message);
+      setEnqueueError(err.data?.code === 'PRECONDITION_FAILED' ? t('runs.queue_unavailable') : t('runs.failure'));
     },
   });
 
@@ -127,7 +127,7 @@ export function RunPanel({ tenantSlug, workflowId, t }: Props) {
               <span className={`px-2 py-0.5 rounded-full text-small ${STATUS_BADGE[run.status] ?? ''}`}>
                 {t(`runs.status.${run.status}`)}
               </span>
-              {run.error && <span className="text-small text-red-600">{run.error}</span>}
+              {run.error && <span className="text-small text-red-600">{t(run.error === 'workflow_run_stale' ? 'runs.stale_failure' : 'runs.failure')}</span>}
             </div>
             <p className="text-small font-medium text-hub-slate-500 mb-1">{t('runs.steps')}</p>
             <ol className="space-y-1">
@@ -138,7 +138,7 @@ export function RunPanel({ tenantSlug, workflowId, t }: Props) {
                   </span>
                   <span className="text-ink">{step.name}</span>
                   <span className="text-hub-slate-400 text-[11px]">({step.nodeType})</span>
-                  {step.error && <span className="text-red-600 text-[11px] truncate">{step.error}</span>}
+                  {step.error && <span className="text-red-600 text-[11px] truncate">{t('runs.step_failure')}</span>}
                 </li>
               ))}
             </ol>

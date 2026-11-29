@@ -1,5 +1,7 @@
 # 0009 — T-0105: Real Authentication (Auth.js + Microsoft Entra ID)
 
+> Actualización del propietario del 2026-11-29. El proveedor Entra ha sido sustituido por Supabase Auth y el usuario queda limitado a una empresa en esta fase. Consultar `0010-sector-crm.md` y ADR-007. Este documento conserva el contexto histórico de la decisión anterior.
+
 **Status:** APPROVED (CTO 2026-07-16, this session) · **Owner:** CTO / Principal engineer
 **Requirements:** NFR-SEC-02 (SSO + RBAC), FR-HARD-03 (single auth seam — already shipped, T-1003)
 **Supersedes:** the Supabase Auth line in `0002-architecture.md` §stack/§72, the WorkOS line in

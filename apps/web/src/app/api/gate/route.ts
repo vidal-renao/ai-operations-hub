@@ -13,8 +13,16 @@ export async function POST(req: Request): Promise<Response> {
   const form = await req.formData();
   const provided = String(form.get('key') ?? '').trim();
   const fromRaw = String(form.get('from') ?? '/');
-  // Only allow same-site relative paths as the post-unlock destination.
-  const from = fromRaw.startsWith('/') && !fromRaw.startsWith('//') ? fromRaw : '/';
+  // Check the parsed origin too: URL parsing normalizes backslashes and controls.
+  let from = '/';
+  try {
+    const target = new URL(fromRaw, req.url);
+    if (fromRaw.startsWith('/') && target.origin === new URL(req.url).origin) {
+      from = target.pathname + target.search + target.hash;
+    }
+  } catch {
+    // Malformed destinations return to the application's home page.
+  }
 
   if (!constantTimeEqual(provided, accessKey)) {
     const back = new URL('/gate', req.url);
