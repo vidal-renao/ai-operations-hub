@@ -107,7 +107,7 @@ packages/ui/      shared components (design tokens)
 pnpm verify     # typecheck + lint + test + rls-check — must pass before any commit
 pnpm test       # vitest
 pnpm rls-check  # RLS introspection + cross-tenant red-team
-pnpm db:seed    # 3 demo tenants: grand-vista-hotel, novatech-msp, lex-partners-legal
+pnpm db:seed    # 3 demo tenants: grand-vista-hotel, novatech-msp, horizon-realty
 ```
 
 ## Stop conditions
