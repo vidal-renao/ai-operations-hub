@@ -4,14 +4,14 @@ Documento actualizado el 2026-11-29 para Supabase Auth, proyecto compartido y un
 
 ## Estado comprobable del checkout
 
-Los SQL de `packages/db/migrations/013_*.sql` a `021_*.sql` son deltas sobre el esquema `hub` existente. El repositorio carece de un historial completo o una instantánea SQL revisada que permita reconstruir el resto de `hub`, incluidas políticas, triggers, funciones y dependencias como pgvector. Aplicar cada delta solo si no figura ya en la línea base recuperada.
+Los SQL de `packages/db/migrations/013_*.sql` a `022_*.sql` son deltas sobre el esquema `hub` existente. El repositorio carece de un historial completo o una instantánea SQL revisada que permita reconstruir el resto de `hub`, incluidas políticas, triggers, funciones y dependencias como pgvector. Aplicar cada delta solo si no figura ya en la línea base recuperada.
 
 `pnpm db:migrate`, `pnpm db:push` y `pnpm --filter @hub/db rls:apply` terminan con código 1 y explican este bloqueo. Los dos comandos internos antes imprimían instrucciones y terminaban con éxito sin ejecutar una migración. `db:push` ya no invoca un push de Supabase sin historial revisado. El preflight descrito aquí inspecciona el estado de una base configurada mediante una transacción de solo lectura.
 
 ## Recuperación del baseline
 
 1. Identificar la instancia de origen y su versión real de PostgreSQL. La configuración Supabase del checkout indica PostgreSQL 17 y parte de la documentación histórica indica 16. Usar la versión comprobada del origen para la primera restauración de desarrollo.
-2. Recuperar el historial SQL original de `hub` o una instantánea SQL revisada del esquema actual. La instantánea requiere registrar procedencia y estado de cada delta 013–021 para aplicarlo una única vez.
+2. Recuperar el historial SQL original de `hub` o una instantánea SQL revisada del esquema actual. La instantánea requiere registrar procedencia y estado de cada delta 013–022 para aplicarlo una única vez.
 3. Exportar exclusivamente el esquema `hub` usando un acceso autorizado de lectura. Un ejemplo con una conexión ya configurada en un archivo de servicios PostgreSQL protegido es el siguiente.
 
 ```bash
