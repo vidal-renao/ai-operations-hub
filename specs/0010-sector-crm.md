@@ -16,7 +16,7 @@
 
 ## Estado del código existente
 
-Existen plantillas hotel, real_estate e it_msp. La primera base de contactos y empresas CRM está implementada localmente. El alcance ampliado y las funciones pendientes se registran en 0011-crm-delivery.md. ITSM dispone de tickets y consultas reutilizables. Hotel Ops tiene manifiesto y pantallas de próximamente. Este documento define la selección inicial, sin declarar que esos CRM estén implementados.
+Existen plantillas hotel, real_estate e it_msp. La base común y el alcance ampliado de los tres CRM están implementados localmente según `0011-crm-delivery.md`, con API, UI, permisos y pruebas de integración sobre PostgreSQL efímero. La conexión al proyecto Supabase compartido, la recuperación del baseline y la validación remota siguen pendientes; este documento no declara disponibilidad de producción.
 
 ## Funciones candidatas por concretar
 
@@ -24,7 +24,7 @@ Existen plantillas hotel, real_estate e it_msp. La primera base de contactos y e
 - Inmobiliarias, propietarios e interesados, inmuebles, visitas y operaciones.
 - IT/MSP, empresas y contactos, contratos, tickets, activos y renovaciones.
 
-Estas funciones proceden de la propuesta inicial y sirven para concretar el MVP con el propietario. Los campos, estados y automatizaciones todavía requieren definición.
+Estas funciones proceden de la propuesta inicial. Los campos y estados confirmados están concretados en `0011-crm-delivery.md`; automatizaciones, integraciones externas y facturación completa permanecen fuera de esta fase.
 
 ## Decisiones pendientes
 

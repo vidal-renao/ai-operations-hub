@@ -27,7 +27,7 @@ El borrador del entorno contiene los requisitos de variables y las instrucciones
 
 ## Continuación
 
-Leer AGENTS.md, specs/0010-sector-crm.md, specs/0011-crm-delivery.md, ADR-007 y docs/tasks/phase-1.md. Recuperar el baseline de `hub`, comprobar roles reales y probar Supabase Auth, Storage, correo y RLS remoto cuando el entorno tenga bindings válidos. Mantener valores de credenciales fuera de memoria y logs. Los cambios siguen locales y sin commit de cierre mientras falte `pnpm verify` completo.
+Leer AGENTS.md, specs/0010-sector-crm.md, specs/0011-crm-delivery.md, ADR-007 y docs/tasks/phase-1.md. Recuperar el baseline de `hub`, comprobar roles reales y probar Supabase Auth, Storage, correo y RLS remoto cuando el entorno tenga bindings válidos. Mantener valores de credenciales fuera de memoria y logs. El código local está publicado en `feat/crm-delivery` (commit `f51e261724e61c92164004e76cc1317f29527bdf`); la verificación completa y la integración remota siguen bloqueadas hasta disponer del baseline y de los bindings de Supabase.
 
 ---
 
