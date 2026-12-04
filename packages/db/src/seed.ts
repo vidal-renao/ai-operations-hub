@@ -1,6 +1,6 @@
 /**
  * db:seed — T-0107
- * Seeds 3 demo tenants (Hotel, IT/MSP, Legal) with industry-default active modules,
+ * Seeds 3 demo tenants (Hotel, IT/MSP, Real Estate) with industry-default active modules,
  * one Owner role, and one admin user per tenant.
  *
  * Idempotent: skips tenants/users that already exist (unique slug / email).
@@ -47,22 +47,22 @@ const TENANTS = [
     ],
   },
   {
-    name: 'Lex & Partners Legal',
-    slug: 'lex-partners-legal',
-    industry: 'legal',
+    name: 'Horizon Realty',
+    slug: 'horizon-realty',
+    industry: 'real_estate',
     plan: 'starter',
-    activeModules: ['legal', 'crm', 'documents', 'finance', 'knowledge', 'ai_agents'],
-    adminEmail: 'admin@lexpartners.demo',
+    activeModules: ['real_estate', 'crm', 'documents'],
+    adminEmail: 'admin@horizonrealty.demo',
     adminName: 'Sophie Brunner',
     ownerPermissions: ['*'],
     adminPermissions: [
-      'legal.*', 'crm.*', 'documents.*', 'finance.read', 'knowledge.*', 'ai_agents.read',
+      'real_estate.*', 'crm.*', 'documents.*',
     ],
   },
 ] as const;
 
 async function seed(): Promise<void> {
-  console.log('[db:seed] Seeding 3 demo tenants...\n');
+  console.log('[db:seed] Seeding 3 demo tenants (hotel, IT/MSP, real estate)...\n');
 
   for (const t of TENANTS) {
     // Upsert organization

@@ -19,7 +19,7 @@ const testConfig: HubConfig = {
 };
 
 describe('resolveNavigation', () => {
-  it('Hotel / IT / Legal produce 3 distinct menus from one build', () => {
+  it('Hotel / IT / Real Estate produce 3 distinct menus from one build', () => {
     const hotel = resolveNavigation({
       activeModules: ['hotel', 'crm', 'finance', 'knowledge', 'ai_agents', 'automation'],
       userPermissions: ['*'],
@@ -30,8 +30,8 @@ describe('resolveNavigation', () => {
       userPermissions: ['*'],
       config: testConfig,
     });
-    const legal = resolveNavigation({
-      activeModules: ['legal', 'crm', 'documents', 'finance', 'knowledge', 'ai_agents'],
+    const realEstate = resolveNavigation({
+      activeModules: ['real_estate', 'crm', 'documents'],
       userPermissions: ['*'],
       config: testConfig,
     });
@@ -40,8 +40,8 @@ describe('resolveNavigation', () => {
       s.flatMap(sec => sec.items.map(i => i.href)).sort();
 
     expect(hrefs(hotel)).not.toEqual(hrefs(itsm));
-    expect(hrefs(itsm)).not.toEqual(hrefs(legal));
-    expect(hrefs(hotel)).not.toEqual(hrefs(legal));
+    expect(hrefs(itsm)).not.toEqual(hrefs(realEstate));
+    expect(hrefs(hotel)).not.toEqual(hrefs(realEstate));
   });
 
   it('hotel has hotel-specific nav, itsm has ticket nav', () => {
