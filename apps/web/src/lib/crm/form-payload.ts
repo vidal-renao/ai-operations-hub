@@ -91,6 +91,26 @@ export function updateDealPayload(v: DealFormValues, tenantSlug: string, id: str
   return emptyAmountIsRequired(run(UpdateDealInput, { ...dealRaw(v, tenantSlug), id }, DEAL_FIELDS), v);
 }
 
+/** A stage change to the value the deal already has is a no-op and must not be saved nor announced. */
+export function isStageUnchanged(selected: string, current: string): boolean {
+  return selected === current;
+}
+
+/**
+ * When the server value (prop) changes under a mounted stage form: keep the "saved" status only if the
+ * prop moved to exactly the stage this form just submitted (our own save came back via router.refresh()).
+ */
+export function shouldKeepSaved(previousPropStage: string, newPropStage: string, submittedStage: string | null): boolean {
+  return newPropStage !== previousPropStage && submittedStage !== null && newPropStage === submittedStage;
+}
+
+/** Select options with an optional leading empty choice; no `emptyLabel` means no empty option. */
+export function withEmptyOption<T extends { value: string; label: string }>(
+  options: readonly T[], emptyLabel: string | undefined,
+): readonly { value: string; label: string }[] {
+  return emptyLabel === undefined ? options : [{ value: '', label: emptyLabel }, ...options];
+}
+
 /** Stage-only update (FR-CRM-07): sends exactly `{ tenantSlug, id, stage }`; anything outside the enum is rejected. */
 export function dealStagePayload(stage: string, tenantSlug: string, id: string): PayloadResult<UpdateDeal> {
   return run(UpdateDealInput, { tenantSlug, id, stage }, DEAL_STAGE_FIELDS);

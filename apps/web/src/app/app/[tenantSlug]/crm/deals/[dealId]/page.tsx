@@ -52,7 +52,7 @@ export default async function DealDetailPage({ params }: Props): Promise<React.R
 
       {access.canManage && (
         <section aria-labelledby="deal-stage-change" className="mt-10 max-w-2xl">
-          <h2 id="deal-stage-change" className="text-subhead font-semibold text-ink mb-4">{t('deals.stage_form.label')}</h2>
+          <h2 id="deal-stage-change" className="text-subhead font-semibold text-ink mb-4">{t('deals.stage_form.title')}</h2>
           <TrpcProvider>
             <DealStageForm tenantSlug={tenantSlug} dealId={deal.id} currentStage={deal.stage} messages={messages} />
           </TrpcProvider>

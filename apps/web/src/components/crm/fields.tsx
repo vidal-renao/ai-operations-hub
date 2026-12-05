@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { msg } from '@/lib/i18n-client';
 import type { CrmFormErrors } from '@/lib/crm/form-errors';
+import { withEmptyOption } from '@/lib/crm/form-payload';
 
 type Messages = Record<string, unknown>;
 
@@ -82,7 +83,7 @@ export function TextAreaField({ id, label, required, error, hint, value, onChang
 export interface Option { value: string; label: string }
 
 export function SelectField({ id, label, required, error, hint, value, onChange, options, emptyLabel }: FieldBase & {
-  value: string; onChange: (v: string) => void; options: readonly Option[]; emptyLabel: string;
+  value: string; onChange: (v: string) => void; options: readonly Option[]; emptyLabel?: string | undefined;
 }): React.ReactElement {
   return (
     <Wrapper id={id} label={label} required={required} error={error} hint={hint}>
@@ -93,8 +94,7 @@ export function SelectField({ id, label, required, error, hint, value, onChange,
         onChange={(e) => onChange(e.target.value)}
         className={`${CONTROL} ${borderFor(error)}`}
       >
-        <option value="">{emptyLabel}</option>
-        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        {withEmptyOption(options, emptyLabel).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
     </Wrapper>
   );

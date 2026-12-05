@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   createAccountPayload, updateAccountPayload, createContactPayload, updateContactPayload,
-  createDealPayload, updateDealPayload, dealStagePayload,
+  createDealPayload, updateDealPayload, dealStagePayload, isStageUnchanged, shouldKeepSaved, withEmptyOption,
 } from './form-payload.js';
 import { DEAL_STAGES } from './schemas.js';
 
@@ -130,5 +130,37 @@ describe('dealStagePayload (FR-CRM-07)', () => {
     for (const bad of ['', 'archived', 'LEAD', ' won']) {
       expect(dealStagePayload(bad, SLUG, ID), bad).toEqual({ ok: false, errors: { stage: 'invalid' } });
     }
+  });
+});
+
+describe('isStageUnchanged (no-op stage change must not be saved)', () => {
+  it('is true only when the selected stage equals the current one', () => {
+    expect(isStageUnchanged('lead', 'lead')).toBe(true);
+    expect(isStageUnchanged('won', 'lead')).toBe(false);
+  });
+});
+
+describe('shouldKeepSaved (own save refreshed the prop; keep the "saved" status)', () => {
+  it('keeps it when the prop moved to exactly the stage we just submitted', () => {
+    expect(shouldKeepSaved('lead', 'won', 'won')).toBe(true);
+  });
+  it('drops it when the prop moved to a different stage (external change)', () => {
+    expect(shouldKeepSaved('lead', 'lost', 'won')).toBe(false);
+  });
+  it('drops it when nothing was submitted', () => {
+    expect(shouldKeepSaved('lead', 'won', null)).toBe(false);
+  });
+  it('drops it when the prop did not change', () => {
+    expect(shouldKeepSaved('won', 'won', 'won')).toBe(false);
+  });
+});
+
+describe('withEmptyOption (SelectField emptyLabel)', () => {
+  const opts = [{ value: 'a', label: 'A' }];
+  it('adds no empty option when emptyLabel is omitted', () => {
+    expect(withEmptyOption(opts, undefined)).toEqual(opts);
+  });
+  it('prepends the empty option when emptyLabel is given', () => {
+    expect(withEmptyOption(opts, 'None')).toEqual([{ value: '', label: 'None' }, ...opts]);
   });
 });

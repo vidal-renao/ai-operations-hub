@@ -248,8 +248,7 @@
       "saved": "Cambios guardados.",
       "truncated_totals": "Los totales pueden estar incompletos: solo se leyeron los primeros {count} registros.",
       "url_hint": "https://",
-      "forbidden_title": "Acceso restringido",
-      "select_stage": "Selecciona una etapa"
+      "forbidden_title": "Acceso restringido"
     },
     "stage": {
       "lead": "Lead",
@@ -366,6 +365,7 @@
         "currency_hint": "Código ISO 4217, por ejemplo CHF"
       },
       "stage_form": {
+        "title": "Cambiar etapa",
         "label": "Etapa",
         "submit": "Actualizar etapa",
         "saved": "Etapa actualizada."
