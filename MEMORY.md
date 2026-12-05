@@ -6,14 +6,20 @@
 ## Estado actual
 
 - **Fecha:** 2026-12-05 — **Verified**
-- **Rama:** `ccr-f9386f64-1bc2wv` — **Verified** (árbol limpio al inicio)
-- **HEAD:** `f738960` — `fix(deps): bump next to 15.5.27 (critical RCE advisories)` — **Verified**
-- **Auth:** sigue en modo demo; `getSession()` en `apps/web/src/lib/auth.ts` produce `demo-user` — **Verified**
+- **Rama:** `ccr-f9386f64-1bc2wv` — **Verified** (árbol limpio al verificar)
+- **HEAD:** `39297e4` — `fix(crm): stage form audit findings H1-H7 (announce errors, no empty option, no false "saved")` — **Verified**
+- **Auth:** sigue en modo demo; `apps/web/src/lib/auth.ts` usa `actorId: 'demo-user'` (línea 33) — **Verified**
+- **Spec CRM** `specs/0010-crm.md`: APPROVED por el propietario el 2026-12-05 con las recomendaciones de OQ-003..OQ-011 — **Verified**
 
 ## Tarea activa
 
-- **Ninguna en curso.**
-- **Pendiente:** M6.5 · T-1053 (Fase C: flujo Auth.js + Entra ID y `getSession()` real, deny-by-default). Sin marcar en `specs/0005-tasks.md` — **Verified**
+- **En curso:** CRM (spec 0010, §8 plan de tareas). Tareas 1–4 hechas en repo; tarea 5 pendiente.
+  1. Esquema + migración 013 + RLS escritos (`supabase/migrations/013_crm_schema.sql`); **NO aplicada a ninguna base de datos** — **Verified** (en repo)
+  2. Repositorios, esquemas Zod, tRPC y auditoría, con tests (`e6e233e`, `74d1abf`) — **Verified** (en repo, con tests)
+  3. Pantallas de cuentas, contactos y deals + i18n ES/EN (`e3817a0`, `e4d7693`, `39297e4`): auditada, fixes aplicados; **navegador NO verificado** — **Verified** (repo) · **Pending** (navegador)
+  4. Cambio de etapa en el detalle del deal (`d3bb008`, FR-CRM-07): auditada, fixes aplicados; **navegador NO verificado** — **Verified** (repo) · **Pending** (navegador)
+  5. Semilla demo, E2E y sustitución del ComingSoon de CRM — **Pending**. La semilla está bloqueada por la migración 013 aplicada (CI ejecuta `db:seed`). El E2E está bloqueado por la aprobación de Playwright y de un job de CI propio (OQ-009) — **Pending**
+- **Pendiente general:** M6.5 · T-1053 (Fase C: flujo Auth.js + Entra ID y `getSession()` real, deny-by-default). Sin marcar en `specs/0005-tasks.md` — **Verified**
 - **Bloqueada por:** credenciales y configuración de Entra ID, y revisión del CTO sobre el trabajo de auth crítico (security-critical) — **Pending** (reportado)
 
 ## Decisiones recientes
@@ -23,25 +29,31 @@
 - **ADR-005** — Voyage AI como proveedor de embeddings tras `embed()` (Accepted) — `specs/adr/ADR-005-voyage-embeddings.md` — **Verified**
 - **ADR-006** — Auth.js v5 + Microsoft Entra ID sobre `hub.user`/`membership`/`role` (Accepted, 2026-07-16) — `specs/adr/ADR-006-real-auth-authjs-entra.md` — **Verified**
 - **Spec 0009** — Real auth (APPROVED 2026-07-16) — `specs/0009-real-auth.md` — **Verified**
+- **Spec 0010** — CRM (APPROVED 2026-12-05) — `specs/0010-crm.md` — **Verified**
+- **OQ-003, 004, 007, 008, 010, 011** — RESOLVED (aprobados 2026-12-05) — `specs/OPEN-QUESTIONS.md` — **Verified**
 
 ## Evidencias (estado de verificación)
 
-- Mapa de secciones de `AGENTS.md` contrastado con rutas y manifiestos del repo — **Verified**
-- `pnpm install` correcto — **Pending** (reportado; no reproducido aquí)
-- `typecheck` correcto — **Pending** (reportado; no reproducido aquí)
-- `lint` correcto con `--max-warnings 0` — **Pending** (reportado; no reproducido aquí)
-- `pnpm test`: 17 ficheros, 219 pasados, 1 omitido — **Pending** (reportado; no reproducido aquí)
-- `rls-check` **no ejecutado**: requiere `DATABASE_URL` — **Unknown**
+- Mapa de secciones de `AGENTS.md` contrastado con rutas y manifiestos del repo — **Verified** (2026-07, sin re-verificar hoy)
+- `pnpm typecheck` (`tsc -b`) en HEAD `39297e4`: OK — **Verified**
+- `pnpm lint` (`eslint . --max-warnings 0`) en HEAD `39297e4`: OK — **Verified**
+- `pnpm test` en HEAD `39297e4`: 27 ficheros, 376 pasados, 1 omitido, 7 todo — **Verified**
+- `rls-check` **no ejecutado**: requiere `DATABASE_URL`, que no está definida en esta sesión — **Unknown**
+- `pnpm verify` completo en HEAD: **Pending** (falta `rls-check`)
 
 ## Bloqueos
 
 - **Auth en modo demo:** la protección real llega con T-0105 / T-1053 — **Verified**
-- **Entradas de nav con `requiredPermission: null`:** **19** de 33 (en `packages/modules/src/manifests/*.ts`). El dato reportado decía 15; el recuento del repo es 19 — **Verified** (discrepancia)
-- **Entradas de nav con scaffold (ComingSoon):** 25 de 33; las 8 restantes son reales (Dashboard, Tickets, Copilot, Workflows, Marketplace, AI Agents, Audit, Documents) — **Verified**
-- **Spec de CRM:** `specs/0010-crm.md` APROBADA por el propietario (2026-12-05) con las recomendaciones de OQ-003..OQ-011 — **Verified** (docs). Código CRM no iniciado — **Pending**.
+- **Migración 013 (CRM) no aplicada:** bloquea la semilla demo (tarea 5) y la verificación real de CRM — **Verified** (no aplicada en repo) · **Pending** (estado en BD)
+- **OQ-012 OPEN:** `input.tenantSlug` no está ligado al tenant del contexto en los procedimientos tRPC. Riesgo P0 latente cuando llegue T-0105 — **Verified** (OPEN) · **Pending** (riesgo P0)
+- **OQ-013 OPEN:** el `errorFormatter` de tRPC no sanea los mensajes de `INTERNAL_SERVER_ERROR`; también impide que `cause.field` llegue al formulario CRM (§8, seguimiento d) — **Verified** (OPEN)
+- **OQ-005 pendiente:** plazo de retención de datos CRM (decisión del CTO) — **Verified** (pendiente en OQ)
+- **OQ-006 pendiente:** rol por defecto con `crm.record.manage` — **Verified** (pendiente en OQ)
+- **Seguimientos de backend CRM fuera de alcance:** (a) nombre de cuenta por lote, (b) filtro `contactId` en `listDeals`, (c) búsqueda de cuentas en selects, (d) `cause.field` vía `errorFormatter` (OQ-013) — **Verified** (`specs/0010-crm.md` §8)
 
 ## Siguiente paso
 
-1. **CTO:** decidir si arranca T-1053 y aprobar la revisión de seguridad de auth antes de tocar `getSession()`.
-2. **CRM:** pendiente de decisión explícita para empezar código/migraciones (requiere autorización separada para cambios en BD); pendientes de OQ-005 (plazo de retención) y OQ-006 (rol por defecto).
-3. **Antes de cualquier merge:** ejecutar `pnpm verify` completo, incluido `rls-check` con `DATABASE_URL` — **Pending**.
+1. **Propietario:** decidir (a) aplicar la migración 013 en una branch de Supabase, no en `main`; (b) aprobar Playwright como dependencia de desarrollo y un job de CI separado (OQ-009).
+2. **CTO:** decidir si arranca T-1053 y aprobar la revisión de seguridad de auth antes de tocar `getSession()`.
+3. **CTO:** resolver OQ-005 (plazo de retención) y OQ-006 (rol por defecto); decidir OQ-012 y OQ-013.
+4. **Antes de cualquier merge:** ejecutar `pnpm verify` completo, incluido `rls-check` con `DATABASE_URL` — **Pending**.
