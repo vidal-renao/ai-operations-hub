@@ -32,3 +32,54 @@
 - Recommendation: <your pick + one-line why>
 - Status: OPEN
 ```
+
+---
+
+## OQ-003 — CRM: etapas del pipeline fijas o configurables
+- Context: `specs/0010-crm.md` (DRAFT), FR-CRM-07. El MVP propone un enum cerrado (`lead`, `qualified`, `proposal`, `negotiation`, `won`, `lost`). La regla "configuración sobre personalización" sugiere que las industrias podrían necesitar etapas distintas.
+- Question: ¿Las etapas son un enum global fijo o se configuran por tenant/plantilla de industria?
+- Options: A) Enum global fijo en código + `CHECK` en DB. B) Etapas definidas en `config/industry.templates.json` y validadas por Zod/config (sin tabla). C) Tabla `crm_pipeline_stage` por tenant, editable.
+- Recommendation: A para el MVP (menor riesgo, sin ramas por industria); migrar a B cuando exista un caso real, evitando abstracción prematura.
+- Status: OPEN
+
+## OQ-004 — CRM: modelo de importe y moneda de los deals
+- Context: `specs/0010-crm.md` (DRAFT), FR-CRM-08 y FR-CRM-04 AC2. Mercado objetivo con CHF/EUR/USD; los totales por cuenta no pueden sumar monedas distintas sin conversión.
+- Question: ¿Cómo se almacena y se agrega el importe?
+- Options: A) `amount numeric(14,2)` + `currency` ISO 4217 por deal; totales agrupados por moneda, sin conversión. B) Una moneda por tenant (`organization`), sin campo por deal. C) Importe en céntimos (`bigint`) + moneda, con conversión futura.
+- Recommendation: A (flexible y sin conversión que exigiría tipos de cambio); revisar C si aparecen problemas de redondeo.
+- Status: OPEN
+
+## OQ-005 — CRM: borrado, retención y supresión de datos personales
+- Context: `specs/0010-crm.md` (DRAFT), secciones 1.2 y 2. Los contactos contienen PII (nombre, email, teléfono). El MVP no incluye borrado; no hay política de retención ni de derecho de supresión (nDSG/GDPR), y el `audit_log` es inmutable (no admite UPDATE/DELETE).
+- Question: ¿Cómo se gestiona el borrado y la supresión sin romper la inmutabilidad de la auditoría?
+- Options: A) Sin borrado en el MVP; supresión manual por operaciones. B) Soft delete (`deleted_at`) con filtro en repositorios y purga posterior. C) Borrado duro + anonimización de contactos (campos PII nulos) y `audit_log` sin PII en claro (marcador `[redacted]`).
+- Recommendation: C para contactos, con retención documentada en un ADR; mantener A solo mientras no haya clientes reales. Requiere decidir el plazo de retención.
+- Status: OPEN
+
+## OQ-006 — CRM: granularidad de permisos y propiedad de registros
+- Context: `specs/0010-crm.md` (DRAFT), FR-CRM-11 y sección 6. `config/rbac.json` solo define `crm.record.view` y `crm.record.manage`. El rol `Agent` tiene solo `view`; `Admin` tiene `crm.*`. El campo `owner_id` de deal existe pero no condiciona el acceso.
+- Question: ¿Basta con view/manage por módulo, o se necesitan permisos separados (create/edit/delete) y acceso por propietario?
+- Options: A) Mantener view/manage; `owner_id` solo informativo. B) Dividir en `crm.record.create/edit/delete` (cambio en `rbac.json` + roles). C) Añadir permisos por registro (solo el propietario o roles superiores edita).
+- Recommendation: A para el MVP; documentar B/C como evolución. Confirmar además qué rol por defecto (aparte de Admin) recibe `crm.record.manage`.
+- Status: OPEN
+
+## OQ-007 — CRM: vínculo entre tickets ITSM y contactos CRM
+- Context: `specs/0003-data-model.md` indica `itsm_ticket *─1 crm_contact (client)` y `client_id` en `itsm_ticket`, pero el esquema ITSM implementado no tiene `client_id`. `specs/0010-crm.md` lo deja fuera de alcance.
+- Question: ¿Se implementa el vínculo en este hito, en otro posterior, o se corrige el spec de datos?
+- Options: A) Fuera del MVP CRM; corregir 0003 para marcar `client_id` como futuro. B) Añadir `client_id` nullable (fk `crm_contact`) a `itsm_ticket` en una tarea separada tras el CRM. C) Incluirlo en este spec.
+- Recommendation: B tras completar el CRM, evitando acoplar ITSM con un módulo opcional (los tenants sin CRM no tendrían el dato).
+- Status: OPEN
+
+## OQ-008 — CRM: unicidad y deduplicación de contactos por email
+- Context: `specs/0010-crm.md` (DRAFT), sección 5. El MVP permite emails duplicados dentro del tenant; la deduplicación/fusión está fuera de alcance.
+- Question: ¿Se impone unicidad de email por tenant?
+- Options: A) Sin restricción (duplicados permitidos). B) Índice único parcial `(tenant_id, lower(email))` donde email no sea nulo. C) Aviso no bloqueante en la UI al detectar un posible duplicado.
+- Recommendation: C para el MVP (no bloquea casos legítimos como un correo compartido) y valorar B cuando exista importación.
+- Status: OPEN
+
+## OQ-009 — CRM: herramienta de pruebas E2E
+- Context: `specs/0010-crm.md` (DRAFT), sección 7. El spec exige Playwright E2E, pero no hay Playwright instalado en el repo y `pnpm verify` no ejecuta E2E (typecheck + eslint + vitest + `rls-check`).
+- Question: ¿Se introduce Playwright como dependencia y job de CI, y se incluye en `pnpm verify`?
+- Options: A) Añadir Playwright (devDependency en `apps/web`) con un job de CI separado y semilla de dos tenants. B) Mantener solo vitest + pruebas de integración y marcar el E2E como manual. C) Otra herramienta ya aprobada por el CTO.
+- Recommendation: A en un job de CI independiente, sin bloquear `pnpm verify` local; requiere tarea propia y entorno con `DATABASE_URL`.
+- Status: OPEN

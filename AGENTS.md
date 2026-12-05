@@ -31,7 +31,7 @@ SPEC  →  PLAN  →  TASKS  →  IMPLEMENT  →  VERIFY  →  CHECK OFF
 
 Architecture-level decisions are recorded as ADRs in `specs/adr/` (e.g. ADR-001 = the queue pivot).
 
-## Section map — what is real vs scaffolding (as of 2026-07-07, HEAD 2de8c28)
+## Section map — what is real vs scaffolding (as of 2026-12-05, HEAD f738960)
 
 The dynamic menu (`resolveNavigation`) is complete, but most destinations are not built yet. Know
 what exists before you touch it:
@@ -39,15 +39,17 @@ what exists before you touch it:
 | Area | Route | State |
 |---|---|---|
 | Access gate | `/gate` | ✅ real — demo-mode protection until SSO (T-0105) |
-| Dashboard | `/app/[tenant]/dashboard` | ⚠️ stub (M2-era) — being replaced (T-0906) |
+| Dashboard | `/app/[tenant]/dashboard` | ✅ real — live metrics |
 | ITSM Tickets | `/app/[tenant]/itsm/tickets` (+`/new`, `/[id]`) | ✅ real — the reference module |
-| ITSM Assets | `/app/[tenant]/itsm/assets` | ❌ not built (entity exists) |
+| ITSM Assets | `/app/[tenant]/itsm/assets` | ❌ scaffold (catch-all ComingSoon; entity exists) |
 | Copilot | `/app/[tenant]/ai/copilot` | ✅ real — streaming, grounded |
 | Workflows | `/app/[tenant]/ai/workflows` (+`/[id]`) | ✅ real — builder + runs (Postgres queue) |
-| AI Agents | `/app/[tenant]/ai/agents` | ❌ not built — this is **M6** |
+| AI Agents | `/app/[tenant]/ai/agents` (+`/new`, `/[agentId]`) | ✅ real — M6a |
 | Marketplace | `/app/[tenant]/marketplace` | ✅ real — activate/deactivate modules |
-| Admin (Users/Audit/Settings) | `/app/[tenant]/admin/*` | ❌ not built (Audit UI = T-0905, rest = M7) |
-| CRM / Documents / Knowledge / Finance / Hotel / Legal / HR / ERP / Logistics / Projects / Procurement / Analytics | various | ❌ manifest + nav entry only, **0 pages** |
+| Admin: Audit | `/app/[tenant]/admin/audit` | ✅ real — read-only, tenant-scoped |
+| Admin: Users & Settings | `/app/[tenant]/admin/*` | ❌ scaffold (catch-all ComingSoon) |
+| Documents | `/app/[tenant]/documents` | ✅ real — M6b |
+| CRM / Knowledge / Finance / Hotel / Legal / HR / ERP / Logistics / Projects / Procurement / Analytics | various | ❌ scaffold via catch-all ComingSoon — nav entries only, no real pages |
 
 **Rule for this wave (0006):** a nav entry a seeded tenant can see must never 404 — ship the page,
 ship a "coming soon" scaffold, or gate the entry out.
