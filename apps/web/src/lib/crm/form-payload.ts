@@ -29,45 +29,63 @@ export const DEAL_FIELDS = ['title', 'accountId', 'contactId', 'amount', 'curren
 const orNull = (v: string): string | null => (v.trim() === '' ? null : v.trim());
 
 /** Empty required text reaches Zod as '' (-> too_small -> "required"), never as undefined. */
-function run<S extends z.ZodTypeAny>(schema: S, raw: unknown, fields: readonly string[]): PayloadResult<z.infer<S>> {
+function run<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, raw: unknown, fields: readonly string[]): PayloadResult<T> {
   const parsed = schema.safeParse(raw);
-  if (parsed.success) return { ok: true, data: parsed.data as z.infer<S> };
+  if (parsed.success) return { ok: true, data: parsed.data };
   return { ok: false, errors: issuesToFieldErrors(parsed.error.issues, fields).fields };
 }
 
-export function accountPayload(
-  v: AccountFormValues, tenantSlug: string, id?: string,
-): PayloadResult<z.infer<typeof CreateAccountInput> | z.infer<typeof UpdateAccountInput>> {
-  const raw = {
-    tenantSlug, ...(id === undefined ? {} : { id }),
-    name: v.name, industry: orNull(v.industry), website: orNull(v.website),
+type CreateAccount = z.infer<typeof CreateAccountInput>;
+type UpdateAccount = z.infer<typeof UpdateAccountInput>;
+type CreateContact = z.infer<typeof CreateContactInput>;
+type UpdateContact = z.infer<typeof UpdateContactInput>;
+type CreateDeal = z.infer<typeof CreateDealInput>;
+type UpdateDeal = z.infer<typeof UpdateDealInput>;
+
+// Separate create / update builders: each returns its exact payload type, so callers feed the
+// matching mutation without any `as` narrowing.
+
+function accountRaw(v: AccountFormValues, tenantSlug: string): Record<string, unknown> {
+  return {
+    tenantSlug, name: v.name, industry: orNull(v.industry), website: orNull(v.website),
     phone: orNull(v.phone), notes: orNull(v.notes),
   };
-  return run(id === undefined ? CreateAccountInput : UpdateAccountInput, raw, ACCOUNT_FIELDS);
+}
+export function createAccountPayload(v: AccountFormValues, tenantSlug: string): PayloadResult<CreateAccount> {
+  return run(CreateAccountInput, accountRaw(v, tenantSlug), ACCOUNT_FIELDS);
+}
+export function updateAccountPayload(v: AccountFormValues, tenantSlug: string, id: string): PayloadResult<UpdateAccount> {
+  return run(UpdateAccountInput, { ...accountRaw(v, tenantSlug), id }, ACCOUNT_FIELDS);
 }
 
-export function contactPayload(
-  v: ContactFormValues, tenantSlug: string, id?: string,
-): PayloadResult<z.infer<typeof CreateContactInput> | z.infer<typeof UpdateContactInput>> {
-  const raw = {
-    tenantSlug, ...(id === undefined ? {} : { id }),
-    firstName: v.firstName, lastName: v.lastName, email: orNull(v.email),
+function contactRaw(v: ContactFormValues, tenantSlug: string): Record<string, unknown> {
+  return {
+    tenantSlug, firstName: v.firstName, lastName: v.lastName, email: orNull(v.email),
     phone: orNull(v.phone), jobTitle: orNull(v.jobTitle), accountId: orNull(v.accountId),
   };
-  return run(id === undefined ? CreateContactInput : UpdateContactInput, raw, CONTACT_FIELDS);
+}
+export function createContactPayload(v: ContactFormValues, tenantSlug: string): PayloadResult<CreateContact> {
+  return run(CreateContactInput, contactRaw(v, tenantSlug), CONTACT_FIELDS);
+}
+export function updateContactPayload(v: ContactFormValues, tenantSlug: string, id: string): PayloadResult<UpdateContact> {
+  return run(UpdateContactInput, { ...contactRaw(v, tenantSlug), id }, CONTACT_FIELDS);
 }
 
 /** The deal form never sends `stage`: creation defaults to `lead`; stage editing is task 4 (FR-CRM-07). */
-export function dealPayload(
-  v: DealFormValues, tenantSlug: string, id?: string,
-): PayloadResult<z.infer<typeof CreateDealInput> | z.infer<typeof UpdateDealInput>> {
-  const raw = {
-    tenantSlug, ...(id === undefined ? {} : { id }),
-    title: v.title, accountId: v.accountId, contactId: orNull(v.contactId),
+function dealRaw(v: DealFormValues, tenantSlug: string): Record<string, unknown> {
+  return {
+    tenantSlug, title: v.title, accountId: v.accountId, contactId: orNull(v.contactId),
     amount: v.amount, currency: v.currency, expectedCloseDate: orNull(v.expectedCloseDate),
   };
-  const result = run(id === undefined ? CreateDealInput : UpdateDealInput, raw, DEAL_FIELDS);
-  // The amount regex reports '' as malformed; to the user an empty amount is "required".
+}
+/** The amount regex reports '' as malformed; to the user an empty amount is "required". */
+function emptyAmountIsRequired<T>(result: PayloadResult<T>, v: DealFormValues): PayloadResult<T> {
   if (!result.ok && v.amount.trim() === '') result.errors['amount'] = 'required';
   return result;
+}
+export function createDealPayload(v: DealFormValues, tenantSlug: string): PayloadResult<CreateDeal> {
+  return emptyAmountIsRequired(run(CreateDealInput, dealRaw(v, tenantSlug), DEAL_FIELDS), v);
+}
+export function updateDealPayload(v: DealFormValues, tenantSlug: string, id: string): PayloadResult<UpdateDeal> {
+  return emptyAmountIsRequired(run(UpdateDealInput, { ...dealRaw(v, tenantSlug), id }, DEAL_FIELDS), v);
 }

@@ -114,6 +114,7 @@
 - Options: A) Middleware que rechaza `input.tenantSlug !== ctx.tenantSlug`. B) Derivar el tenant solo de `ctx` y eliminar `tenantSlug` de los inputs.
 - Recommendation: B.
 - Status: OPEN
+- Nota (auditoría de pantallas CRM): la opción A rompería las mutaciones CRM desde el navegador, porque `ctx.tenantSlug` llega vacío en el cliente (el contexto solo se rellena en el caller en proceso del servidor); el middleware rechazaría toda mutación legítima. Se prefiere B, atada a T-0105 (cuando exista sesión real, el tenant se deriva de `ctx`).
 
 ---
 

@@ -7,7 +7,7 @@ import { formatDate, formatMoney } from '@/lib/crm/format';
 import { isUuid } from '@/lib/crm/list-params';
 import { BULK_PAGE_SIZE, fetchAll, getCrmAccess, loadAccountOptions, orNotFound, orNull } from '@/lib/crm/server';
 import { ContactForm } from '@/components/crm/contact-form';
-import { BackLink, DetailList, ForbiddenNotice, LINK, StageBadge, TH, TruncatedNote } from '@/components/crm/ui';
+import { BackLink, DetailList, ForbiddenNotice, LINK, StageBadge, TH, TruncatedNote, truncatedHint } from '@/components/crm/ui';
 
 interface Props { params: Promise<{ tenantSlug: string; contactId: string }> }
 
@@ -51,7 +51,7 @@ export default async function ContactDetailPage({ params }: Props): Promise<Reac
           <p className="text-hub-slate-600">{t('contacts.detail.deals_empty')}</p>
         ) : (
           <div className="rounded-lg border border-hub-slate-200 overflow-x-auto shadow-card">
-            <table className="w-full text-body">
+            <table className="w-full text-body" aria-describedby={allDeals.truncated ? 'con-deals-note' : undefined}>
               <caption className="sr-only">{t('contacts.detail.deals')}</caption>
               <thead className="bg-hub-slate-100 text-hub-slate-600 text-small uppercase tracking-wide">
                 <tr>
@@ -76,14 +76,15 @@ export default async function ContactDetailPage({ params }: Props): Promise<Reac
             </table>
           </div>
         )}
-        {allDeals.truncated && <TruncatedNote messages={messages} count={allDeals.items.length} />}
+        {allDeals.truncated && <TruncatedNote messages={messages} count={allDeals.items.length} id="con-deals-note" />}
       </section>
 
       {accounts && (
         <section aria-labelledby="con-edit" className="mt-10 max-w-2xl">
           <h2 id="con-edit" className="text-subhead font-semibold text-ink mb-4">{t('contacts.detail.edit')}</h2>
           <TrpcProvider>
-            <ContactForm tenantSlug={tenantSlug} messages={messages} accountOptions={accounts.options} contact={{
+            <ContactForm tenantSlug={tenantSlug} messages={messages} accountOptions={accounts.options}
+              accountHint={truncatedHint(messages, accounts.truncated, accounts.options.length)} contact={{
               id: contact.id, firstName: contact.firstName, lastName: contact.lastName,
               email: contact.email ?? '', phone: contact.phone ?? '', jobTitle: contact.jobTitle ?? '',
               accountId: contact.accountId ?? '',

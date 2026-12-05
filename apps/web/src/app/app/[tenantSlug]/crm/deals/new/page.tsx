@@ -6,7 +6,7 @@ import { isUuid } from '@/lib/crm/list-params';
 import type { RawSearchParams } from '@/lib/crm/list-params';
 import { getCrmAccess, loadAccountOptions, loadContactOptions } from '@/lib/crm/server';
 import { DealForm } from '@/components/crm/deal-form';
-import { BackLink, ForbiddenNotice, LINK } from '@/components/crm/ui';
+import { BackLink, ForbiddenNotice, LINK, truncatedHint } from '@/components/crm/ui';
 
 interface Props {
   params: Promise<{ tenantSlug: string }>;
@@ -39,6 +39,8 @@ export default async function NewDealPage({ params, searchParams }: Props): Prom
       ) : (
         <TrpcProvider>
           <DealForm tenantSlug={tenantSlug} messages={messages} accountOptions={accounts.options} contactOptions={contacts.options}
+            accountHint={truncatedHint(messages, accounts.truncated, accounts.options.length)}
+            contactHint={truncatedHint(messages, contacts.truncated, contacts.options.length)}
             {...(defaultAccountId === undefined ? {} : { defaultAccountId })} />
         </TrpcProvider>
       )}

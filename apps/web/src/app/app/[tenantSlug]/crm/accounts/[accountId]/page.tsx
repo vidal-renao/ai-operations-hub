@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { getMessages } from '@/lib/i18n';
 import { msg } from '@/lib/i18n-client';
 import { TrpcProvider } from '@/lib/trpc/provider';
-import { formatDate, formatMoney, sumOpenDealsByCurrency } from '@/lib/crm/format';
+import { fill, formatDate, formatMoney, sumOpenDealsByCurrency } from '@/lib/crm/format';
 import { isUuid } from '@/lib/crm/list-params';
 import { BULK_PAGE_SIZE, fetchAll, getCrmAccess, orNotFound } from '@/lib/crm/server';
 import { AccountForm } from '@/components/crm/account-form';
@@ -42,11 +42,14 @@ export default async function AccountDetailPage({ params }: Props): Promise<Reac
         { label: t('accounts.fields.phone'), value: account.phone ?? t('common.none') },
         { label: t('accounts.fields.created'), value: account.createdAt.toLocaleDateString(locale) },
         { label: t('accounts.fields.notes'), value: account.notes ?? t('common.none') },
-        { label: t('accounts.detail.open_total'), value: openTotals.length === 0
+        { label: t('accounts.detail.open_total'), value: openTotals.length === 0 && !deals.truncated
             ? t('accounts.detail.open_total_none')
-            : <ul>{openTotals.map((s) => <li key={s.currency}>{formatMoney(s.amount, s.currency, locale)}</li>)}</ul> },
+            : <>
+                {deals.truncated && <span className="block text-small text-hub-slate-600">{fill(t('accounts.detail.open_total_partial'), { count: deals.items.length })}</span>}
+                <ul>{openTotals.map((s) => <li key={s.currency}>{formatMoney(s.amount, s.currency, locale)}</li>)}</ul>
+              </> },
       ]} />
-      {deals.truncated && <TruncatedNote messages={messages} count={deals.items.length} />}
+      {deals.truncated && <TruncatedNote messages={messages} count={deals.items.length} id="acc-deals-note" totals />}
 
       <section aria-labelledby="acc-contacts" className="mt-10">
         <h2 id="acc-contacts" className="text-subhead font-semibold text-ink mb-3">{t('accounts.detail.contacts')} ({contacts.items.length})</h2>
@@ -54,7 +57,7 @@ export default async function AccountDetailPage({ params }: Props): Promise<Reac
           <p className="text-hub-slate-600">{t('accounts.detail.contacts_empty')}</p>
         ) : (
           <div className="rounded-lg border border-hub-slate-200 overflow-x-auto shadow-card">
-            <table className="w-full text-body">
+            <table className="w-full text-body" aria-describedby={contacts.truncated ? 'acc-contacts-note' : undefined}>
               <caption className="sr-only">{t('accounts.detail.contacts')}</caption>
               <thead className="bg-hub-slate-100 text-hub-slate-600 text-small uppercase tracking-wide">
                 <tr>
@@ -77,7 +80,7 @@ export default async function AccountDetailPage({ params }: Props): Promise<Reac
             </table>
           </div>
         )}
-        {contacts.truncated && <TruncatedNote messages={messages} count={contacts.items.length} />}
+        {contacts.truncated && <TruncatedNote messages={messages} count={contacts.items.length} id="acc-contacts-note" />}
       </section>
 
       <section aria-labelledby="acc-deals" className="mt-10">
@@ -86,7 +89,7 @@ export default async function AccountDetailPage({ params }: Props): Promise<Reac
           <p className="text-hub-slate-600">{t('accounts.detail.deals_empty')}</p>
         ) : (
           <div className="rounded-lg border border-hub-slate-200 overflow-x-auto shadow-card">
-            <table className="w-full text-body">
+            <table className="w-full text-body" aria-describedby={deals.truncated ? 'acc-deals-note' : undefined}>
               <caption className="sr-only">{t('accounts.detail.deals')}</caption>
               <thead className="bg-hub-slate-100 text-hub-slate-600 text-small uppercase tracking-wide">
                 <tr>

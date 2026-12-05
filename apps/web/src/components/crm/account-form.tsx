@@ -6,7 +6,7 @@ import { useMutation } from '@tanstack/react-query';
 import { trpc } from '@/lib/trpc/client';
 import { msg } from '@/lib/i18n-client';
 import { mapMutationError } from '@/lib/crm/form-errors';
-import { accountPayload, ACCOUNT_FIELDS } from '@/lib/crm/form-payload';
+import { createAccountPayload, updateAccountPayload, ACCOUNT_FIELDS } from '@/lib/crm/form-payload';
 import type { AccountFormValues } from '@/lib/crm/form-payload';
 import { CrmFormShell, TextAreaField, TextField, fieldError, useCrmErrors } from './fields';
 
@@ -43,10 +43,15 @@ export function AccountForm({ tenantSlug, messages, account }: Props): React.Rea
 
   function submit(): void {
     clear(); setSaved(false);
-    const r = accountPayload(values, tenantSlug, account?.id);
-    if (!r.ok) { setErrors({ fields: r.errors }); return; }
-    if (account === undefined) createM.mutate(r.data as Parameters<typeof createM.mutate>[0]);
-    else updateM.mutate(r.data as Parameters<typeof updateM.mutate>[0]);
+    if (account === undefined) {
+      const r = createAccountPayload(values, tenantSlug);
+      if (!r.ok) { setErrors({ fields: r.errors }); return; }
+      createM.mutate(r.data);
+    } else {
+      const r = updateAccountPayload(values, tenantSlug, account.id);
+      if (!r.ok) { setErrors({ fields: r.errors }); return; }
+      updateM.mutate(r.data);
+    }
   }
 
   return (
@@ -54,11 +59,11 @@ export function AccountForm({ tenantSlug, messages, account }: Props): React.Rea
       messages={messages} errors={errors} errorToken={token} saved={saved}
       pending={createM.isPending || updateM.isPending}
       submitLabel={t(account ? 'accounts.form.submit_update' : 'accounts.form.submit_create')}
-      onSubmit={submit} onCancel={() => router.back()}
+      onSubmit={submit} cancelHref={account ? `${base}/${account.id}` : base}
     >
       <TextField id="acc-name" label={t('accounts.fields.name')} required maxLength={200} value={values.name} onChange={set('name')} error={err('name')} />
       <TextField id="acc-industry" label={t('accounts.fields.industry')} maxLength={120} value={values.industry} onChange={set('industry')} error={err('industry')} />
-      <TextField id="acc-website" label={t('accounts.fields.website')} type="url" autoComplete="url" value={values.website} onChange={set('website')} error={err('website')} hint="https://" />
+      <TextField id="acc-website" label={t('accounts.fields.website')} type="url" autoComplete="url" value={values.website} onChange={set('website')} error={err('website')} hint={t('common.url_hint')} />
       <TextField id="acc-phone" label={t('accounts.fields.phone')} type="tel" autoComplete="tel" maxLength={40} value={values.phone} onChange={set('phone')} error={err('phone')} />
       <TextAreaField id="acc-notes" label={t('accounts.fields.notes')} maxLength={10000} value={values.notes} onChange={set('notes')} error={err('notes')} />
     </CrmFormShell>

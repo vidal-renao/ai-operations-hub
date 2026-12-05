@@ -65,3 +65,12 @@ describe('i18n key parity (NFR-CRM-04)', () => {
     }
   });
 });
+
+describe('crm i18n keys added for the audit fixes', () => {
+  it.each(['crm.error.title', 'crm.error.body', 'crm.error.retry', 'crm.common.truncated_totals', 'crm.common.url_hint', 'crm.accounts.detail.open_total_partial', 'crm.common.forbidden_title'])(
+    '%s exists in both locales', (k) => {
+      expect(typeof get(en, k), k).toBe('string');
+      expect(typeof get(es, k), k).toBe('string');
+    },
+  );
+});

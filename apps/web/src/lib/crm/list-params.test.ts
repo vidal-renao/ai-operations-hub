@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseListParams, listHref, totalPages } from './list-params.js';
+import { parseListParams, listHref, totalPages, outOfRangeRedirectPage } from './list-params.js';
 
 const ACC = '00000000-0000-4000-8000-0000000000a1';
 
@@ -54,5 +54,31 @@ describe('totalPages', () => {
     expect(totalPages(0, 25)).toBe(1);
     expect(totalPages(25, 25)).toBe(1);
     expect(totalPages(26, 25)).toBe(2);
+  });
+});
+
+describe('outOfRangeRedirectPage (F1: ?page=50 beyond the last page)', () => {
+  it('redirects to the last valid page when items are empty but total > 0', () => {
+    expect(outOfRangeRedirectPage({ page: 50, pageSize: 25, total: 60, itemCount: 0 })).toBe(3);
+  });
+
+  it('does not redirect when the page has items', () => {
+    expect(outOfRangeRedirectPage({ page: 3, pageSize: 25, total: 60, itemCount: 10 })).toBeNull();
+  });
+
+  it('does not redirect page 1 with total 0 (genuinely empty list)', () => {
+    expect(outOfRangeRedirectPage({ page: 1, pageSize: 25, total: 0, itemCount: 0 })).toBeNull();
+  });
+
+  it('does not redirect page > 1 when total is 0 (nothing valid to go to; empty state)', () => {
+    expect(outOfRangeRedirectPage({ page: 5, pageSize: 25, total: 0, itemCount: 0 })).toBeNull();
+  });
+
+  it('never targets the current page (no redirect loop)', () => {
+    expect(outOfRangeRedirectPage({ page: 1, pageSize: 25, total: 5, itemCount: 0 })).toBeNull();
+  });
+
+  it('clamps exactly at the boundary', () => {
+    expect(outOfRangeRedirectPage({ page: 3, pageSize: 25, total: 50, itemCount: 0 })).toBe(2);
   });
 });

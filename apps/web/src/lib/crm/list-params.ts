@@ -58,3 +58,17 @@ export function listHref(path: string, params: ListParams, overrides: Partial<Li
 export function totalPages(total: number, pageSize: number): number {
   return Math.max(1, Math.ceil(total / pageSize));
 }
+
+/**
+ * Out-of-range pagination (e.g. `?page=50` on a 3-page list): when the requested page is empty
+ * although records exist, returns the last valid page to redirect to; otherwise `null`.
+ * Never returns the current page, so it cannot cause a redirect loop.
+ */
+export function outOfRangeRedirectPage(
+  args: { page: number; pageSize: number; total: number; itemCount: number },
+): number | null {
+  const { page, pageSize, total, itemCount } = args;
+  if (itemCount > 0 || total <= 0) return null;
+  const last = totalPages(total, pageSize);
+  return last === page ? null : last;
+}

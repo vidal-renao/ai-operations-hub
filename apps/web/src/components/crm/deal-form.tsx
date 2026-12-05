@@ -6,7 +6,7 @@ import { useMutation } from '@tanstack/react-query';
 import { trpc } from '@/lib/trpc/client';
 import { msg } from '@/lib/i18n-client';
 import { mapMutationError } from '@/lib/crm/form-errors';
-import { dealPayload, DEAL_FIELDS } from '@/lib/crm/form-payload';
+import { createDealPayload, updateDealPayload, DEAL_FIELDS } from '@/lib/crm/form-payload';
 import type { DealFormValues } from '@/lib/crm/form-payload';
 import { CrmFormShell, SelectField, TextField, fieldError, useCrmErrors } from './fields';
 import type { Option } from './fields';
@@ -16,6 +16,9 @@ interface Props {
   messages: Record<string, unknown>;
   accountOptions: readonly Option[];
   contactOptions: readonly Option[];
+  /** Localized notices when the account / contact lists were truncated (bounded read). */
+  accountHint?: string | undefined;
+  contactHint?: string | undefined;
   /** Present in edit mode. */
   deal?: { id: string } & DealFormValues;
   defaultAccountId?: string;
@@ -24,7 +27,7 @@ interface Props {
 const EMPTY: DealFormValues = { title: '', accountId: '', contactId: '', amount: '0', currency: 'CHF', expectedCloseDate: '' };
 
 /** Stage is intentionally absent: new deals start at `lead`; stage editing is task 4 (FR-CRM-07). */
-export function DealForm({ tenantSlug, messages, accountOptions, contactOptions, deal, defaultAccountId }: Props): React.ReactElement {
+export function DealForm({ tenantSlug, messages, accountOptions, contactOptions, accountHint, contactHint, deal, defaultAccountId }: Props): React.ReactElement {
   const router = useRouter();
   const base = `/app/${tenantSlug}/crm/deals`;
   const [values, setValues] = useState<DealFormValues>(deal ?? { ...EMPTY, accountId: defaultAccountId ?? '' });
@@ -48,10 +51,15 @@ export function DealForm({ tenantSlug, messages, accountOptions, contactOptions,
 
   function submit(): void {
     clear(); setSaved(false);
-    const r = dealPayload(values, tenantSlug, deal?.id);
-    if (!r.ok) { setErrors({ fields: r.errors }); return; }
-    if (deal === undefined) createM.mutate(r.data as Parameters<typeof createM.mutate>[0]);
-    else updateM.mutate(r.data as Parameters<typeof updateM.mutate>[0]);
+    if (deal === undefined) {
+      const r = createDealPayload(values, tenantSlug);
+      if (!r.ok) { setErrors({ fields: r.errors }); return; }
+      createM.mutate(r.data);
+    } else {
+      const r = updateDealPayload(values, tenantSlug, deal.id);
+      if (!r.ok) { setErrors({ fields: r.errors }); return; }
+      updateM.mutate(r.data);
+    }
   }
 
   return (
@@ -59,11 +67,11 @@ export function DealForm({ tenantSlug, messages, accountOptions, contactOptions,
       messages={messages} errors={errors} errorToken={token} saved={saved}
       pending={createM.isPending || updateM.isPending}
       submitLabel={t(deal ? 'deals.form.submit_update' : 'deals.form.submit_create')}
-      onSubmit={submit} onCancel={() => router.back()}
+      onSubmit={submit} cancelHref={deal ? `${base}/${deal.id}` : base}
     >
       <TextField id="deal-title" label={t('deals.fields.title')} required maxLength={200} value={values.title} onChange={set('title')} error={err('title')} />
-      <SelectField id="deal-account" label={t('deals.fields.account')} required value={values.accountId} onChange={set('accountId')} options={accountOptions} emptyLabel={t('common.select_account')} error={err('accountId')} />
-      <SelectField id="deal-contact" label={t('deals.fields.contact')} value={values.contactId} onChange={set('contactId')} options={contactOptions} emptyLabel={t('deals.no_contact')} error={err('contactId')} />
+      <SelectField id="deal-account" label={t('deals.fields.account')} required value={values.accountId} onChange={set('accountId')} options={accountOptions} emptyLabel={t('common.select_account')} error={err('accountId')} hint={accountHint} />
+      <SelectField id="deal-contact" label={t('deals.fields.contact')} value={values.contactId} onChange={set('contactId')} options={contactOptions} emptyLabel={t('deals.no_contact')} error={err('contactId')} hint={contactHint} />
       <div className="flex gap-4 flex-wrap">
         <div className="flex-1 min-w-40">
           <TextField id="deal-amount" label={t('deals.fields.amount')} required inputMode="decimal" value={values.amount} onChange={set('amount')} error={err('amount')} hint={t('deals.form.amount_hint')} />

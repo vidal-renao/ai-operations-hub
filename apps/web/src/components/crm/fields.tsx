@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { msg } from '@/lib/i18n-client';
 import type { CrmFormErrors } from '@/lib/crm/form-errors';
 
@@ -127,12 +128,13 @@ interface ShellProps {
   saved: boolean;
   submitLabel: string;
   onSubmit: () => void;
-  onCancel: () => void;
+  /** Cancel is a plain link (list when creating, detail when editing), not history navigation. */
+  cancelHref: string;
   children: React.ReactNode;
 }
 
 /** Form chrome: error summary (role=alert), saved status (role=status), submit/cancel. */
-export function CrmFormShell({ messages, errors, errorToken, pending, saved, submitLabel, onSubmit, onCancel, children }: ShellProps): React.ReactElement {
+export function CrmFormShell({ messages, errors, errorToken, pending, saved, submitLabel, onSubmit, cancelHref, children }: ShellProps): React.ReactElement {
   const ref = useRef<HTMLFormElement>(null);
   const alertRef = useRef<HTMLDivElement>(null);
   const hasErrors = Object.keys(errors.fields).length > 0 || errors.form !== undefined;
@@ -167,12 +169,12 @@ export function CrmFormShell({ messages, errors, errorToken, pending, saved, sub
         >
           {pending ? msg(messages, 'common.saving') : submitLabel}
         </button>
-        <button
-          type="button" onClick={onCancel}
+        <Link
+          href={cancelHref}
           className={`px-5 py-2 rounded-md border border-hub-slate-300 text-hub-slate-600 text-body hover:border-ink transition-colors ${FOCUS}`}
         >
           {msg(messages, 'common.cancel')}
-        </button>
+        </Link>
       </div>
     </form>
   );

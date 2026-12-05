@@ -232,11 +232,7 @@
     "common": {
       "required_hint": "Fields marked with * are required.",
       "none": "—",
-      "edit": "Edit",
-      "details": "Details",
-      "save": "Save changes",
       "saving": "Saving…",
-      "creating": "Creating…",
       "cancel": "Cancel",
       "apply_filters": "Apply filters",
       "clear_filters": "Clear filters",
@@ -246,12 +242,13 @@
       "next": "Next",
       "page_of": "Page {page} of {pages}",
       "results": "{total} results",
-      "created": "Created",
       "truncated": "Showing only the first {count} records.",
-      "select_none": "None",
       "select_account": "Select an account",
       "table_caption_hint": "Sorted by creation date, newest first",
-      "saved": "Changes saved."
+      "saved": "Changes saved.",
+      "truncated_totals": "Totals may be incomplete: only the first {count} records were read.",
+      "url_hint": "https://",
+      "forbidden_title": "Access restricted"
     },
     "stage": {
       "lead": "Lead",
@@ -296,7 +293,8 @@
         "deals_empty": "This account has no deals.",
         "open_total": "Open deals total",
         "open_total_none": "No open deals.",
-        "edit": "Edit account"
+        "edit": "Edit account",
+        "open_total_partial": "Partial total, calculated from the first {count} deals only."
       },
       "form": {
         "submit_create": "Create account",
@@ -366,6 +364,11 @@
         "amount_hint": "Up to 2 decimals, for example 1500.50",
         "currency_hint": "ISO 4217 code, for example CHF"
       }
+    },
+    "error": {
+      "title": "This view could not load",
+      "body": "Something went wrong while loading the CRM. Your data is safe. You can try again.",
+      "retry": "Try again"
     }
   }
 }

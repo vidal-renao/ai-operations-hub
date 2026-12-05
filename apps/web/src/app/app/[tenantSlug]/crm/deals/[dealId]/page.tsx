@@ -7,7 +7,7 @@ import { formatDate, formatMoney } from '@/lib/crm/format';
 import { isUuid } from '@/lib/crm/list-params';
 import { getCrmAccess, loadAccountOptions, loadContactOptions, orNotFound, orNull } from '@/lib/crm/server';
 import { DealForm } from '@/components/crm/deal-form';
-import { BackLink, DetailList, ForbiddenNotice, LINK, StageBadge } from '@/components/crm/ui';
+import { BackLink, DetailList, ForbiddenNotice, LINK, StageBadge, truncatedHint } from '@/components/crm/ui';
 
 interface Props { params: Promise<{ tenantSlug: string; dealId: string }> }
 
@@ -53,7 +53,9 @@ export default async function DealDetailPage({ params }: Props): Promise<React.R
         <section aria-labelledby="deal-edit" className="mt-10 max-w-2xl">
           <h2 id="deal-edit" className="text-subhead font-semibold text-ink mb-4">{t('deals.detail.edit')}</h2>
           <TrpcProvider>
-            <DealForm tenantSlug={tenantSlug} messages={messages} accountOptions={options[0].options} contactOptions={options[1].options} deal={{
+            <DealForm tenantSlug={tenantSlug} messages={messages} accountOptions={options[0].options} contactOptions={options[1].options}
+              accountHint={truncatedHint(messages, options[0].truncated, options[0].options.length)}
+              contactHint={truncatedHint(messages, options[1].truncated, options[1].options.length)} deal={{
               id: deal.id, title: deal.title, accountId: deal.accountId, contactId: deal.contactId ?? '',
               amount: deal.amount, currency: deal.currency, expectedCloseDate: deal.expectedCloseDate ?? '',
             }} />

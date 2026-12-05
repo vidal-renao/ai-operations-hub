@@ -1,8 +1,9 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { getMessages } from '@/lib/i18n';
 import { msg } from '@/lib/i18n-client';
 import { formatDate, formatMoney } from '@/lib/crm/format';
-import { parseListParams, listHref } from '@/lib/crm/list-params';
+import { parseListParams, listHref, outOfRangeRedirectPage } from '@/lib/crm/list-params';
 import type { RawSearchParams } from '@/lib/crm/list-params';
 import { DEAL_STAGES } from '@/lib/crm/schemas';
 import { getCrmAccess, loadAccountOptions } from '@/lib/crm/server';
@@ -28,6 +29,8 @@ export default async function DealListPage({ params, searchParams }: Props): Pro
     access.caller.listDeals({ tenantSlug, page: query.page, stage: query.stage, accountId: query.accountId }),
     loadAccountOptions(access.caller, tenantSlug),
   ]);
+  const lastPage = outOfRangeRedirectPage({ page: query.page, pageSize: res.pageSize, total: res.total, itemCount: res.items.length });
+  if (lastPage !== null) redirect(listHref(base, query, { page: lastPage }));
   const accountName = new Map(accounts.options.map((o) => [o.value, o.label]));
   const filtered = query.stage !== undefined || query.accountId !== undefined;
 
@@ -48,7 +51,8 @@ export default async function DealListPage({ params, searchParams }: Props): Pro
         </div>
         <div>
           <label htmlFor="f-account" className="block text-small font-medium text-hub-slate-600 mb-1">{t('deals.filter_account')}</label>
-          <select id="f-account" name="accountId" defaultValue={query.accountId ?? ''} className={INPUT}>
+          <select id="f-account" name="accountId" defaultValue={query.accountId ?? ''} className={INPUT}
+            aria-describedby={accounts.truncated ? 'f-account-note' : undefined}>
             <option value="">{t('deals.all_accounts')}</option>
             {accounts.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
@@ -56,7 +60,7 @@ export default async function DealListPage({ params, searchParams }: Props): Pro
         <button type="submit" className={`${BUTTON_PRIMARY} border-0 cursor-pointer`}>{t('common.apply_filters')}</button>
         {filtered && <Link href={base} className={BUTTON_SECONDARY}>{t('common.clear_filters')}</Link>}
       </form>
-      {accounts.truncated && <TruncatedNote messages={messages} count={accounts.options.length} />}
+      {accounts.truncated && <TruncatedNote messages={messages} count={accounts.options.length} id="f-account-note" />}
 
       {res.total === 0 ? (
         <p className="text-hub-slate-600 py-16 text-center">{filtered ? t('deals.empty_filtered') : t('deals.empty')}</p>

@@ -28,9 +28,10 @@ export function StageBadge({ stage, messages }: { stage: string; messages: Messa
 export function ForbiddenNotice({ messages, manage = false }: { messages: Messages; manage?: boolean }): React.ReactElement {
   return (
     <div className="p-6 max-w-2xl">
-      <p role="alert" className="rounded-lg border border-hub-slate-200 bg-white shadow-card p-6 text-hub-slate-600">
-        {msg(messages, manage ? 'forbidden_manage' : 'forbidden')}
-      </p>
+      <div className="rounded-lg border border-hub-slate-200 bg-white shadow-card p-6">
+        <h1 className="text-h2 font-bold text-ink">{msg(messages, 'common.forbidden_title')}</h1>
+        <p className="text-hub-slate-600 mt-2">{msg(messages, manage ? 'forbidden_manage' : 'forbidden')}</p>
+      </div>
     </div>
   );
 }
@@ -43,8 +44,20 @@ export function BackLink({ href, label }: { href: string; label: string }): Reac
   );
 }
 
-export function TruncatedNote({ messages, count }: { messages: Messages; count: number }): React.ReactElement {
-  return <p className="text-small text-hub-slate-600 mt-2">{fill(msg(messages, 'common.truncated'), { count })}</p>;
+/**
+ * Notice for bounded reads (fetchAll). `id` lets the table / select it qualifies reference it via
+ * aria-describedby; `totals` is the variant for aggregates that may be incomplete.
+ */
+export function TruncatedNote({ messages, count, id, totals = false }: {
+  messages: Messages; count: number; id?: string; totals?: boolean;
+}): React.ReactElement {
+  const key = totals ? 'common.truncated_totals' : 'common.truncated';
+  return <p id={id} className="text-small text-hub-slate-600 mt-2">{fill(msg(messages, key), { count })}</p>;
+}
+
+/** Inline hint (for a select's aria-describedby text) when a bounded read was cut off. */
+export function truncatedHint(messages: Messages, truncated: boolean, count: number): string | undefined {
+  return truncated ? fill(msg(messages, 'common.truncated'), { count }) : undefined;
 }
 
 interface PaginationProps {
@@ -62,7 +75,7 @@ export function Pagination({ messages, page, pageSize, total, hrefFor }: Paginat
   return (
     <nav aria-label={msg(messages, 'common.pagination')} className="flex items-center gap-4 mt-4 text-small text-hub-slate-600">
       <span>{fill(msg(messages, 'common.results'), { total })}</span>
-      <span aria-current="page">{fill(msg(messages, 'common.page_of'), { page, pages })}</span>
+      <span>{fill(msg(messages, 'common.page_of'), { page, pages })}</span>
       {page > 1 && <Link href={hrefFor(page - 1)} rel="prev" className={cls}>{msg(messages, 'common.previous')}</Link>}
       {page < pages && <Link href={hrefFor(page + 1)} rel="next" className={cls}>{msg(messages, 'common.next')}</Link>}
     </nav>

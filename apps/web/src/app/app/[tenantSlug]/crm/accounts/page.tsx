@@ -1,7 +1,8 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { getMessages } from '@/lib/i18n';
 import { msg } from '@/lib/i18n-client';
-import { parseListParams, listHref } from '@/lib/crm/list-params';
+import { parseListParams, listHref, outOfRangeRedirectPage } from '@/lib/crm/list-params';
 import type { RawSearchParams } from '@/lib/crm/list-params';
 import { getCrmAccess } from '@/lib/crm/server';
 import { BUTTON_PRIMARY, ForbiddenNotice, LINK, Pagination, TH } from '@/components/crm/ui';
@@ -22,6 +23,8 @@ export default async function AccountListPage({ params, searchParams }: Props): 
   const query = parseListParams(raw);
   const base = `/app/${tenantSlug}/crm/accounts`;
   const res = await access.caller.listAccounts({ tenantSlug, page: query.page });
+  const lastPage = outOfRangeRedirectPage({ page: query.page, pageSize: res.pageSize, total: res.total, itemCount: res.items.length });
+  if (lastPage !== null) redirect(listHref(base, query, { page: lastPage }));
 
   return (
     <div className="p-6 max-w-5xl">

@@ -232,11 +232,7 @@
     "common": {
       "required_hint": "Los campos marcados con * son obligatorios.",
       "none": "—",
-      "edit": "Editar",
-      "details": "Detalles",
-      "save": "Guardar cambios",
       "saving": "Guardando…",
-      "creating": "Creando…",
       "cancel": "Cancelar",
       "apply_filters": "Aplicar filtros",
       "clear_filters": "Limpiar filtros",
@@ -246,12 +242,13 @@
       "next": "Siguiente",
       "page_of": "Página {page} de {pages}",
       "results": "{total} resultados",
-      "created": "Creado",
       "truncated": "Se muestran solo los primeros {count} registros.",
-      "select_none": "Ninguno",
       "select_account": "Selecciona una cuenta",
       "table_caption_hint": "Ordenado por fecha de creación, del más reciente al más antiguo",
-      "saved": "Cambios guardados."
+      "saved": "Cambios guardados.",
+      "truncated_totals": "Los totales pueden estar incompletos: solo se leyeron los primeros {count} registros.",
+      "url_hint": "https://",
+      "forbidden_title": "Acceso restringido"
     },
     "stage": {
       "lead": "Lead",
@@ -296,7 +293,8 @@
         "deals_empty": "Esta cuenta no tiene negocios.",
         "open_total": "Total de negocios abiertos",
         "open_total_none": "No hay negocios abiertos.",
-        "edit": "Editar cuenta"
+        "edit": "Editar cuenta",
+        "open_total_partial": "Total parcial, calculado solo con los primeros {count} negocios."
       },
       "form": {
         "submit_create": "Crear cuenta",
@@ -366,6 +364,11 @@
         "amount_hint": "Hasta 2 decimales, por ejemplo 1500.50",
         "currency_hint": "Código ISO 4217, por ejemplo CHF"
       }
+    },
+    "error": {
+      "title": "No se pudo cargar esta vista",
+      "body": "Algo salió mal al cargar el CRM. Tus datos están a salvo. Puedes intentarlo de nuevo.",
+      "retry": "Reintentar"
     }
   }
 }
