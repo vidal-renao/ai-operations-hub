@@ -13,7 +13,7 @@
 - **account** — Auth.js OAuth link (T-0105, migration 012). `user_id`, `provider`, `provider_account_id`, tokens. Not `@tenant`; RLS `service_role_only` (see ADR-006 §4).
 - **session** — Auth.js persisted session (T-0105, migration 012). `user_id`, `session_token`, `expires_at`. Not `@tenant`; RLS `service_role_only`.
 - **api_key** `@tenant` — hashed key, `scopes text[]`, `last_used_at`.
-- **audit_log** `@tenant` — append-only. `actor_user_id`, `action`, `entity_type`, `entity_id`, `diff jsonb`, `ip`, `trace_id`. No updates/deletes.
+- **audit_log** `@tenant` — append-only. `actor_id text`, `action`, `entity_type`, `entity_id text`, `payload jsonb`, `created_at`. Implemented in `packages/db/src/schema/itsm.ts`. `ip` and `trace_id` are a future evolution (OQ-010). No updates/deletes.
 
 ## AI layer
 

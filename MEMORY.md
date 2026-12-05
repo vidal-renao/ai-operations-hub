@@ -38,10 +38,10 @@
 - **Auth en modo demo:** la protección real llega con T-0105 / T-1053 — **Verified**
 - **Entradas de nav con `requiredPermission: null`:** **19** de 33 (en `packages/modules/src/manifests/*.ts`). El dato reportado decía 15; el recuento del repo es 19 — **Verified** (discrepancia)
 - **Entradas de nav con scaffold (ComingSoon):** 25 de 33; las 8 restantes son reales (Dashboard, Tickets, Copilot, Workflows, Marketplace, AI Agents, Audit, Documents) — **Verified**
-- **Spec de CRM:** Spec CRM `specs/0010-crm.md` en DRAFT, no implementable hasta aprobación del CTO; decisiones abiertas OQ-003..OQ-009 — **Verified**
+- **Spec de CRM:** `specs/0010-crm.md` APROBADA por el propietario (2026-12-05) con las recomendaciones de OQ-003..OQ-011 — **Verified** (docs). Código CRM no iniciado — **Pending**.
 
 ## Siguiente paso
 
 1. **CTO:** decidir si arranca T-1053 y aprobar la revisión de seguridad de auth antes de tocar `getSession()`.
-2. **CRM:** CTO: revisar 0010 y resolver OQ-003..009 — **Pending**.
+2. **CRM:** pendiente de decisión explícita para empezar código/migraciones (requiere autorización separada para cambios en BD); pendientes de OQ-005 (plazo de retención) y OQ-006 (rol por defecto).
 3. **Antes de cualquier merge:** ejecutar `pnpm verify` completo, incluido `rls-check` con `DATABASE_URL` — **Pending**.

@@ -40,8 +40,7 @@
 - Question: ¿Las etapas son un enum global fijo o se configuran por tenant/plantilla de industria?
 - Options: A) Enum global fijo en código + `CHECK` en DB. B) Etapas definidas en `config/industry.templates.json` y validadas por Zod/config (sin tabla). C) Tabla `crm_pipeline_stage` por tenant, editable.
 - Recommendation: A para el MVP (menor riesgo, sin ramas por industria); migrar a B cuando exista un caso real, evitando abstracción prematura.
-- Status: OPEN
-
+- Status: RESOLVED — Aprobado por el propietario 2026-12-05: opción A (enum global fijo + CHECK en DB) para el MVP.
 ---
 
 ## OQ-004 — CRM: modelo de importe y moneda de los deals
@@ -49,8 +48,7 @@
 - Question: ¿Cómo se almacena y se agrega el importe?
 - Options: A) `amount numeric(14,2)` + `currency` ISO 4217 por deal; totales agrupados por moneda, sin conversión. B) Una moneda por tenant (`organization`), sin campo por deal. C) Importe en céntimos (`bigint`) + moneda, con conversión futura.
 - Recommendation: A (flexible y sin conversión que exigiría tipos de cambio); revisar C si aparecen problemas de redondeo.
-- Status: OPEN
-
+- Status: RESOLVED — Aprobado por el propietario 2026-12-05: opción A (importe y moneda simples, sin conversión).
 ---
 
 ## OQ-005 — CRM: borrado, retención y supresión de datos personales
@@ -58,8 +56,7 @@
 - Question: ¿Cómo se gestiona el borrado y la supresión sin romper la inmutabilidad de la auditoría?
 - Options: A) Sin borrado en el MVP; supresión manual por operaciones. B) Soft delete (`deleted_at`) con filtro en repositorios y purga posterior. C) Borrado duro + anonimización de contactos (campos PII nulos) y `audit_log` sin PII en claro (marcador `[redacted]`).
 - Recommendation: C para contactos, con retención documentada en un ADR; mantener A solo mientras no haya clientes reales. Requiere decidir el plazo de retención.
-- Status: OPEN
-
+- Status: RESOLVED (parcial) — Aprobado 2026-12-05: opción C para contactos, con ADR de retención. Pending: plazo de retención (decisión del CTO).
 ---
 
 ## OQ-006 — CRM: granularidad de permisos y propiedad de registros
@@ -67,8 +64,7 @@
 - Question: ¿Basta con view/manage por módulo, o se necesitan permisos separados (create/edit/delete) y acceso por propietario?
 - Options: A) Mantener view/manage; `owner_id` solo informativo. B) Dividir en `crm.record.create/edit/delete` (cambio en `rbac.json` + roles). C) Añadir permisos por registro (solo el propietario o roles superiores edita).
 - Recommendation: A para el MVP; documentar B/C como evolución. Confirmar además qué rol por defecto (aparte de Admin) recibe `crm.record.manage`.
-- Status: OPEN
-
+- Status: RESOLVED — Aprobado por el propietario 2026-12-05: opción A para el MVP. Pending: confirmar rol por defecto con `crm.record.manage`.
 ---
 
 ## OQ-007 — CRM: vínculo entre tickets ITSM y contactos CRM
@@ -76,8 +72,7 @@
 - Question: ¿Se implementa el vínculo en este hito, en otro posterior, o se corrige el spec de datos?
 - Options: A) Fuera del MVP CRM; corregir 0003 para marcar `client_id` como futuro. B) Añadir `client_id` nullable (fk `crm_contact`) a `itsm_ticket` en una tarea separada tras el CRM. C) Incluirlo en este spec.
 - Recommendation: B tras completar el CRM, evitando acoplar ITSM con un módulo opcional (los tenants sin CRM no tendrían el dato).
-- Status: OPEN
-
+- Status: RESOLVED — Aprobado por el propietario 2026-12-05: opción B, tras completar el CRM.
 ---
 
 ## OQ-008 — CRM: unicidad y deduplicación de contactos por email
@@ -85,8 +80,7 @@
 - Question: ¿Se impone unicidad de email por tenant?
 - Options: A) Sin restricción (duplicados permitidos). B) Índice único parcial `(tenant_id, lower(email))` donde email no sea nulo. C) Aviso no bloqueante en la UI al detectar un posible duplicado.
 - Recommendation: C para el MVP (no bloquea casos legítimos como un correo compartido) y valorar B cuando exista importación.
-- Status: OPEN
-
+- Status: RESOLVED — Aprobado por el propietario 2026-12-05: opción C para el MVP.
 ---
 
 ## OQ-009 — CRM: herramienta de pruebas E2E
@@ -94,8 +88,7 @@
 - Question: ¿Se introduce Playwright como dependencia y job de CI, y se incluye en `pnpm verify`?
 - Options: A) Añadir Playwright (devDependency en `apps/web`) con un job de CI separado y semilla de dos tenants. B) Mantener solo vitest + pruebas de integración y marcar el E2E como manual. C) Otra herramienta ya aprobada por el CTO.
 - Recommendation: A en un job de CI independiente, sin bloquear `pnpm verify` local; requiere tarea propia y entorno con `DATABASE_URL`.
-- Status: OPEN
-
+- Status: RESOLVED — Aprobado por el propietario 2026-12-05: opción A, job de CI independiente. Pending: tarea propia.
 ---
 
 ## OQ-010 — Alinear 0003-data-model con el esquema real de `audit_log`
@@ -103,8 +96,7 @@
 - Question: ¿Se alinea 0003 con el código o se migra el código a 0003?
 - Options: A) Corregir 0003 para reflejar el esquema implementado (`actor_id`, `payload`). B) Migrar `audit_log` a las columnas de 0003. C) Mantener ambos y documentar la divergencia como deuda.
 - Recommendation: A (spec-wins no aplica aquí porque el código está en uso y auditado); registrar `ip`/`trace_id` como evolución futura si se necesitan.
-- Status: OPEN
-
+- Status: RESOLVED — Aprobado por el propietario 2026-12-05: opción A, `specs/0003` se alinea con el esquema implementado.
 ---
 
 ## OQ-011 — Control de acceso por módulo activo (transversal)
@@ -112,4 +104,4 @@
 - Question: ¿Las rutas y procedimientos de un módulo no activo para el tenant deben rechazarse (404/`FORBIDDEN`) o basta con ocultar la navegación?
 - Options: A) Solo ocultar nav (comportamiento actual). B) Rechazar en backend y rutas con 404 uniforme. C) Rechazar en backend con `FORBIDDEN` y 404 en rutas.
 - Recommendation: B, aplicado de forma transversal mediante un guard común de módulos, en un spec propio; fuera de 0010.
-- Status: OPEN
+- Status: RESOLVED — Aprobado por el propietario 2026-12-05: opción B, en spec propio. Pending: redactar ese spec.
