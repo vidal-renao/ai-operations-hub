@@ -29,6 +29,9 @@ console.log('  hub.ai_agent       — ENABLE + FORCE + tenant_isolation  (migrat
 console.log('  hub.ai_agent_run   — ENABLE + FORCE + tenant_isolation  (migration 009)');
 console.log('  hub.knowledge_source — ENABLE + FORCE + tenant_isolation  (migration 011)');
 console.log('  hub.document       — ENABLE + FORCE + tenant_isolation  (migration 011)');
+console.log('  hub.crm_account    — ENABLE + FORCE + tenant_isolation  (migration 013)');
+console.log('  hub.crm_contact    — ENABLE + FORCE + tenant_isolation  (migration 013)');
+console.log('  hub.crm_deal       — ENABLE + FORCE + tenant_isolation  (migration 013)');
 console.log('[rls:apply] New @tenant tables must add their RLS via a numbered migration.');
 console.log('[rls:apply] Service-role-only tables (NOT @tenant, ADR-006 §4):');
 console.log('  hub.account        — ENABLE + FORCE + service_role_only (USING false)  (migration 012)');
