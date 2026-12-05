@@ -9,7 +9,7 @@ import type { CrmAccount, CrmContact, CrmDeal, CrmDealStage } from '../schema/cr
  * Cross-entity references are verified in the same transaction (spec §2, §6).
  */
 
-/** A referenced account/contact does not exist in the caller's tenant. Routers map it to NOT_FOUND. */
+/** A referenced account/contact does not exist in the caller's tenant. Routers map it to BAD_REQUEST. */
 export class CrmReferenceNotFoundError extends Error {
   constructor(readonly entity: 'account' | 'contact') {
     super(`Referenced ${entity} not found`);
@@ -45,6 +45,26 @@ async function assertContactInTenant(db: HubDb, tenantId: string, id: string): P
   if (rows.length === 0) throw new CrmReferenceNotFoundError('contact');
 }
 
+// "before" reads of the update functions take a row lock (SELECT ... FOR UPDATE) inside the same
+// transaction, so concurrent updates serialize and the audit `from` values are accurate.
+async function lockCrmAccount(db: HubDb, tenantId: string, id: string): Promise<CrmAccount | null> {
+  const rows = await db.select().from(crmAccount)
+    .where(and(eq(crmAccount.tenantId, tenantId), eq(crmAccount.id, id))).for('update');
+  return rows[0] ?? null;
+}
+
+async function lockCrmContact(db: HubDb, tenantId: string, id: string): Promise<CrmContact | null> {
+  const rows = await db.select().from(crmContact)
+    .where(and(eq(crmContact.tenantId, tenantId), eq(crmContact.id, id))).for('update');
+  return rows[0] ?? null;
+}
+
+async function lockCrmDeal(db: HubDb, tenantId: string, id: string): Promise<CrmDeal | null> {
+  const rows = await db.select().from(crmDeal)
+    .where(and(eq(crmDeal.tenantId, tenantId), eq(crmDeal.id, id))).for('update');
+  return rows[0] ?? null;
+}
+
 async function countWhere(db: HubDb, table: typeof crmAccount | typeof crmContact | typeof crmDeal, where: SQL | undefined): Promise<number> {
   const rows = await db.select({ n: count() }).from(table).where(where);
   return rows[0]?.n ?? 0;
@@ -52,7 +72,8 @@ async function countWhere(db: HubDb, table: typeof crmAccount | typeof crmContac
 
 /** Normalizes a validated decimal string to exactly 2 decimals (string math, no floats). */
 export function normalizeAmount(v: string): string {
-  const [int = '0', frac = ''] = v.split('.');
+  const [rawInt = '0', frac = ''] = v.split('.');
+  const int = rawInt.replace(/^0+(?=\d)/, ''); // canonical form: no leading zeros (the Zod schema rejects them)
   return `${int}.${frac.padEnd(2, '0')}`;
 }
 
@@ -99,7 +120,7 @@ type AccountPatch = Patch<CrmAccountData>;
 export async function updateCrmAccount(
   db: HubDb, tenantId: string, id: string, data: AccountPatch,
 ): Promise<Changed<CrmAccount> | null> {
-  const before = await getCrmAccount(db, tenantId, id);
+  const before = await lockCrmAccount(db, tenantId, id);
   if (!before) return null;
   const patch: Partial<Pick<CrmAccount, 'name' | 'industry' | 'website' | 'phone' | 'notes'>> = {};
   if (data.name !== undefined && data.name !== before.name) patch.name = data.name;
@@ -174,7 +195,7 @@ export async function createCrmContact(db: HubDb, tenantId: string, data: CrmCon
 export async function updateCrmContact(
   db: HubDb, tenantId: string, id: string, data: Patch<CrmContactData>,
 ): Promise<Changed<CrmContact> | null> {
-  const before = await getCrmContact(db, tenantId, id);
+  const before = await lockCrmContact(db, tenantId, id);
   if (!before) return null;
   if (data.accountId) await assertAccountInTenant(db, tenantId, data.accountId);
   const patch: Partial<Pick<CrmContact, 'firstName' | 'lastName' | 'email' | 'phone' | 'jobTitle' | 'accountId'>> = {};
@@ -246,7 +267,7 @@ export async function createCrmDeal(db: HubDb, tenantId: string, data: CrmDealDa
 export async function updateCrmDeal(
   db: HubDb, tenantId: string, id: string, data: Patch<CrmDealData>,
 ): Promise<Changed<CrmDeal> | null> {
-  const before = await getCrmDeal(db, tenantId, id);
+  const before = await lockCrmDeal(db, tenantId, id);
   if (!before) return null;
   if (data.accountId) await assertAccountInTenant(db, tenantId, data.accountId);
   if (data.contactId) await assertContactInTenant(db, tenantId, data.contactId);

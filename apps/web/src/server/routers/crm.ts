@@ -6,7 +6,7 @@ import {
   listCrmDeals, getCrmDeal, createCrmDeal, updateCrmDeal,
   CrmReferenceNotFoundError, buildCreateAuditPayload, buildUpdateAuditPayload,
 } from '@hub/db';
-import type { AuditFields, CrmAccount, CrmContact, CrmDeal, HubDb } from '@hub/db';
+import type { AuditFieldMap, CrmAuditEntity, CrmAccount, CrmContact, CrmDeal, HubDb } from '@hub/db';
 import { router, permissionProcedure } from '../trpc.js';
 import {
   ListAccountsInput, GetByIdInput, CreateAccountInput, UpdateAccountInput,
@@ -23,56 +23,70 @@ const MANAGE = 'crm.record.manage';
 
 async function resolveTenantId(slug: string): Promise<string> {
   const org = await getOrganizationBySlug(slug);
-  if (!org) throw new TRPCError({ code: 'NOT_FOUND', message: `Tenant '${slug}' not found` });
+  if (!org) throw new TRPCError({ code: 'NOT_FOUND', message: 'Tenant not found' }); // never echo the slug
   return org.id;
 }
 
 const notFound = (what: string): TRPCError => new TRPCError({ code: 'NOT_FOUND', message: `${what} not found` });
 
-/** Cross-tenant / missing references surface as NOT_FOUND, never as a 500 (spec §2, §5). */
+/**
+ * A reference to an account/contact that does not exist in the tenant is a validation error
+ * (spec FR-CRM-03 AC2): BAD_REQUEST with a stable `cause.field`. NOT_FOUND is reserved for the
+ * target record itself. Never a 500.
+ */
 async function mapReferenceErrors<T>(fn: () => Promise<T>): Promise<T> {
   try {
     return await fn();
   } catch (err) {
-    if (err instanceof CrmReferenceNotFoundError) throw notFound(err.entity === 'account' ? 'Account' : 'Contact');
+    if (err instanceof CrmReferenceNotFoundError) {
+      const field = err.entity === 'account' ? 'accountId' : 'contactId';
+      throw new TRPCError({
+        code: 'BAD_REQUEST',
+        message: `Invalid reference: ${field}`,
+        cause: { field },
+      });
+    }
     throw err;
   }
 }
 
 // Row -> audit field maps (snake_case column names; PII redaction happens in the builders).
-const accountFields = (r: CrmAccount): AuditFields => ({
+// Typed per entity: a misspelt or missing key fails typecheck.
+const accountFields = (r: CrmAccount): AuditFieldMap<'crm_account'> => ({
   name: r.name, industry: r.industry, website: r.website, phone: r.phone, notes: r.notes,
 });
-const contactFields = (r: CrmContact): AuditFields => ({
+const contactFields = (r: CrmContact): AuditFieldMap<'crm_contact'> => ({
   first_name: r.firstName, last_name: r.lastName, email: r.email, phone: r.phone,
   job_title: r.jobTitle, account_id: r.accountId,
 });
-const dealFields = (r: CrmDeal): AuditFields => ({
+const dealFields = (r: CrmDeal): AuditFieldMap<'crm_deal'> => ({
   title: r.title, account_id: r.accountId, contact_id: r.contactId, stage: r.stage,
   amount: r.amount, currency: r.currency, expected_close_date: r.expectedCloseDate,
 });
 
-async function auditCreate(
+const ENTITY_NAME = { crm_account: 'account', crm_contact: 'contact', crm_deal: 'deal' } as const satisfies Record<CrmAuditEntity, string>;
+
+async function auditCreate<E extends CrmAuditEntity>(
   db: HubDb, tenantId: string, actorId: string,
-  entity: 'account' | 'contact' | 'deal', id: string, fields: AuditFields,
+  entityType: E, id: string, fields: AuditFieldMap<E>,
 ): Promise<void> {
   await audit(db, {
     tenantId, actorId,
-    action: `crm.${entity}.create`, entityType: `crm_${entity}`, entityId: id,
-    payload: buildCreateAuditPayload(`crm_${entity}`, fields),
+    action: `crm.${ENTITY_NAME[entityType]}.create`, entityType, entityId: id,
+    payload: buildCreateAuditPayload(entityType, fields),
   });
 }
 
 /** Writes the update audit row only when something actually changed (spec §5: same stage -> no row). */
-async function auditUpdate(
+async function auditUpdate<E extends CrmAuditEntity>(
   db: HubDb, tenantId: string, actorId: string,
-  entity: 'account' | 'contact' | 'deal', id: string, before: AuditFields, after: AuditFields,
+  entityType: E, id: string, before: AuditFieldMap<E>, after: AuditFieldMap<E>,
 ): Promise<void> {
-  const payload = buildUpdateAuditPayload(`crm_${entity}`, before, after);
+  const payload = buildUpdateAuditPayload(entityType, before, after);
   if (Object.keys(payload).length === 0) return;
   await audit(db, {
     tenantId, actorId,
-    action: `crm.${entity}.update`, entityType: `crm_${entity}`, entityId: id, payload,
+    action: `crm.${ENTITY_NAME[entityType]}.update`, entityType, entityId: id, payload,
   });
 }
 
@@ -105,7 +119,7 @@ export const crmRouter = router({
       const tenantId = await resolveTenantId(input.tenantSlug);
       return withTenant(tenantId, async (db) => {
         const row = await createCrmAccount(db, tenantId, input);
-        await auditCreate(db, tenantId, ctx.actorId, 'account', row.id, accountFields(row));
+        await auditCreate(db, tenantId, ctx.actorId, 'crm_account', row.id, accountFields(row));
         return row;
       });
     }),
@@ -118,7 +132,7 @@ export const crmRouter = router({
         const id = input.id;
         const res = await updateCrmAccount(db, tenantId, id, input);
         if (!res) throw notFound('Account');
-        await auditUpdate(db, tenantId, ctx.actorId, 'account', id, accountFields(res.before), accountFields(res.after));
+        await auditUpdate(db, tenantId, ctx.actorId, 'crm_account', id, accountFields(res.before), accountFields(res.after));
         return res.after;
       });
     }),
@@ -152,7 +166,7 @@ export const crmRouter = router({
       const tenantId = await resolveTenantId(input.tenantSlug);
       return mapReferenceErrors(() => withTenant(tenantId, async (db) => {
         const row = await createCrmContact(db, tenantId, input);
-        await auditCreate(db, tenantId, ctx.actorId, 'contact', row.id, contactFields(row));
+        await auditCreate(db, tenantId, ctx.actorId, 'crm_contact', row.id, contactFields(row));
         return row;
       }));
     }),
@@ -165,7 +179,7 @@ export const crmRouter = router({
         const id = input.id;
         const res = await updateCrmContact(db, tenantId, id, input);
         if (!res) throw notFound('Contact');
-        await auditUpdate(db, tenantId, ctx.actorId, 'contact', id, contactFields(res.before), contactFields(res.after));
+        await auditUpdate(db, tenantId, ctx.actorId, 'crm_contact', id, contactFields(res.before), contactFields(res.after));
         return res.after;
       }));
     }),
@@ -200,7 +214,7 @@ export const crmRouter = router({
       const tenantId = await resolveTenantId(input.tenantSlug);
       return mapReferenceErrors(() => withTenant(tenantId, async (db) => {
         const row = await createCrmDeal(db, tenantId, input);
-        await auditCreate(db, tenantId, ctx.actorId, 'deal', row.id, dealFields(row));
+        await auditCreate(db, tenantId, ctx.actorId, 'crm_deal', row.id, dealFields(row));
         return DealOutput.parse(row);
       }));
     }),
@@ -213,7 +227,7 @@ export const crmRouter = router({
         const id = input.id;
         const res = await updateCrmDeal(db, tenantId, id, input);
         if (!res) throw notFound('Deal');
-        await auditUpdate(db, tenantId, ctx.actorId, 'deal', id, dealFields(res.before), dealFields(res.after));
+        await auditUpdate(db, tenantId, ctx.actorId, 'crm_deal', id, dealFields(res.before), dealFields(res.after));
         return DealOutput.parse(res.after);
       }));
     }),

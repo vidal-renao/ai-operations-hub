@@ -105,3 +105,21 @@
 - Options: A) Solo ocultar nav (comportamiento actual). B) Rechazar en backend y rutas con 404 uniforme. C) Rechazar en backend con `FORBIDDEN` y 404 en rutas.
 - Recommendation: B, aplicado de forma transversal mediante un guard común de módulos, en un spec propio; fuera de 0010.
 - Status: RESOLVED — Aprobado por el propietario 2026-12-05: opción B, en spec propio. Pending: redactar ese spec.
+
+---
+
+## OQ-012 — `input.tenantSlug` no está ligado al tenant del contexto en los procedimientos tRPC (transversal)
+- Context: auditoría de la tarea 2 de CRM (`specs/0010-crm.md` §8). Los procedimientos de ITSM y CRM resuelven el tenant a partir de `input.tenantSlug` sin compararlo con `ctx.tenantSlug`. Mientras no exista RBAC por tenant (T-0105) es latente; una vez aterrice, un usuario autenticado en un tenant podría operar sobre otro cambiando el slug de la entrada (P0 de aislamiento multi-tenant).
+- Question: ¿Cómo se garantiza que el tenant de la petición es el del contexto autenticado?
+- Options: A) Middleware que rechaza `input.tenantSlug !== ctx.tenantSlug`. B) Derivar el tenant solo de `ctx` y eliminar `tenantSlug` de los inputs.
+- Recommendation: B.
+- Status: OPEN
+
+---
+
+## OQ-013 — El `errorFormatter` de tRPC no sanea los mensajes de `INTERNAL_SERVER_ERROR` (transversal)
+- Context: auditoría de la tarea 2 de CRM. Los errores inesperados (p. ej. violaciones de constraint de Postgres, códigos 23503/23514) llegan al cliente con el texto original de la base de datos, que expone nombres de tablas/constraints y potencialmente valores.
+- Question: ¿Cómo se evita filtrar mensajes internos al cliente?
+- Options: A) Mensaje genérico para `INTERNAL_SERVER_ERROR` más `traceId` para correlación en logs. B) Mapear 23503/23514 a `BAD_REQUEST` en los repositorios/routers.
+- Recommendation: A, más B para CRM.
+- Status: OPEN

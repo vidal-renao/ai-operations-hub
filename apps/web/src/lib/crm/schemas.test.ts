@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CreateContactInput, CreateDealInput, CreateAccountInput, UpdateDealInput, ListDealsInput,
+  UpdateAccountInput, UpdateContactInput, ListAccountsInput, ListContactsInput,
 } from './schemas.js';
 
 const T = { tenantSlug: 'novatech-msp' };
@@ -23,6 +24,15 @@ describe('CRM Zod schemas', () => {
 
   it.each(['1000000000000.00', '-1', '1.234', '1e5', 'NaN', ''])('rejects amount %s', (amount) => {
     expect(CreateDealInput.safeParse({ ...deal, amount }).success).toBe(false);
+  });
+
+  it.each(['007', '00', '00.50', '01.5'])('rejects non-canonical amount %s (leading zeros)', (amount) => {
+    expect(CreateDealInput.safeParse({ ...deal, amount }).success).toBe(false);
+    expect(UpdateDealInput.safeParse({ ...T, id: UUID, amount }).success).toBe(false);
+  });
+
+  it.each(['0', '0.5', '12.30', '0.00', '999999999999.99'])('accepts canonical amount %s', (amount) => {
+    expect(CreateDealInput.safeParse({ ...deal, amount }).success).toBe(true);
   });
 
   it.each(['0', '0.00', '999999999999.99'])('accepts boundary amount %s', (amount) => {
@@ -51,5 +61,27 @@ describe('CRM Zod schemas', () => {
     expect(CreateAccountInput.safeParse({ ...T, name: 'A', website: 'ftp://x.ch' }).success).toBe(false);
     expect(CreateAccountInput.safeParse({ ...T, name: 'A', website: 'javascript:alert(1)' }).success).toBe(false);
     expect(CreateAccountInput.safeParse({ ...T, name: 'A', website: 'https://x.ch' }).success).toBe(true);
+  });
+
+  it('caps page at 10000 on every list input', () => {
+    for (const schema of [ListAccountsInput, ListContactsInput, ListDealsInput]) {
+      expect(schema.safeParse({ ...T, page: 10_000 }).success).toBe(true);
+      expect(schema.safeParse({ ...T, page: 10_001 }).success).toBe(false);
+    }
+  });
+
+  it('optional text fields: empty or whitespace-only becomes null; real text is trimmed', () => {
+    const c = { ...T, firstName: 'A', lastName: 'B' };
+    const created = CreateContactInput.parse({ ...c, phone: '   ', jobTitle: '' });
+    expect(created.phone).toBeNull();
+    expect(created.jobTitle).toBeNull();
+    expect(CreateContactInput.parse({ ...c, phone: ' 123 ' }).phone).toBe('123');
+    expect(CreateContactInput.parse(c).phone).toBeUndefined();
+    const acc = CreateAccountInput.parse({ ...T, name: 'A', industry: ' ', notes: '\n\t ' });
+    expect(acc.industry).toBeNull();
+    expect(acc.notes).toBeNull();
+    expect(UpdateAccountInput.parse({ ...T, id: UUID, phone: '' }).phone).toBeNull();
+    expect(UpdateContactInput.parse({ ...T, id: UUID, jobTitle: '  ' }).jobTitle).toBeNull();
+    expect(CreateContactInput.safeParse({ ...c, phone: 'x'.repeat(41) }).success).toBe(false);
   });
 });

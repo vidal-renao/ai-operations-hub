@@ -49,3 +49,13 @@ describe('crm audit payload builder — PII redaction (FR-CRM-09 AC2/AC3)', () =
       .toEqual({ name: 'Acme', phone: '123' });
   });
 });
+
+describe('crm audit field maps are typed per entity', () => {
+  it('a misspelt key fails typecheck (checked by tsc via @ts-expect-error)', () => {
+    // @ts-expect-error `frist_name` is not a crm_contact audit key
+    buildCreateAuditPayload('crm_contact', { frist_name: 'Ada' });
+    // @ts-expect-error `stage` is not a crm_account audit key
+    buildUpdateAuditPayload('crm_account', { name: 'A' }, { stage: 'won' });
+    expect(buildCreateAuditPayload('crm_account', { name: 'A' })).toEqual({ name: 'A' });
+  });
+});

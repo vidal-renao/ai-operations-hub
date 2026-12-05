@@ -13,11 +13,13 @@ const TenantInput = z.object({ tenantSlug: z.string().min(1) });
 const Id = z.string().uuid();
 
 const name120 = z.string().trim().min(1).max(120);
-const optionalText = (max: number) => z.string().trim().max(max).nullable().optional();
+/** Optional text: trimmed; empty / whitespace-only collapses to null (clears the field). */
+const optionalText = (max: number) =>
+  z.string().trim().max(max).transform((v) => (v === '' ? null : v)).nullable().optional();
 
 export const PAGE_SIZE_DEFAULT = 25;
 export const PageInput = z.object({
-  page:     z.number().int().min(1).default(1),
+  page:     z.number().int().min(1).max(10_000).default(1),
   pageSize: z.number().int().min(1).max(100).default(PAGE_SIZE_DEFAULT),
 });
 
@@ -27,10 +29,10 @@ export const Email = z.string().trim().max(254).email();
 export const Website = z.string().trim().max(2048).url().refine(
   (v) => /^https?:\/\//i.test(v), { message: 'website must be an http(s) URL' },
 );
-/** numeric(14,2): 0 <= amount <= 999999999999.99, at most 2 decimals, no exponent/NaN. */
+/** numeric(14,2): 0 <= amount <= 999999999999.99, canonical (no leading zeros), at most 2 decimals, no exponent/NaN. */
 export const Amount = z.string().trim().regex(
-  /^\d{1,12}(\.\d{1,2})?$/,
-  'amount must be between 0 and 999999999999.99 with at most 2 decimals',
+  /^(0|[1-9]\d{0,11})(\.\d{1,2})?$/,
+  'amount must be between 0 and 999999999999.99, without leading zeros, with at most 2 decimals',
 );
 export const Currency = z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/, 'currency must be ISO 4217 (3 letters)');
 export const DealStage = z.enum(DEAL_STAGES);
