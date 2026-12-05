@@ -39,7 +39,7 @@ what exists before you touch it:
 | Area | Route | State |
 |---|---|---|
 | Access gate | `/gate` | ✅ real — demo-mode protection until SSO (T-0105) |
-| Dashboard | `/app/[tenant]/dashboard` | ✅ real — live metrics |
+| Dashboard | `/app/[tenant]/dashboard` | ✅ real — live metrics (T-0906 [1c92964]) |
 | ITSM Tickets | `/app/[tenant]/itsm/tickets` (+`/new`, `/[id]`) | ✅ real — the reference module |
 | ITSM Assets | `/app/[tenant]/itsm/assets` | ❌ scaffold (catch-all ComingSoon; entity exists) |
 | Copilot | `/app/[tenant]/ai/copilot` | ✅ real — streaming, grounded |
@@ -47,7 +47,7 @@ what exists before you touch it:
 | AI Agents | `/app/[tenant]/ai/agents` (+`/new`, `/[agentId]`) | ✅ real — M6a |
 | Marketplace | `/app/[tenant]/marketplace` | ✅ real — activate/deactivate modules |
 | Admin: Audit | `/app/[tenant]/admin/audit` | ✅ real — read-only, tenant-scoped |
-| Admin: Users & Settings | `/app/[tenant]/admin/*` | ❌ scaffold (catch-all ComingSoon) |
+| Admin: Users & Settings | `/app/[tenant]/admin/users`, `/app/[tenant]/admin/settings` | ❌ scaffold (catch-all ComingSoon) |
 | Documents | `/app/[tenant]/documents` | ✅ real — M6b |
 | CRM / Knowledge / Finance / Hotel / Legal / HR / ERP / Logistics / Projects / Procurement / Analytics | various | ❌ scaffold via catch-all ComingSoon — nav entries only, no real pages |
 
