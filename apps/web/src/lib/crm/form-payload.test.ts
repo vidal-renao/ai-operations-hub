@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import {
   createAccountPayload, updateAccountPayload, createContactPayload, updateContactPayload,
-  createDealPayload, updateDealPayload,
+  createDealPayload, updateDealPayload, dealStagePayload,
 } from './form-payload.js';
+import { DEAL_STAGES } from './schemas.js';
 
 const SLUG = 'novatech-msp';
 const ACC = '00000000-0000-4000-8000-0000000000a1';
@@ -117,5 +118,17 @@ describe('create vs update builders (no union, no cast needed by callers)', () =
     expect(updateAccountPayload({ ...acc, name: ' ' }, SLUG, ID)).toEqual({ ok: false, errors: { name: 'required' } });
     expect(updateContactPayload({ ...con, email: 'x' }, SLUG, ID)).toEqual({ ok: false, errors: { email: 'email' } });
     expect(updateDealPayload({ ...deal, amount: '' }, SLUG, ID)).toEqual({ ok: false, errors: { amount: 'required' } });
+  });
+});
+
+describe('dealStagePayload (FR-CRM-07)', () => {
+  it.each(DEAL_STAGES)('builds a payload with only tenantSlug, id and stage for %s', (stage) => {
+    expect(dealStagePayload(stage, SLUG, ID)).toEqual({ ok: true, data: { tenantSlug: SLUG, id: ID, stage } });
+  });
+
+  it('rejects values outside the enum with a stable key on the stage field', () => {
+    for (const bad of ['', 'archived', 'LEAD', ' won']) {
+      expect(dealStagePayload(bad, SLUG, ID), bad).toEqual({ ok: false, errors: { stage: 'invalid' } });
+    }
   });
 });

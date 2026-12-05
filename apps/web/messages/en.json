@@ -248,7 +248,8 @@
       "saved": "Changes saved.",
       "truncated_totals": "Totals may be incomplete: only the first {count} records were read.",
       "url_hint": "https://",
-      "forbidden_title": "Access restricted"
+      "forbidden_title": "Access restricted",
+      "select_stage": "Select a stage"
     },
     "stage": {
       "lead": "Lead",
@@ -363,6 +364,11 @@
         "submit_update": "Save deal",
         "amount_hint": "Up to 2 decimals, for example 1500.50",
         "currency_hint": "ISO 4217 code, for example CHF"
+      },
+      "stage_form": {
+        "label": "Stage",
+        "submit": "Update stage",
+        "saved": "Stage updated."
       }
     },
     "error": {

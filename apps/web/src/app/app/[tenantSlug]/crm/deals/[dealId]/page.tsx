@@ -7,6 +7,7 @@ import { formatDate, formatMoney } from '@/lib/crm/format';
 import { isUuid } from '@/lib/crm/list-params';
 import { getCrmAccess, loadAccountOptions, loadContactOptions, orNotFound, orNull } from '@/lib/crm/server';
 import { DealForm } from '@/components/crm/deal-form';
+import { DealStageForm } from '@/components/crm/deal-stage-form';
 import { BackLink, DetailList, ForbiddenNotice, LINK, StageBadge, truncatedHint } from '@/components/crm/ui';
 
 interface Props { params: Promise<{ tenantSlug: string; dealId: string }> }
@@ -48,6 +49,15 @@ export default async function DealDetailPage({ params }: Props): Promise<React.R
         { label: t('deals.fields.expected_close'), value: deal.expectedCloseDate ? formatDate(deal.expectedCloseDate, locale) : t('common.none') },
         { label: t('deals.fields.created'), value: deal.createdAt.toLocaleDateString(locale) },
       ]} />
+
+      {access.canManage && (
+        <section aria-labelledby="deal-stage-change" className="mt-10 max-w-2xl">
+          <h2 id="deal-stage-change" className="text-subhead font-semibold text-ink mb-4">{t('deals.stage_form.label')}</h2>
+          <TrpcProvider>
+            <DealStageForm tenantSlug={tenantSlug} dealId={deal.id} currentStage={deal.stage} messages={messages} />
+          </TrpcProvider>
+        </section>
+      )}
 
       {options && (
         <section aria-labelledby="deal-edit" className="mt-10 max-w-2xl">

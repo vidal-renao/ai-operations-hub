@@ -23,6 +23,7 @@ export interface DealFormValues {
 
 export const ACCOUNT_FIELDS = ['name', 'industry', 'website', 'phone', 'notes'] as const;
 export const CONTACT_FIELDS = ['firstName', 'lastName', 'email', 'phone', 'jobTitle', 'accountId'] as const;
+export const DEAL_STAGE_FIELDS = ['stage'] as const;
 export const DEAL_FIELDS = ['title', 'accountId', 'contactId', 'amount', 'currency', 'expectedCloseDate'] as const;
 
 /** Empty / whitespace-only text means "no value". */
@@ -88,4 +89,9 @@ export function createDealPayload(v: DealFormValues, tenantSlug: string): Payloa
 }
 export function updateDealPayload(v: DealFormValues, tenantSlug: string, id: string): PayloadResult<UpdateDeal> {
   return emptyAmountIsRequired(run(UpdateDealInput, { ...dealRaw(v, tenantSlug), id }, DEAL_FIELDS), v);
+}
+
+/** Stage-only update (FR-CRM-07): sends exactly `{ tenantSlug, id, stage }`; anything outside the enum is rejected. */
+export function dealStagePayload(stage: string, tenantSlug: string, id: string): PayloadResult<UpdateDeal> {
+  return run(UpdateDealInput, { tenantSlug, id, stage }, DEAL_STAGE_FIELDS);
 }

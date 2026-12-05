@@ -248,7 +248,8 @@
       "saved": "Cambios guardados.",
       "truncated_totals": "Los totales pueden estar incompletos: solo se leyeron los primeros {count} registros.",
       "url_hint": "https://",
-      "forbidden_title": "Acceso restringido"
+      "forbidden_title": "Acceso restringido",
+      "select_stage": "Selecciona una etapa"
     },
     "stage": {
       "lead": "Lead",
@@ -363,6 +364,11 @@
         "submit_update": "Guardar negocio",
         "amount_hint": "Hasta 2 decimales, por ejemplo 1500.50",
         "currency_hint": "Código ISO 4217, por ejemplo CHF"
+      },
+      "stage_form": {
+        "label": "Etapa",
+        "submit": "Actualizar etapa",
+        "saved": "Etapa actualizada."
       }
     },
     "error": {
