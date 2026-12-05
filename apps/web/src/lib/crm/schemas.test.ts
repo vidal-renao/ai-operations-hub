@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest';
+import {
+  CreateContactInput, CreateDealInput, CreateAccountInput, UpdateDealInput, ListDealsInput,
+} from './schemas.js';
+
+const T = { tenantSlug: 'novatech-msp' };
+const UUID = '00000000-0000-4000-8000-000000000001';
+
+describe('CRM Zod schemas', () => {
+  const deal = { ...T, title: 'Deal', accountId: UUID, currency: 'chf', amount: '100.50' };
+
+  it('accepts a valid deal and normalizes currency to upper case', () => {
+    const r = CreateDealInput.parse(deal);
+    expect(r.currency).toBe('CHF');
+    expect(r.stage).toBe('lead');
+  });
+
+  it('rejects an invalid stage', () => {
+    expect(CreateDealInput.safeParse({ ...deal, stage: 'closed' }).success).toBe(false);
+    expect(UpdateDealInput.safeParse({ ...T, id: UUID, stage: 'x' }).success).toBe(false);
+    expect(ListDealsInput.safeParse({ ...T, stage: 'x' }).success).toBe(false);
+  });
+
+  it.each(['1000000000000.00', '-1', '1.234', '1e5', 'NaN', ''])('rejects amount %s', (amount) => {
+    expect(CreateDealInput.safeParse({ ...deal, amount }).success).toBe(false);
+  });
+
+  it.each(['0', '0.00', '999999999999.99'])('accepts boundary amount %s', (amount) => {
+    expect(CreateDealInput.safeParse({ ...deal, amount }).success).toBe(true);
+  });
+
+  it('rejects bad currency', () => {
+    expect(CreateDealInput.safeParse({ ...deal, currency: 'EURO' }).success).toBe(false);
+  });
+
+  it('rejects a bad email and accepts a valid one', () => {
+    const c = { ...T, firstName: 'A', lastName: 'B' };
+    expect(CreateContactInput.safeParse({ ...c, email: 'not-an-email' }).success).toBe(false);
+    expect(CreateContactInput.safeParse({ ...c, email: 'a@b.ch' }).success).toBe(true);
+  });
+
+  it('trims names and enforces required/length limits', () => {
+    const c = { ...T, firstName: '  A  ', lastName: 'B' };
+    expect(CreateContactInput.parse(c).firstName).toBe('A');
+    expect(CreateContactInput.safeParse({ ...c, firstName: '   ' }).success).toBe(false);
+    expect(CreateContactInput.safeParse({ ...c, firstName: 'x'.repeat(121) }).success).toBe(false);
+    expect(CreateContactInput.safeParse({ ...c, phone: 'x'.repeat(41) }).success).toBe(false);
+  });
+
+  it('account website must be http(s)', () => {
+    expect(CreateAccountInput.safeParse({ ...T, name: 'A', website: 'ftp://x.ch' }).success).toBe(false);
+    expect(CreateAccountInput.safeParse({ ...T, name: 'A', website: 'javascript:alert(1)' }).success).toBe(false);
+    expect(CreateAccountInput.safeParse({ ...T, name: 'A', website: 'https://x.ch' }).success).toBe(true);
+  });
+});

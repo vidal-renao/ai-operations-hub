@@ -29,3 +29,15 @@ export {
   createAgentRun, listAgentRuns, getAgentRunStats,
 } from './queries/agent.js';
 export type { AgentRunStats } from './queries/agent.js';
+export {
+  CrmReferenceNotFoundError, normalizeAmount,
+  listCrmAccounts, getCrmAccount, createCrmAccount, updateCrmAccount,
+  listCrmContacts, getCrmContact, createCrmContact, updateCrmContact,
+  listCrmDeals, getCrmDeal, createCrmDeal, updateCrmDeal,
+} from './queries/crm.js';
+export type {
+  PageParams, Paged, Changed, ContactFilters, DealFilters,
+  CrmAccountData, CrmContactData, CrmDealData,
+} from './queries/crm.js';
+export { REDACTED, buildCreateAuditPayload, buildUpdateAuditPayload } from './crm-audit.js';
+export type { CrmAuditEntity, AuditFields, AuditScalar } from './crm-audit.js';
