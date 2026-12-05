@@ -46,6 +46,12 @@ export function getNamespace(
   return ns;
 }
 
+/** Server-only. The request locale (from Accept-Language), for number/date formatting. */
+export async function getLocale(): Promise<Locale> {
+  const hdrs = await headers();
+  return detectLocale(hdrs.get('accept-language'));
+}
+
 /** Pure translation helper — usable in tests and server utilities without next/headers. */
 export function translateFrom(
   messages: Record<string, unknown>,

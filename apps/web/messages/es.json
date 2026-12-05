@@ -225,5 +225,147 @@
       "chunks": "Chunks indexados",
       "error": "Error"
     }
+  },
+  "crm": {
+    "forbidden": "No tienes acceso a esta sección.",
+    "forbidden_manage": "No tienes permiso para crear o editar registros.",
+    "common": {
+      "required_hint": "Los campos marcados con * son obligatorios.",
+      "none": "—",
+      "edit": "Editar",
+      "details": "Detalles",
+      "save": "Guardar cambios",
+      "saving": "Guardando…",
+      "creating": "Creando…",
+      "cancel": "Cancelar",
+      "apply_filters": "Aplicar filtros",
+      "clear_filters": "Limpiar filtros",
+      "filters": "Filtros",
+      "pagination": "Paginación",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "page_of": "Página {page} de {pages}",
+      "results": "{total} resultados",
+      "created": "Creado",
+      "truncated": "Se muestran solo los primeros {count} registros.",
+      "select_none": "Ninguno",
+      "select_account": "Selecciona una cuenta",
+      "table_caption_hint": "Ordenado por fecha de creación, del más reciente al más antiguo",
+      "saved": "Cambios guardados."
+    },
+    "stage": {
+      "lead": "Lead",
+      "qualified": "Cualificado",
+      "proposal": "Propuesta",
+      "negotiation": "Negociación",
+      "won": "Ganado",
+      "lost": "Perdido"
+    },
+    "errors": {
+      "required": "Este campo es obligatorio.",
+      "too_long": "Este valor es demasiado largo.",
+      "email": "Introduce un correo electrónico válido.",
+      "url": "Introduce una dirección web válida que empiece por http:// o https://.",
+      "amount": "Introduce un importe entre 0 y 999999999999.99 con un máximo de 2 decimales.",
+      "currency": "Introduce un código de moneda de 3 letras, por ejemplo CHF.",
+      "date": "Introduce una fecha válida.",
+      "reference": "El registro seleccionado ya no existe. Elige otro.",
+      "invalid": "Este valor no es válido.",
+      "form_forbidden": "No tienes permiso para realizar esta acción.",
+      "form_not_found": "Este registro ya no existe.",
+      "form_generic": "Algo salió mal. Revisa el formulario e inténtalo de nuevo.",
+      "summary": "Corrige los errores indicados más abajo."
+    },
+    "accounts": {
+      "title": "Cuentas",
+      "new": "Nueva cuenta",
+      "empty": "Aún no hay cuentas. Crea la primera.",
+      "back": "Volver a cuentas",
+      "fields": {
+        "name": "Nombre",
+        "industry": "Sector",
+        "website": "Sitio web",
+        "phone": "Teléfono",
+        "notes": "Notas",
+        "created": "Creada"
+      },
+      "detail": {
+        "contacts": "Contactos",
+        "contacts_empty": "Esta cuenta no tiene contactos.",
+        "deals": "Negocios",
+        "deals_empty": "Esta cuenta no tiene negocios.",
+        "open_total": "Total de negocios abiertos",
+        "open_total_none": "No hay negocios abiertos.",
+        "edit": "Editar cuenta"
+      },
+      "form": {
+        "submit_create": "Crear cuenta",
+        "submit_update": "Guardar cuenta"
+      }
+    },
+    "contacts": {
+      "title": "Contactos",
+      "new": "Nuevo contacto",
+      "empty": "Aún no hay contactos. Crea el primero.",
+      "empty_filtered": "Ningún contacto coincide con los filtros actuales.",
+      "back": "Volver a contactos",
+      "search_label": "Buscar por nombre o correo",
+      "search_placeholder": "Nombre o correo",
+      "filter_account": "Cuenta",
+      "all_accounts": "Todas las cuentas",
+      "fields": {
+        "name": "Nombre",
+        "first_name": "Nombre de pila",
+        "last_name": "Apellidos",
+        "email": "Correo electrónico",
+        "phone": "Teléfono",
+        "job_title": "Cargo",
+        "account": "Cuenta",
+        "created": "Creado"
+      },
+      "no_account": "Sin cuenta",
+      "detail": {
+        "account": "Cuenta",
+        "deals": "Negocios",
+        "deals_empty": "Este contacto no tiene negocios.",
+        "edit": "Editar contacto"
+      },
+      "form": {
+        "submit_create": "Crear contacto",
+        "submit_update": "Guardar contacto"
+      }
+    },
+    "deals": {
+      "title": "Negocios",
+      "new": "Nuevo negocio",
+      "empty": "Aún no hay negocios. Crea el primero.",
+      "empty_filtered": "Ningún negocio coincide con los filtros actuales.",
+      "back": "Volver a negocios",
+      "filter_stage": "Etapa",
+      "all_stages": "Todas las etapas",
+      "filter_account": "Cuenta",
+      "all_accounts": "Todas las cuentas",
+      "fields": {
+        "title": "Título",
+        "account": "Cuenta",
+        "contact": "Contacto principal",
+        "stage": "Etapa",
+        "amount": "Importe",
+        "currency": "Moneda",
+        "expected_close": "Fecha de cierre prevista",
+        "created": "Creado"
+      },
+      "no_contact": "Sin contacto principal",
+      "need_account": "Crea primero una cuenta: todo negocio pertenece a una cuenta.",
+      "detail": {
+        "edit": "Editar negocio"
+      },
+      "form": {
+        "submit_create": "Crear negocio",
+        "submit_update": "Guardar negocio",
+        "amount_hint": "Hasta 2 decimales, por ejemplo 1500.50",
+        "currency_hint": "Código ISO 4217, por ejemplo CHF"
+      }
+    }
   }
 }

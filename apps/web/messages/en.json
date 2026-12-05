@@ -225,5 +225,147 @@
       "chunks": "Indexed chunks",
       "error": "Error"
     }
+  },
+  "crm": {
+    "forbidden": "You do not have access to this section.",
+    "forbidden_manage": "You do not have permission to create or edit records.",
+    "common": {
+      "required_hint": "Fields marked with * are required.",
+      "none": "—",
+      "edit": "Edit",
+      "details": "Details",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "creating": "Creating…",
+      "cancel": "Cancel",
+      "apply_filters": "Apply filters",
+      "clear_filters": "Clear filters",
+      "filters": "Filters",
+      "pagination": "Pagination",
+      "previous": "Previous",
+      "next": "Next",
+      "page_of": "Page {page} of {pages}",
+      "results": "{total} results",
+      "created": "Created",
+      "truncated": "Showing only the first {count} records.",
+      "select_none": "None",
+      "select_account": "Select an account",
+      "table_caption_hint": "Sorted by creation date, newest first",
+      "saved": "Changes saved."
+    },
+    "stage": {
+      "lead": "Lead",
+      "qualified": "Qualified",
+      "proposal": "Proposal",
+      "negotiation": "Negotiation",
+      "won": "Won",
+      "lost": "Lost"
+    },
+    "errors": {
+      "required": "This field is required.",
+      "too_long": "This value is too long.",
+      "email": "Enter a valid email address.",
+      "url": "Enter a valid web address starting with http:// or https://.",
+      "amount": "Enter an amount between 0 and 999999999999.99 with at most 2 decimals.",
+      "currency": "Enter a 3-letter currency code, for example CHF.",
+      "date": "Enter a valid date.",
+      "reference": "The selected record no longer exists. Choose another one.",
+      "invalid": "This value is not valid.",
+      "form_forbidden": "You do not have permission to perform this action.",
+      "form_not_found": "This record no longer exists.",
+      "form_generic": "Something went wrong. Please check the form and try again.",
+      "summary": "Please correct the errors below."
+    },
+    "accounts": {
+      "title": "Accounts",
+      "new": "New account",
+      "empty": "No accounts yet. Create your first one.",
+      "back": "Back to accounts",
+      "fields": {
+        "name": "Name",
+        "industry": "Industry",
+        "website": "Website",
+        "phone": "Phone",
+        "notes": "Notes",
+        "created": "Created"
+      },
+      "detail": {
+        "contacts": "Contacts",
+        "contacts_empty": "This account has no contacts.",
+        "deals": "Deals",
+        "deals_empty": "This account has no deals.",
+        "open_total": "Open deals total",
+        "open_total_none": "No open deals.",
+        "edit": "Edit account"
+      },
+      "form": {
+        "submit_create": "Create account",
+        "submit_update": "Save account"
+      }
+    },
+    "contacts": {
+      "title": "Contacts",
+      "new": "New contact",
+      "empty": "No contacts yet. Create your first one.",
+      "empty_filtered": "No contacts match the current filters.",
+      "back": "Back to contacts",
+      "search_label": "Search by name or email",
+      "search_placeholder": "Name or email",
+      "filter_account": "Account",
+      "all_accounts": "All accounts",
+      "fields": {
+        "name": "Name",
+        "first_name": "First name",
+        "last_name": "Last name",
+        "email": "Email",
+        "phone": "Phone",
+        "job_title": "Job title",
+        "account": "Account",
+        "created": "Created"
+      },
+      "no_account": "No account",
+      "detail": {
+        "account": "Account",
+        "deals": "Deals",
+        "deals_empty": "This contact has no deals.",
+        "edit": "Edit contact"
+      },
+      "form": {
+        "submit_create": "Create contact",
+        "submit_update": "Save contact"
+      }
+    },
+    "deals": {
+      "title": "Deals",
+      "new": "New deal",
+      "empty": "No deals yet. Create your first one.",
+      "empty_filtered": "No deals match the current filters.",
+      "back": "Back to deals",
+      "filter_stage": "Stage",
+      "all_stages": "All stages",
+      "filter_account": "Account",
+      "all_accounts": "All accounts",
+      "fields": {
+        "title": "Title",
+        "account": "Account",
+        "contact": "Primary contact",
+        "stage": "Stage",
+        "amount": "Amount",
+        "currency": "Currency",
+        "expected_close": "Expected close date",
+        "created": "Created"
+      },
+      "no_contact": "No primary contact",
+      "need_account": "Create an account first: every deal belongs to an account.",
+      "detail": {
+        "edit": "Edit deal"
+      },
+      "form": {
+        "submit_create": "Create deal",
+        "submit_update": "Save deal",
+        "amount_hint": "Up to 2 decimals, for example 1500.50",
+        "currency_hint": "ISO 4217 code, for example CHF"
+      }
+    }
   }
 }
