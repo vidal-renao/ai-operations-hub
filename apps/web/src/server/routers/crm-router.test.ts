@@ -236,9 +236,3 @@ describe('crm router — reference errors (FR-CRM-03 AC2: validation error, not 
   });
 });
 
-// Pending: cross-tenant / same-transaction audit tests need a live database (DATABASE_URL).
-describe.skip('crm repositories — DB integration (PENDING: requires DATABASE_URL)', () => {
-  it.todo('tenant B cannot read/update rows of tenant A through the repositories');
-  it.todo('contact/deal referencing an account/contact of another tenant -> BAD_REQUEST');
-  it.todo('create/update write their audit_log row in the same transaction (rollback together)');
-});

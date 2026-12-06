@@ -596,6 +596,19 @@ END;
 $function$;
 
 -- -----------------------------------------------------------------------------
+-- Privilegios (ACL) — reproducen el proyecto vivo
+-- -----------------------------------------------------------------------------
+-- authenticated: DML sobre todas las tablas; la RLS es la barrera real.
+-- anon: solo SELECT en organization, y la política _deny_api_by_default lo deniega.
+-- HALLAZGO: ese SELECT para anon sobra (mínimo privilegio). Pendiente de decisión.
+
+GRANT USAGE ON SCHEMA hub TO anon, authenticated, service_role;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON hub.account, hub.ai_agent, hub.ai_agent_run, hub.ai_cost_ledger, hub.api_key, hub.api_rate_limit, hub.audit_log, hub.crm_account, hub.crm_contact, hub.crm_deal, hub.cron_heartbeat, hub.document, hub.embedding, hub.itsm_asset, hub.itsm_comment, hub.itsm_ticket, hub.knowledge_source, hub.membership, hub.organization, hub.organization_settings, hub.role, hub.session, hub."user", hub.workflow, hub.workflow_run TO authenticated;
+
+GRANT SELECT ON hub.organization TO anon;
+
+-- -----------------------------------------------------------------------------
 -- Triggers
 -- -----------------------------------------------------------------------------
 

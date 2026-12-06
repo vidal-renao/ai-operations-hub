@@ -98,13 +98,4 @@ describe('CRM migration hub_020 SQL (NFR-CRM-01)', () => {
   });
 });
 
-// NFR-CRM-01 — cross-tenant isolation against a real database. Requires DATABASE_URL, which is
-// not available in this environment: PENDING. Expected body: as tenant A insert a crm_account /
-// crm_contact / crm_deal; then inside a transaction with SET LOCAL ROLE authenticated and
-// app.tenant_id = tenant B, SELECT/UPDATE/INSERT on tenant A rows must return 0 rows / be rejected.
-describe.skip('CRM cross-tenant isolation (NFR-CRM-01) — PENDING: needs DATABASE_URL', () => {
-  it.todo('tenant B cannot read crm_account rows of tenant A');
-  it.todo('tenant B cannot read crm_contact rows of tenant A');
-  it.todo('tenant B cannot read crm_deal rows of tenant A');
-  it.todo('tenant B cannot insert a crm_deal with tenant A tenant_id (WITH CHECK)');
-});
+// NFR-CRM-01 (cross-tenant, real database) lives in crm-cross-tenant.integration.test.ts.

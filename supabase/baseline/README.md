@@ -12,6 +12,10 @@ una base efímera (p. ej. `postgres:17` como servicio de CI) para tests de RLS, 
 
 - Aplicado con `psql -v ON_ERROR_STOP=1` sobre una base vacía (PostgreSQL 16 + pgvector 0.8).
   Resultado: 25 tablas, 25 políticas, 22 tablas con RLS forzada, 2 funciones, 1 trigger.
+- Con la semilla demo cargada, `pnpm rls-check` pasa y la suite completa (`pnpm test`) pasa
+  con `DATABASE_URL` apuntando a esa base. Incluye los tests cross-tenant de CRM reales.
+- Incluye los privilegios (GRANT) del proyecto vivo. Hallazgo: `anon` tiene SELECT en
+  `hub.organization`, que sobra; la política lo deniega, pero es mínimo privilegio incumplido.
 - Huella de catálogo (md5 de columnas, restricciones, índices, políticas y funciones)
   comparada con el proyecto vivo, con el mismo `search_path`: columnas, índices,
   restricciones, políticas y funciones coinciden. Pendiente: validar sobre PostgreSQL 17,

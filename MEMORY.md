@@ -18,7 +18,7 @@
   2. Repositorios, esquemas Zod, tRPC y auditoría, con tests (`e6e233e`, `74d1abf`) — **Verified** (en repo, con tests)
   3. Pantallas de cuentas, contactos y deals + i18n ES/EN (`e3817a0`, `e4d7693`, `39297e4`): auditada, fixes aplicados; **navegador NO verificado** — **Verified** (repo) · **Pending** (navegador)
   4. Cambio de etapa en el detalle del deal (`d3bb008`, FR-CRM-07): auditada, fixes aplicados; **navegador NO verificado** — **Verified** (repo) · **Pending** (navegador)
-  5. Semilla demo, E2E y sustitución del ComingSoon de CRM — **Pending**. La semilla ya no está bloqueada por la migración (aplicada); pendiente de diseño y de que CI ejecute `db:seed`. El E2E está bloqueado por la aprobación de Playwright y de un job de CI propio (OQ-009) — **Pending**
+  5. Semilla demo, E2E y sustitución del ComingSoon de CRM — semilla y E2E **Verified** en local sobre una base PostgreSQL 16 efímera (21/21 E2E, `db:seed` idempotente, `rls-check` en verde). Sin job de CI con BD: los minutos gratuitos de Actions bloquean el job, así que la verificación se ejecuta en local. **Pending**: validar en PostgreSQL 17 y en navegador contra la base compartida.
 - **Pendiente general:** M6.5 · T-1053 (Fase C: flujo Auth.js + Entra ID y `getSession()` real, deny-by-default). Sin marcar en `specs/0005-tasks.md` — **Verified**
 - **Bloqueada por:** credenciales y configuración de Entra ID, y revisión del CTO sobre el trabajo de auth crítico (security-critical) — **Pending** (reportado)
 
@@ -38,13 +38,13 @@
 - `pnpm typecheck` (`tsc -b`) en HEAD `39297e4`: OK — **Verified**
 - `pnpm lint` (`eslint . --max-warnings 0`) en HEAD `39297e4`: OK — **Verified**
 - `pnpm test` en HEAD `39297e4`: 27 ficheros, 376 pasados, 1 omitido, 7 todo — **Verified**
-- `rls-check` **no ejecutado**: requiere `DATABASE_URL`, que no está definida en esta sesión — **Unknown**
-- `pnpm verify` completo en HEAD: **Pending** (falta `rls-check`)
+- `rls-check` **passed** contra una base PostgreSQL 16 efímera con el baseline `supabase/baseline/hub_structure.sql` (no la base compartida) — **Verified** (local) · **Pending** (PostgreSQL 17)
+- `pnpm verify` completo (typecheck, lint, test, rls-check) con `DATABASE_URL` local: **Verified** (local) · **Pending** (CI, sin minutos gratuitos asignados)
 
 ## Bloqueos
 
 - **Auth en modo demo:** la protección real llega con T-0105 / T-1053 — **Verified**
-- **Migración hub_020 (CRM):** aplicada en BD (2026-12-06). Pendiente: tests cross-tenant reales (necesitan `DATABASE_URL`) y `rls-check` — **Verified** (BD) · **Pending** (tests).
+- **Migración hub_020 (CRM):** aplicada en BD (2026-12-06). Tests cross-tenant reales (`packages/db/src/__tests__/crm-cross-tenant.integration.test.ts`, 9 tests) ejecutados en local: pasan, y con la política de `crm_deal` relajada fallan 3 — **Verified** (local) · **Pending** (base compartida, CI).
 - **OQ-012 OPEN:** `input.tenantSlug` no está ligado al tenant del contexto en los procedimientos tRPC. Riesgo P0 latente cuando llegue T-0105 — **Verified** (OPEN) · **Pending** (riesgo P0)
 - **OQ-013 OPEN:** el `errorFormatter` de tRPC no sanea los mensajes de `INTERNAL_SERVER_ERROR`; también impide que `cause.field` llegue al formulario CRM (§8, seguimiento d) — **Verified** (OPEN)
 - **OQ-005 pendiente:** plazo de retención de datos CRM (decisión del CTO) — **Verified** (pendiente en OQ)
