@@ -25,6 +25,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Seed demo tenants
+        # OQ-014: seed the shared database only on push to main, never on pull requests.
+        if: github.event_name == 'push'
         run: pnpm db:seed
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
