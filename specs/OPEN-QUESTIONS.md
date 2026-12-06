@@ -88,7 +88,7 @@
 - Question: ¿Se introduce Playwright como dependencia y job de CI, y se incluye en `pnpm verify`?
 - Options: A) Añadir Playwright (devDependency en `apps/web`) con un job de CI separado y semilla de dos tenants. B) Mantener solo vitest + pruebas de integración y marcar el E2E como manual. C) Otra herramienta ya aprobada por el CTO.
 - Recommendation: A en un job de CI independiente, sin bloquear `pnpm verify` local; requiere tarea propia y entorno con `DATABASE_URL`.
-- Status: RESOLVED — Aprobado por el propietario 2026-12-05: opción A, job de CI independiente. Pending: tarea propia.
+- Status: RESOLVED — Opción A aplicada: job de CI separado (`.github/workflows/e2e.yml`, solo `workflow_dispatch` y push a main, no es check requerido de `ci.yml`), Playwright `@playwright/test@1.65.2` fijado como devDependency en `apps/web`; fuera de `pnpm verify` local.
 ---
 
 ## OQ-010 — Alinear 0003-data-model con el esquema real de `audit_log`
@@ -123,4 +123,22 @@
 - Question: ¿Cómo se evita filtrar mensajes internos al cliente?
 - Options: A) Mensaje genérico para `INTERNAL_SERVER_ERROR` más `traceId` para correlación en logs. B) Mapear 23503/23514 a `BAD_REQUEST` en los repositorios/routers.
 - Recommendation: A, más B para CRM.
+- Status: OPEN
+
+---
+
+## OQ-014 — CI ejecuta db:seed contra la base compartida en cada pull_request
+- Context: `ci.yml` ejecuta `db:seed` en `pull_request` y en `push` contra el proyecto Supabase compartido; el seed escribe datos demo antes de la revisión o el merge.
+- Question: ¿Debe CI sembrar la base compartida en pull requests, o solo en push a la rama por defecto / en un entorno dedicado?
+- Options: A) Sembrar solo en push a main. B) Mantener en todas las ejecuciones con una base de datos demo dedicada. C) Mantener como está y aceptar el riesgo.
+- Recommendation: A.
+- Status: OPEN
+
+---
+
+## OQ-015 — Índices únicos de clave natural en CRM
+- Context: `hub_020` no define restricciones únicas sobre `(tenant_id, name)` en cuentas ni `(tenant_id, email)` en contactos; los duplicados son posibles desde la UI de CRM y el seed solo puede mitigarlos a nivel de aplicación.
+- Question: ¿Se añaden índices únicos y cómo se tratan los duplicados existentes?
+- Options: A) Añadir índices únicos en una migración nueva tras limpiar duplicados. B) Mantener solo comprobaciones a nivel de aplicación.
+- Recommendation: A, tras una auditoría de duplicados de solo lectura.
 - Status: OPEN

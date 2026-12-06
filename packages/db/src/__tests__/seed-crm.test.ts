@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { CRM_SEED_BY_SLUG, closeDateFromOffset, validateCrmSeed } from '../seed-crm.js';
+import {
+  CRM_SEED_BY_SLUG,
+  closeDateFromOffset,
+  formatCrmSeedError,
+  formatCrmSummary,
+  missingReferenceMessage,
+  validateCrmSeed,
+} from '../seed-crm.js';
 import type { CrmSeedInput } from '../seed-crm.js';
 
 function valid(): CrmSeedInput {
@@ -91,5 +98,47 @@ describe('demo data', () => {
     expect(set.deals.map((d) => d.stage)).toEqual(['lead', 'qualified', 'proposal', 'won']);
     expect(set.deals.some((d) => d.contactEmail !== null)).toBe(true);
     for (const c of set.contacts) expect(c.email.endsWith('.demo')).toBe(true);
+  });
+});
+
+describe('formatCrmSeedError', () => {
+  it('adds slug, entity and natural key to an Error message', () => {
+    expect(formatCrmSeedError('novatech-msp', 'deal', 'Deal A', new Error('boom'))).toBe(
+      'CRM seed failed for novatech-msp (deal "Deal A"): boom',
+    );
+  });
+
+  it('accepts non-Error causes', () => {
+    expect(formatCrmSeedError('s', 'account', 'Acme', 'plain')).toBe(
+      'CRM seed failed for s (account "Acme"): plain',
+    );
+  });
+});
+
+describe('missingReferenceMessage', () => {
+  it('names the slug, the missing reference and the dependent deal', () => {
+    expect(missingReferenceMessage('s', 'account', 'Acme Demo AG', 'deal', 'Deal A')).toBe(
+      'CRM seed s: account "Acme Demo AG" not found for deal "Deal A"',
+    );
+  });
+
+  it('works for contacts referenced by deals', () => {
+    expect(missingReferenceMessage('s', 'contact', 'a@t.demo', 'deal', 'Deal A')).toBe(
+      'CRM seed s: contact "a@t.demo" not found for deal "Deal A"',
+    );
+  });
+});
+
+describe('formatCrmSummary', () => {
+  it('reports inserted and already-present counts from the existence check', () => {
+    const line = formatCrmSummary('Tenant X', {
+      accounts: { inserted: 1, present: 2, total: 3 },
+      contacts: { inserted: 4, present: 0, total: 4 },
+      deals: { inserted: 0, present: 4, total: 4 },
+    });
+    expect(line).toBe(
+      'CRM Tenant X: inserted 1/3 accounts, 4/4 contacts, 0/4 deals ' +
+        '(already present: 2 accounts, 0 contacts, 4 deals)',
+    );
   });
 });

@@ -3,6 +3,12 @@
  * No DB access here: seed.ts inserts these rows idempotently by natural key
  * (account: tenant+name, contact: tenant+email, deal: tenant+title).
  * All names are fictitious; emails use the .demo convention.
+ *
+ * NOTE: the database has NO unique index on these natural keys (hub_020 only has
+ * plain indexes), so duplicates are possible via the CRM UI. validateCrmSeed rejects
+ * duplicates in the demo data itself; seed.ts resolves references deterministically
+ * (ORDER BY created_at, id LIMIT 1) and fails loudly instead of skipping silently.
+ * See OQ-015.
  */
 import { CRM_DEAL_STAGES } from './schema/crm.js';
 import type { CrmDealStage } from './schema/crm.js';
@@ -161,4 +167,43 @@ export function validateCrmSeed(seed: CrmSeedInput): string[] {
   }
 
   return errors;
+}
+
+export type CrmEntity = 'account' | 'contact' | 'deal';
+
+/** Error message with context; only demo natural keys, never other row values. */
+export function formatCrmSeedError(slug: string, entity: CrmEntity, key: string, cause: unknown): string {
+  const message = cause instanceof Error ? cause.message : String(cause);
+  return `CRM seed failed for ${slug} (${entity} "${key}"): ${message}`;
+}
+
+export function missingReferenceMessage(
+  slug: string,
+  refEntity: 'account' | 'contact',
+  refKey: string,
+  entity: CrmEntity,
+  key: string,
+): string {
+  return `CRM seed ${slug}: ${refEntity} "${refKey}" not found for ${entity} "${key}"`;
+}
+
+export interface CrmCount {
+  inserted: number;
+  /** Rows whose natural key already existed (confirmed by an existence check). */
+  present: number;
+  total: number;
+}
+
+export interface CrmCounts {
+  accounts: CrmCount;
+  contacts: CrmCount;
+  deals: CrmCount;
+}
+
+export function formatCrmSummary(tenantName: string, c: CrmCounts): string {
+  return (
+    `CRM ${tenantName}: inserted ${c.accounts.inserted}/${c.accounts.total} accounts, ` +
+    `${c.contacts.inserted}/${c.contacts.total} contacts, ${c.deals.inserted}/${c.deals.total} deals ` +
+    `(already present: ${c.accounts.present} accounts, ${c.contacts.present} contacts, ${c.deals.present} deals)`
+  );
 }
