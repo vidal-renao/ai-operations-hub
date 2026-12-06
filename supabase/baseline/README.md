@@ -1,0 +1,26 @@
+# Baseline de estructura — esquema `hub`
+
+`hub_structure.sql` es un snapshot de **solo estructura** del esquema `hub` del
+proyecto Supabase compartido (`focgfmhgfmhmcbywwsej`), tomado el 2026-12-06 con
+consultas SELECT de solo lectura. No contiene datos, secretos ni objetos fuera de `hub`
+(salvo la extensión `vector`, que `hub.embedding` necesita).
+
+**No es una migración.** No ejecutar sobre la base compartida. Su uso previsto es crear
+una base efímera (p. ej. `postgres:17` como servicio de CI) para tests de RLS, seed y E2E.
+
+## Verificación realizada
+
+- Aplicado con `psql -v ON_ERROR_STOP=1` sobre una base vacía (PostgreSQL 16 + pgvector 0.8).
+  Resultado: 25 tablas, 25 políticas, 22 tablas con RLS forzada, 2 funciones, 1 trigger.
+- Huella de catálogo (md5 de columnas, restricciones, índices, políticas y funciones)
+  comparada con el proyecto vivo, con el mismo `search_path`: columnas, índices,
+  restricciones, políticas y funciones coinciden. Pendiente: validar sobre PostgreSQL 17,
+  que es la versión de Supabase.
+
+## Limitaciones conocidas
+
+- Las migraciones de `supabase/migrations/` no reflejan todo el esquema vivo; este
+  baseline sí. Ver `MEMORY.md`.
+- `cron_heartbeat`, `organization` y `"user"` tienen RLS activa sin `FORCE`, como en el vivo.
+- El rol `postgres` del proyecto tiene `BYPASSRLS`; los tests de aislamiento deben usar un
+  rol sin ese privilegio.
