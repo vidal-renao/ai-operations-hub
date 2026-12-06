@@ -49,9 +49,10 @@
 ALTER TABLE itsm_ticket ENABLE ROW LEVEL SECURITY;
 ALTER TABLE itsm_ticket FORCE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS tenant_isolation ON itsm_ticket;
 CREATE POLICY tenant_isolation ON itsm_ticket
-  USING (tenant_id = current_setting('app.tenant_id')::uuid)
-  WITH CHECK (tenant_id = current_setting('app.tenant_id')::uuid);
+  USING (tenant_id = (SELECT current_setting('app.tenant_id', true))::uuid)
+  WITH CHECK (tenant_id = (SELECT current_setting('app.tenant_id', true))::uuid);
 ```
 
 The `db:migrate` step generates one such policy per tagged table; `rls-check` fails CI if any tagged table is missing `ENABLE` + a policy.

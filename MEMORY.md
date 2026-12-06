@@ -14,11 +14,11 @@
 ## Tarea activa
 
 - **En curso:** CRM (spec 0010, §8 plan de tareas). Tareas 1–4 hechas en repo; tarea 5 pendiente.
-  1. Esquema + migración 013 + RLS escritos (`supabase/migrations/013_crm_schema.sql`); **NO aplicada a ninguna base de datos** — **Verified** (en repo)
+  1. Esquema + migración hub_020 + RLS escritos (`supabase/migrations/hub_020_crm_schema.sql`); **NO aplicada a ninguna base de datos** — **Verified** (en repo)
   2. Repositorios, esquemas Zod, tRPC y auditoría, con tests (`e6e233e`, `74d1abf`) — **Verified** (en repo, con tests)
   3. Pantallas de cuentas, contactos y deals + i18n ES/EN (`e3817a0`, `e4d7693`, `39297e4`): auditada, fixes aplicados; **navegador NO verificado** — **Verified** (repo) · **Pending** (navegador)
   4. Cambio de etapa en el detalle del deal (`d3bb008`, FR-CRM-07): auditada, fixes aplicados; **navegador NO verificado** — **Verified** (repo) · **Pending** (navegador)
-  5. Semilla demo, E2E y sustitución del ComingSoon de CRM — **Pending**. La semilla está bloqueada por la migración 013 aplicada (CI ejecuta `db:seed`). El E2E está bloqueado por la aprobación de Playwright y de un job de CI propio (OQ-009) — **Pending**
+  5. Semilla demo, E2E y sustitución del ComingSoon de CRM — **Pending**. La semilla está bloqueada por la migración hub_020 aplicada (CI ejecuta `db:seed`). El E2E está bloqueado por la aprobación de Playwright y de un job de CI propio (OQ-009) — **Pending**
 - **Pendiente general:** M6.5 · T-1053 (Fase C: flujo Auth.js + Entra ID y `getSession()` real, deny-by-default). Sin marcar en `specs/0005-tasks.md` — **Verified**
 - **Bloqueada por:** credenciales y configuración de Entra ID, y revisión del CTO sobre el trabajo de auth crítico (security-critical) — **Pending** (reportado)
 
@@ -44,7 +44,7 @@
 ## Bloqueos
 
 - **Auth en modo demo:** la protección real llega con T-0105 / T-1053 — **Verified**
-- **Migración 013 (CRM) no aplicada:** bloquea la semilla demo (tarea 5) y la verificación real de CRM — **Verified** (no aplicada en repo) · **Pending** (estado en BD)
+- **Migración hub_020 (CRM) no aplicada:** bloquea la semilla demo (tarea 5) y la verificación real de CRM — **Verified** (no aplicada en repo) · **Pending** (estado en BD)
 - **OQ-012 OPEN:** `input.tenantSlug` no está ligado al tenant del contexto en los procedimientos tRPC. Riesgo P0 latente cuando llegue T-0105 — **Verified** (OPEN) · **Pending** (riesgo P0)
 - **OQ-013 OPEN:** el `errorFormatter` de tRPC no sanea los mensajes de `INTERNAL_SERVER_ERROR`; también impide que `cause.field` llegue al formulario CRM (§8, seguimiento d) — **Verified** (OPEN)
 - **OQ-005 pendiente:** plazo de retención de datos CRM (decisión del CTO) — **Verified** (pendiente en OQ)
@@ -53,7 +53,7 @@
 
 ## Siguiente paso
 
-1. **Propietario:** decidir (a) aplicar la migración 013 en una branch de Supabase, no en `main`; (b) aprobar Playwright como dependencia de desarrollo y un job de CI separado (OQ-009).
+1. **Propietario:** decidir (a) aplicar la migración hub_020 en una branch de Supabase, no en `main`; (b) aprobar Playwright como dependencia de desarrollo y un job de CI separado (OQ-009).
 2. **CTO:** decidir si arranca T-1053 y aprobar la revisión de seguridad de auth antes de tocar `getSession()`.
 3. **CTO:** resolver OQ-005 (plazo de retención) y OQ-006 (rol por defecto); decidir OQ-012 y OQ-013.
 4. **Antes de cualquier merge:** ejecutar `pnpm verify` completo, incluido `rls-check` con `DATABASE_URL` — **Pending**.

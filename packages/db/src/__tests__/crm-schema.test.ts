@@ -11,7 +11,7 @@ const TABLES = [
 ] as const;
 
 const migrationSql = readFileSync(
-  fileURLToPath(new URL('../../../../supabase/migrations/013_crm_schema.sql', import.meta.url)),
+  fileURLToPath(new URL('../../../../supabase/migrations/hub_020_crm_schema.sql', import.meta.url)),
   'utf8',
 );
 
@@ -56,7 +56,7 @@ describe('CRM Drizzle schema (spec 0010 §8 task 1)', () => {
   });
 });
 
-describe('CRM migration 013 SQL (NFR-CRM-01)', () => {
+describe('CRM migration hub_020 SQL (NFR-CRM-01)', () => {
   it('creates tables only in schema hub (never public)', () => {
     expect(migrationSql).not.toMatch(/\bpublic\./);
     for (const [name] of TABLES) {
@@ -67,7 +67,29 @@ describe('CRM migration 013 SQL (NFR-CRM-01)', () => {
   it.each(TABLES)('%s has ENABLE + FORCE RLS and tenant_isolation policy', (name) => {
     expect(migrationSql).toContain(`ALTER TABLE hub.${name} ENABLE ROW LEVEL SECURITY;`);
     expect(migrationSql).toContain(`ALTER TABLE hub.${name} FORCE ROW LEVEL SECURITY;`);
-    expect(migrationSql).toMatch(new RegExp(`CREATE POLICY tenant_isolation ON hub\\.${name}\\s+USING \\(tenant_id = current_setting\\('app\\.tenant_id'\\)::uuid\\)\\s+WITH CHECK \\(tenant_id = current_setting\\('app\\.tenant_id'\\)::uuid\\)`));
+    expect(migrationSql).toContain(`DROP POLICY IF EXISTS tenant_isolation ON hub.${name};`);
+    expect(migrationSql).toMatch(new RegExp(`CREATE POLICY tenant_isolation ON hub\\.${name}\\s+USING \\(tenant_id = \\(SELECT current_setting\\('app\\.tenant_id', true\\)\\)::uuid\\)\\s+WITH CHECK \\(tenant_id = \\(SELECT current_setting\\('app\\.tenant_id', true\\)\\)::uuid\\)`));
+  });
+
+  it('sets a lock_timeout at the top of the migration', () => {
+    expect(migrationSql).toContain("SET LOCAL lock_timeout = '5s';");
+  });
+
+  it('indexes crm_deal.contact_id with a partial index (SQL and Drizzle agree)', () => {
+    expect(migrationSql).toContain(
+      'CREATE INDEX IF NOT EXISTS crm_deal_contact_idx ON hub.crm_deal (contact_id) WHERE contact_id IS NOT NULL;',
+    );
+    expect(getTableConfig(crmDeal).indexes.map((i) => i.config.name)).toContain('crm_deal_contact_idx');
+  });
+
+  it('grants DML on the CRM tables to authenticated', () => {
+    expect(migrationSql).toContain(
+      'GRANT SELECT, INSERT, UPDATE, DELETE ON hub.crm_account, hub.crm_contact, hub.crm_deal TO authenticated;',
+    );
+  });
+
+  it('documents PII fields on crm_contact (spec 0010)', () => {
+    expect(migrationSql).toMatch(/COMMENT ON TABLE hub\.crm_contact IS '[^']*first_name, last_name, email, phone/);
   });
 
   it('enforces amount bounds in SQL (OQ-004 A)', () => {

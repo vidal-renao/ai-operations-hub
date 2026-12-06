@@ -61,6 +61,7 @@ export const crmDeal = hubSchema.table('crm_deal', {
 }, (t) => ({
   tenantIdx:  index('crm_deal_tenant_idx').on(t.tenantId),
   accountIdx: index('crm_deal_account_idx').on(t.accountId),
+  contactIdx: index('crm_deal_contact_idx').on(t.contactId).where(sql`${t.contactId} IS NOT NULL`),
   stageCheck: check(
     'crm_deal_stage_check',
     sql`${t.stage} IN ('lead','qualified','proposal','negotiation','won','lost')`,
