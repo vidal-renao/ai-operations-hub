@@ -8,6 +8,7 @@
 // DATABASE_URL loaded via tsx --env-file-if-exists (local) or env secret (CI)
 import { setDefaultResultOrder } from 'dns';
 import postgres from 'postgres';
+import { CRM_SEED_BY_SLUG, closeDateFromOffset, validateCrmSeed } from './seed-crm.js';
 
 // Force IPv4: GitHub Actions runners resolve Supabase hosts to IPv6 which is unreachable.
 setDefaultResultOrder('ipv4first');
@@ -64,6 +65,76 @@ const TENANTS = [
   },
 ] as const;
 
+/**
+ * Idempotent CRM demo data. Each row is inserted only if its natural key is
+ * absent within the tenant (account: name, contact: email, deal: title);
+ * references are resolved by natural key, never by hard-coded ids.
+ */
+async function seedCrm(tenantId: string, slug: string, tenantName: string): Promise<void> {
+  const data = CRM_SEED_BY_SLUG[slug];
+  if (!data) {
+    console.log(`    · CRM: no demo data defined for ${slug}, skipped`);
+    return;
+  }
+  const errors = validateCrmSeed(data);
+  if (errors.length > 0) throw new Error(`Invalid CRM seed for ${slug}: ${errors.join('; ')}`);
+
+  let accounts = 0;
+  for (const a of data.accounts) {
+    const rows = await sql<{ id: string }[]>`
+      INSERT INTO hub.crm_account (tenant_id, name)
+      SELECT ${tenantId}::uuid, ${a.name}::text
+      WHERE NOT EXISTS (
+        SELECT 1 FROM hub.crm_account WHERE tenant_id = ${tenantId}::uuid AND name = ${a.name}::text
+      )
+      RETURNING id
+    `;
+    accounts += rows.length;
+  }
+
+  let contacts = 0;
+  for (const c of data.contacts) {
+    const rows = await sql<{ id: string }[]>`
+      INSERT INTO hub.crm_contact (tenant_id, first_name, last_name, email, account_id)
+      SELECT ${tenantId}::uuid, ${c.firstName}::text, ${c.lastName}::text, ${c.email}::text,
+        (SELECT id FROM hub.crm_account
+          WHERE tenant_id = ${tenantId}::uuid AND name = ${c.accountName}::text)
+      WHERE NOT EXISTS (
+        SELECT 1 FROM hub.crm_contact WHERE tenant_id = ${tenantId}::uuid AND email = ${c.email}::text
+      )
+      RETURNING id
+    `;
+    contacts += rows.length;
+  }
+
+  let deals = 0;
+  const today = new Date();
+  for (const d of data.deals) {
+    const closeDate = closeDateFromOffset(today, d.closeInDays);
+    const rows = await sql<{ id: string }[]>`
+      INSERT INTO hub.crm_deal
+        (tenant_id, title, account_id, contact_id, stage, amount, currency, expected_close_date)
+      SELECT ${tenantId}::uuid, ${d.title}::text, a.id,
+        (SELECT id FROM hub.crm_contact
+          WHERE tenant_id = ${tenantId}::uuid AND email = ${d.contactEmail}::text),
+        ${d.stage}::text, ${d.amount}::numeric, ${d.currency}::text, ${closeDate}::date
+      FROM hub.crm_account a
+      WHERE a.tenant_id = ${tenantId}::uuid AND a.name = ${d.accountName}::text
+        AND NOT EXISTS (
+          SELECT 1 FROM hub.crm_deal WHERE tenant_id = ${tenantId}::uuid AND title = ${d.title}::text
+        )
+      RETURNING id
+    `;
+    deals += rows.length;
+  }
+
+  console.log(
+    `    CRM ${tenantName}: inserted ${accounts}/${data.accounts.length} accounts, ` +
+      `${contacts}/${data.contacts.length} contacts, ${deals}/${data.deals.length} deals ` +
+      `(rest already present, skipped)`,
+  );
+}
+
 async function seed(): Promise<void> {
   console.log('[db:seed] Seeding 3 demo tenants...\n');
 
@@ -119,6 +190,10 @@ async function seed(): Promise<void> {
     `;
 
     console.log(`  ✓ ${t.name} (${tenantId.slice(0, 8)}…) — ${t.activeModules.length} modules`);
+
+    if (t.activeModules.some((m) => m === 'crm')) {
+      await seedCrm(tenantId, t.slug, t.name);
+    }
   }
 
   console.log('\n[db:seed] Done. 3 tenants seeded.\n');
