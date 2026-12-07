@@ -6,6 +6,7 @@
  * Idempotent: skips tenants/users that already exist (unique slug / email).
  */
 // DATABASE_URL loaded via tsx --env-file-if-exists (local) or env secret (CI)
+import { sslOptionFor } from './ssl.js';
 import { setDefaultResultOrder } from 'dns';
 import postgres from 'postgres';
 import {
@@ -30,7 +31,7 @@ if (!DATABASE_URL) {
 }
 
 // prepare false: Supavisor transaction mode (6543) — no named prepared statements.
-const sql = postgres(DATABASE_URL, { max: 1, prepare: false, ssl: { rejectUnauthorized: false } });
+const sql = postgres(DATABASE_URL, { max: 1, prepare: false, ssl: sslOptionFor(DATABASE_URL) });
 
 const TENANTS = [
   {

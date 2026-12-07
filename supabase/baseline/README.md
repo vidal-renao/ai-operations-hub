@@ -30,3 +30,7 @@ una base efímera (p. ej. `postgres:17` como servicio de CI) para tests de RLS, 
 - `cron_heartbeat`, `organization` y `"user"` tienen RLS activa sin `FORCE`, como en el vivo.
 - El rol `postgres` del proyecto tiene `BYPASSRLS`; los tests de aislamiento deben usar un
   rol sin ese privilegio.
+
+## Uso en CI
+
+`scripts/ci-db-init.sh` crea los roles `anon`/`authenticated`/`service_role` y aplica este baseline en la base efímera de CI (OQ-016). Rechaza cualquier host que no sea local.

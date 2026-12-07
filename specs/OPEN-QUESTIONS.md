@@ -136,7 +136,7 @@
 - Question: ¿Debe CI sembrar la base compartida en pull requests, o solo en push a la rama por defecto / en un entorno dedicado?
 - Options: A) Sembrar solo en push a main. B) Mantener en todas las ejecuciones con una base de datos demo dedicada. C) Mantener como está y aceptar el riesgo.
 - Recommendation: A.
-- Status: OPEN
+- Status: RESOLVED — ver OQ-016 (CI ya no usa la base compartida).
 
 ---
 
@@ -154,7 +154,7 @@
 - Question: ¿Se ejecutan tests de integración y seed contra una base efímera en CI y se añade una guarda (`ALLOW_SEED=1` o lista de proyectos permitidos) al seed?
 - Options: A) Postgres efímero como servicio en CI (coste cero) para tests de integración; seed solo manual o con guarda. B) Mantener la base compartida con guarda de seed. C) Dejar como está.
 - Recommendation: A. Los tests de aislamiento ya exigen un rol BYPASSRLS y fallan con un mensaje claro si no lo es.
-- Status: OPEN
+- Status: RESOLVED (A, aprobado por el propietario 2026-12-07): `ci.yml` y `e2e.yml` usan un servicio `pgvector/pgvector:pg17` efímero, `scripts/ci-db-init.sh` (rechaza hosts no locales) aplica el baseline, y `sslmode=disable` es el único opt-out de TLS. Ningún workflow usa ya `secrets.DATABASE_URL`. Verificado en local; **Unknown** la ejecución en GitHub Actions (minutos gratuitos bloqueados).
 
 ---
 

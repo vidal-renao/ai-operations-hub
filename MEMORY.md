@@ -47,7 +47,8 @@
 - `0c6f21f`: `tenantId` obligatorio en consultas por id (agentes, workflows, documentos, tickets, comentarios); `addComment` verifica el tenant del ticket — **Verified** (local PG17, test falla sin los filtros)
 - Páginas de solo lectura: Users & Roles, Assets, Settings; semilla demo de ITSM (4 activos, 5 tickets) — **Implemented** · **Verified** (local, capturas)
 - Auditoría independiente (Sonnet 5.5, solo lectura) de 260568f..30fa0bf: sin bloqueos; corregidos I-1 (mutadores de workflow_run con tenant), I-3/I-4 (tests exigen rol BYPASSRLS y datos de otro tenant), I-5 (ticket→activo del mismo tenant), N-1 (NOT_FOUND en vez de 500), N-6 (permiso en Audit) — **Verified** (local, con mutaciones)
-- **Pending:** desplegar a producción (requiere autorización); OQ-016 (CI y seed contra la base compartida), OQ-017 (tenant elegido por el cliente hasta T-1053); i18n ES/EN de las páginas de admin; edición (T-0701/T-0702)
+- OQ-014/OQ-016 resueltas: CI y E2E con Postgres efímero (`pgvector/pgvector:pg17`) y `scripts/ci-db-init.sh`; ya no se usa `secrets.DATABASE_URL` — **Verified** (local, 435 tests) · **Unknown** (GitHub Actions, sin minutos)
+- **Pending:** desplegar a producción (requiere autorización); OQ-017 (tenant elegido por el cliente hasta T-1053); i18n ES/EN de las páginas de admin; edición (T-0701/T-0702)
 
 ## Bloqueos
 

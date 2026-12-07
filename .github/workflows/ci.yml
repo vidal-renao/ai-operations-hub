@@ -10,6 +10,21 @@ jobs:
   verify:
     name: pnpm verify
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        # Throwaway database (OQ-016): never the shared Supabase project.
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres?sslmode=disable
     steps:
       - uses: actions/checkout@v4
 
@@ -24,14 +39,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Prepare throwaway database
+        run: ./scripts/ci-db-init.sh
+
       - name: Seed demo tenants
-        # OQ-014: seed the shared database only on push to main, never on pull requests.
-        if: github.event_name == 'push'
         run: pnpm db:seed
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
       - name: Verify
         run: pnpm verify
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
