@@ -118,6 +118,7 @@
 - Verificación (2026-12-07, código en `main` de la rama de trabajo): **B no aporta aislamiento hoy**. `createContext` toma `tenantSlug` de la cabecera `x-tenant-slug`, que controla el cliente, y `getSession()` (`apps/web/src/lib/auth.ts`) devuelve `permissions: ['*']` y `actorId: 'demo-user'` para cualquier petición. Derivar el tenant de `ctx` sería igual de manipulable que `input.tenantSlug`. Ningún procedimiento ITSM, CRM, documentos, agente ni workflow compara input y contexto.
 - Consecuencia: el riesgo P0 es real en cuanto la puerta de acceso compartida no sea la única barrera. Solo se cierra con sesión real que ate usuario y tenant (T-0105). Hasta entonces, cualquier cambio en código sería cosmético.
 - Propuesta de decisión para el CTO: (1) aceptar que el aislamiento depende de T-0105 y mantener el riesgo documentado, o (2) adelantar un mínimo viable: resolver el tenant en el servidor desde una membresía verificada, en lugar de la cabecera. Sin decisión, no se modifica autorización. Estado: **OPEN** (bloqueada por T-0105).
+- Referencia: `specs/0009-real-auth.md` (APPROVED, CTO, 2026-07-16) ya define la opción 2: el tenant se resuelve en servidor desde `hub.membership`, nunca desde cabecera ni input, y un `tenantSlug` sin membresía se rechaza. Incluye la prueba de rechazo cross-tenant a nivel de procedimiento. Falta implementar la Fase C (T-1053), que requiere credenciales de Entra ID y revisión del CTO.
 
 ---
 
