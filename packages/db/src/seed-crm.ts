@@ -15,6 +15,9 @@ import type { CrmDealStage } from './schema/crm.js';
 
 export interface SeedAccount {
   name: string;
+  industry: string;
+  website: string;
+  phone: string;
 }
 
 export interface SeedContact {
@@ -54,9 +57,9 @@ export interface CrmSeedInput {
 export const CRM_SEED_BY_SLUG: Record<string, CrmSeed> = {
   'grand-vista-hotel': {
     accounts: [
-      { name: 'Alpenreisen Demo AG' },
-      { name: 'Rheinblick Events GmbH' },
-      { name: 'Seeland Tours SA' },
+      { name: 'Alpenreisen Demo AG', industry: 'Turismo', website: 'https://alpenreisen.demo', phone: '+41 61 555 01 10' },
+      { name: 'Rheinblick Events GmbH', industry: 'Eventos y congresos', website: 'https://rheinblick-events.demo', phone: '+41 61 555 01 20' },
+      { name: 'Seeland Tours SA', industry: 'Turismo', website: 'https://seeland-tours.demo', phone: '+41 32 555 01 30' },
     ],
     contacts: [
       { firstName: 'Nora', lastName: 'Keller', email: 'nora.keller@grandvista.demo', accountName: 'Alpenreisen Demo AG' },
@@ -73,9 +76,9 @@ export const CRM_SEED_BY_SLUG: Record<string, CrmSeed> = {
   },
   'novatech-msp': {
     accounts: [
-      { name: 'Muster Logistik AG' },
-      { name: 'Beispiel Treuhand GmbH' },
-      { name: 'Demo Maschinenbau SA' },
+      { name: 'Muster Logistik AG', industry: 'Logística', website: 'https://muster-logistik.demo', phone: '+41 61 555 02 10' },
+      { name: 'Beispiel Treuhand GmbH', industry: 'Servicios financieros', website: 'https://beispiel-treuhand.demo', phone: '+41 61 555 02 20' },
+      { name: 'Demo Maschinenbau SA', industry: 'Industria', website: 'https://demo-maschinenbau.demo', phone: '+41 62 555 02 30' },
     ],
     contacts: [
       { firstName: 'Reto', lastName: 'Hofmann', email: 'reto.hofmann@novatech.demo', accountName: 'Muster Logistik AG' },
@@ -92,9 +95,9 @@ export const CRM_SEED_BY_SLUG: Record<string, CrmSeed> = {
   },
   'lex-partners-legal': {
     accounts: [
-      { name: 'Beispielbau Holding AG' },
-      { name: 'Fiktiv Pharma SA' },
-      { name: 'Muster Immobilien GmbH' },
+      { name: 'Beispielbau Holding AG', industry: 'Construcción', website: 'https://beispielbau.demo', phone: '+41 44 555 03 10' },
+      { name: 'Fiktiv Pharma SA', industry: 'Farmacéutica', website: 'https://fiktiv-pharma.demo', phone: '+41 61 555 03 20' },
+      { name: 'Muster Immobilien GmbH', industry: 'Inmobiliaria', website: 'https://muster-immobilien.demo', phone: '+41 31 555 03 30' },
     ],
     contacts: [
       { firstName: 'Clara', lastName: 'Steiner', email: 'clara.steiner@lexpartners.demo', accountName: 'Beispielbau Holding AG' },

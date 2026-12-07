@@ -11,7 +11,7 @@ import type { CrmSeedInput } from '../seed-crm.js';
 
 function valid(): CrmSeedInput {
   return {
-    accounts: [{ name: 'Acme Demo AG' }],
+    accounts: [{ name: 'Acme Demo AG', industry: 'Test', website: 'https://acme.demo', phone: '+41 00 000 00 00' }],
     contacts: [
       { firstName: 'Anna', lastName: 'Muster', email: 'anna@t.demo', accountName: 'Acme Demo AG' },
       { firstName: 'Ben', lastName: 'Beispiel', email: 'ben@t.demo', accountName: null },
@@ -63,7 +63,7 @@ describe('validateCrmSeed', () => {
 
   it('rejects duplicate natural keys and non-CHF/EUR currency and past close dates', () => {
     const s = valid();
-    s.accounts.push({ name: 'Acme Demo AG' });
+    s.accounts.push({ name: 'Acme Demo AG', industry: 'Test', website: 'https://acme.demo', phone: '+41 00 000 00 00' });
     s.deals[0]!.currency = 'USD';
     s.deals[0]!.closeInDays = 0;
     const errors = validateCrmSeed(s).join('\n');

@@ -130,10 +130,11 @@ export async function insertAuditEntry(db: HubDb, entry: NewAuditLog): Promise<v
 }
 
 /** Reads the tenant's audit trail newest-first (trust surface — FR-IMP-05). */
-export async function listAuditLog(db: HubDb, limit = 50, offset = 0): Promise<AuditLog[]> {
+export async function listAuditLog(db: HubDb, tenantId: string, limit = 50, offset = 0): Promise<AuditLog[]> {
   return db
     .select()
     .from(auditLog)
+    .where(eq(auditLog.tenantId, tenantId))
     .orderBy(desc(auditLog.createdAt))
     .limit(limit)
     .offset(offset);

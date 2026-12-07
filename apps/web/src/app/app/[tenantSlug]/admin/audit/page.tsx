@@ -18,7 +18,7 @@ export default async function AuditLogPage({ params, searchParams }: Props): Pro
   const org = await getOrganizationBySlug(tenantSlug);
   if (!org) notFound();
 
-  const entries = await withTenant(org.id, (db) => listAuditLog(db, PAGE_SIZE + 1, page * PAGE_SIZE));
+  const entries = await withTenant(org.id, (db) => listAuditLog(db, org.id, PAGE_SIZE + 1, page * PAGE_SIZE));
   const hasNext = entries.length > PAGE_SIZE;
   const rows = entries.slice(0, PAGE_SIZE);
 

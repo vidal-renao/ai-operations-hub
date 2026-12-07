@@ -109,8 +109,8 @@ async function seedCrm(tenantId: string, slug: string, tenantName: string): Prom
         entity = 'account';
         key = a.name;
         const rows = await tx<{ id: string }[]>`
-          INSERT INTO hub.crm_account (tenant_id, name)
-          SELECT ${tenantId}::uuid, ${a.name}::text
+          INSERT INTO hub.crm_account (tenant_id, name, industry, website, phone)
+          SELECT ${tenantId}::uuid, ${a.name}::text, ${a.industry}::text, ${a.website}::text, ${a.phone}::text
           WHERE NOT EXISTS (
             SELECT 1 FROM hub.crm_account WHERE tenant_id = ${tenantId}::uuid AND name = ${a.name}::text
           )
@@ -124,6 +124,15 @@ async function seedCrm(tenantId: string, slug: string, tenantName: string): Prom
             WHERE tenant_id = ${tenantId}::uuid AND name = ${a.name}::text LIMIT 1
           `;
           if (found.length === 0) throw new Error('insert returned 0 rows and the row does not exist');
+          // Fill only empty fields: never overwrite data edited through the CRM.
+          await tx`
+            UPDATE hub.crm_account
+            SET industry = coalesce(industry, ${a.industry}::text),
+                website  = coalesce(website, ${a.website}::text),
+                phone    = coalesce(phone, ${a.phone}::text)
+            WHERE id = ${found[0]!.id}::uuid
+              AND (industry IS NULL OR website IS NULL OR phone IS NULL)
+          `;
           counts.accounts.present += 1;
         }
       }

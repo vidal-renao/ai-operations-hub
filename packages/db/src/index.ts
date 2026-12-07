@@ -11,8 +11,8 @@ export {
 export type { TicketFilters } from './queries/itsm.js';
 export { audit } from './audit.js';
 export type { AuditEntry } from './audit.js';
-export { getDashboardMetrics } from './queries/dashboard.js';
-export type { DashboardMetrics } from './queries/dashboard.js';
+export { getDashboardMetrics, getCrmPipelineMetrics } from './queries/dashboard.js';
+export type { DashboardMetrics, CrmPipelineMetrics } from './queries/dashboard.js';
 export { writeCostEntry, getDailyTokenUsage, upsertEmbedding, deleteEmbeddingsBeyond, retrieveContext } from './queries/ai.js';
 export { listDocuments, getDocument, createDocument, updateDocumentPipeline } from './queries/document.js';
 export type { DocumentPipelineUpdate } from './queries/document.js';
