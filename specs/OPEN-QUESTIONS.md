@@ -146,3 +146,19 @@
 - Options: A) Añadir índices únicos en una migración nueva tras limpiar duplicados. B) Mantener solo comprobaciones a nivel de aplicación.
 - Recommendation: A, tras una auditoría de duplicados de solo lectura.
 - Status: OPEN
+
+---
+
+## OQ-016 — Tests de integración y seed contra la base compartida (ampliación de OQ-014)
+- Context: auditoría de 512124e..30fa0bf. `ci.yml` ejecuta `pnpm verify` (incluye los tests `*.integration.test.ts`, que crean y borran organizaciones temporales con slug aleatorio) y `db:seed` con el secreto `DATABASE_URL` del proyecto compartido. El seed no tiene ninguna guarda de entorno. Además, `db:seed` hace `ON CONFLICT (slug) DO UPDATE SET active_modules`, que restablece las activaciones del Marketplace en cada push, y reescribe los permisos de los roles Owner/Admin.
+- Question: ¿Se ejecutan tests de integración y seed contra una base efímera en CI y se añade una guarda (`ALLOW_SEED=1` o lista de proyectos permitidos) al seed?
+- Options: A) Postgres efímero como servicio en CI (coste cero) para tests de integración; seed solo manual o con guarda. B) Mantener la base compartida con guarda de seed. C) Dejar como está.
+- Recommendation: A. Los tests de aislamiento ya exigen un rol BYPASSRLS y fallan con un mensaje claro si no lo es.
+- Status: OPEN
+
+---
+
+## OQ-017 — El tenant lo elige el cliente y la sesión demo concede `['*']`
+- Context: `getSession()` devuelve `permissions: ['*']` y el tenant se resuelve desde `tenantSlug`/ruta. Los filtros por `tenant_id` impiden cruzar tenants por id dentro de un contexto, pero cualquiera que supere la puerta de acceso puede elegir el tenant cambiando el slug. Ya recogido en OQ-012.
+- Question: Sin cambio nuevo: se resuelve con T-1053 (sesión real y membresía). Se registra aquí para que ningún despliegue de estos commits se presente como "multi-tenant seguro".
+- Status: OPEN (bloqueado por T-1053)

@@ -1,5 +1,6 @@
 import { eq, and, desc } from 'drizzle-orm';
 import type { HubDb } from '../client.js';
+import { TenantRowNotFoundError } from './errors.js';
 import { itsmTicket, itsmAsset, itsmComment, auditLog } from '../schema/itsm.js';
 import type {
   ItsmTicket, NewItsmTicket,
@@ -37,12 +38,20 @@ export async function getTicket(db: HubDb, tenantId: string, id: string): Promis
   return rows[0] ?? null;
 }
 
+/** A ticket may only reference an asset of its own tenant (asset_id is a plain FK). */
+async function assertAssetInTenant(db: HubDb, tenantId: string, assetId: string): Promise<void> {
+  const rows = await db.select({ id: itsmAsset.id }).from(itsmAsset)
+    .where(and(eq(itsmAsset.tenantId, tenantId), eq(itsmAsset.id, assetId)));
+  if (rows.length === 0) throw new TenantRowNotFoundError('asset');
+}
+
 export type CreateTicketData = Omit<NewItsmTicket, 'id' | 'ticketNumber' | 'createdAt' | 'updatedAt'>;
 
 export async function createTicket(
   db: HubDb,
   data: CreateTicketData,
 ): Promise<ItsmTicket> {
+  if (data.assetId) await assertAssetInTenant(db, data.tenantId, data.assetId);
   // ticketNumber is set by DB trigger before insert completes; cast is safe.
   const rows = await db.insert(itsmTicket).values(data as NewItsmTicket).returning();
   const row = rows[0];
@@ -65,6 +74,7 @@ export async function updateTicket(
   id: string,
   data: UpdateTicketData,
 ): Promise<ItsmTicket> {
+  if (data.assetId) await assertAssetInTenant(db, tenantId, data.assetId);
   // Build patch only from defined fields (exactOptionalPropertyTypes forbids spreading optionals).
   const patch: Record<string, unknown> = { updatedAt: new Date() };
   if (data.title       !== undefined) patch['title']       = data.title;
@@ -81,7 +91,7 @@ export async function updateTicket(
     .where(and(eq(itsmTicket.tenantId, tenantId), eq(itsmTicket.id, id)))
     .returning();
   const row = rows[0];
-  if (!row) throw new Error('updateTicket: no ticket found with id ' + id);
+  if (!row) throw new TenantRowNotFoundError('ticket');
   return row;
 }
 
@@ -121,7 +131,7 @@ export async function addComment(
 ): Promise<ItsmComment> {
   // The ticket must belong to the same tenant: ticket_id is a plain FK, not tenant-composite.
   const ticket = await getTicket(db, data.tenantId, data.ticketId);
-  if (!ticket) throw new Error('addComment: ticket not found in tenant');
+  if (!ticket) throw new TenantRowNotFoundError('ticket');
   const rows = await db.insert(itsmComment).values(data).returning();
   const row = rows[0];
   if (!row) throw new Error('addComment: insert returned no rows');

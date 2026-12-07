@@ -46,7 +46,8 @@
 - `512124e`: dashboard/audit con filtro explícito de tenant (el rol de la app tiene BYPASSRLS), widgets CRM, semilla CRM enriquecida — **Verified** (local PG17)
 - `0c6f21f`: `tenantId` obligatorio en consultas por id (agentes, workflows, documentos, tickets, comentarios); `addComment` verifica el tenant del ticket — **Verified** (local PG17, test falla sin los filtros)
 - Páginas de solo lectura: Users & Roles, Assets, Settings; semilla demo de ITSM (4 activos, 5 tickets) — **Implemented** · **Verified** (local, capturas)
-- **Pending:** desplegar el arreglo de aislamiento a producción; auditar el resto de rutas/handlers que dependan solo de RLS (p. ej. `markRun*`, cron, `OQ-012`); i18n ES/EN de las páginas de admin; edición (T-0701/T-0702)
+- Auditoría independiente (Sonnet 5.5, solo lectura) de 260568f..30fa0bf: sin bloqueos; corregidos I-1 (mutadores de workflow_run con tenant), I-3/I-4 (tests exigen rol BYPASSRLS y datos de otro tenant), I-5 (ticket→activo del mismo tenant), N-1 (NOT_FOUND en vez de 500), N-6 (permiso en Audit) — **Verified** (local, con mutaciones)
+- **Pending:** desplegar a producción (requiere autorización); OQ-016 (CI y seed contra la base compartida), OQ-017 (tenant elegido por el cliente hasta T-1053); i18n ES/EN de las páginas de admin; edición (T-0701/T-0702)
 
 ## Bloqueos
 

@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { hasPermission } from '@hub/core';
 import { getOrganizationBySlug, withTenant, listAuditLog } from '@hub/db';
+import { getSession } from '@/lib/auth';
 
 interface Props {
   params: Promise<{ tenantSlug: string }>;
@@ -14,6 +16,18 @@ export default async function AuditLogPage({ params, searchParams }: Props): Pro
   const { tenantSlug } = await params;
   const { page: pageRaw } = await searchParams;
   const page = Math.max(0, Number.parseInt(pageRaw ?? '0', 10) || 0);
+
+  const session = getSession({ tenantSlug });
+  if (!hasPermission(session.permissions, 'platform.audit.view')) {
+    return (
+      <div className="p-6 max-w-2xl">
+        <div className="rounded-lg border border-hub-slate-200 bg-white shadow-card p-6">
+          <h1 className="text-h2 font-bold text-ink">No access</h1>
+          <p className="text-hub-slate-600 mt-2">You do not have permission to view the audit log.</p>
+        </div>
+      </div>
+    );
+  }
 
   const org = await getOrganizationBySlug(tenantSlug);
   if (!org) notFound();

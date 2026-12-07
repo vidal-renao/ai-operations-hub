@@ -7,7 +7,8 @@ import { randomUUID } from 'node:crypto';
 import postgres from 'postgres';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
-  addComment, archiveAgent, createAgent, createTicket, createWorkflow, getAgent, getTicket,
+  addComment, appendRunStep, archiveAgent, createAgent, createTicket, createWorkflow, createWorkflowRun,
+  getWorkflowRun, markRunFinished, requeueRun, reapStaleRun, createAsset, getAgent, getTicket,
   getWorkflow, getAgentRunStats, listAgentRuns, listComments, listWorkflowRuns, updateAgent,
   updateTicket, updateWorkflow, withTenant, listTenantMembers, listTenantRoles,
 } from '../index.js';
@@ -25,6 +26,11 @@ describeDb('by-id lookups are tenant-scoped — real database', () => {
 
   beforeAll(async () => {
     sql = postgres(DATABASE_URL as string, { max: 2, prepare: false });
+    const [me] = await sql<{ rolbypassrls: boolean }[]>`
+      SELECT rolbypassrls FROM pg_roles WHERE rolname = current_user`;
+    if (!me?.rolbypassrls) {
+      throw new Error('DATABASE_URL must use a BYPASSRLS role (the app role); otherwise RLS masks missing filters');
+    }
     const orgs = await sql<{ id: string }[]>`
       INSERT INTO hub.organization (name, slug, industry)
       VALUES ('byid A', ${`byid-a-${randomUUID()}`}, 'it'), ('byid B', ${`byid-b-${randomUUID()}`}, 'it')
@@ -40,6 +46,9 @@ describeDb('by-id lookups are tenant-scoped — real database', () => {
 
   afterAll(async () => {
     if (!sql) return;
+    if (!a || !b) { await sql.end({ timeout: 5 }); return; }
+    await sql`DELETE FROM hub.workflow_run WHERE tenant_id IN (${a}, ${b})`;
+    await sql`DELETE FROM hub.itsm_asset WHERE tenant_id IN (${a}, ${b})`;
     await sql`DELETE FROM hub.itsm_comment WHERE tenant_id IN (${a}, ${b})`;
     await sql`DELETE FROM hub.itsm_ticket WHERE tenant_id IN (${a}, ${b})`;
     await sql`DELETE FROM hub.ai_agent WHERE tenant_id IN (${a}, ${b})`;
@@ -68,8 +77,10 @@ describeDb('by-id lookups are tenant-scoped — real database', () => {
   });
 
   it('another tenant cannot mutate by id', async () => {
-    await expect(withTenant(b, (db) => updateTicket(db, b, ticketId, { title: 'x' }))).rejects.toThrow();
-    await expect(withTenant(b, (db) => updateWorkflow(db, b, workflowId, { name: 'x' }))).rejects.toThrow();
+    await expect(withTenant(b, (db) => updateTicket(db, b, ticketId, { title: 'x' }))).rejects.toThrow(/ticket not found/);
+    await expect(withTenant(b, (db) => updateWorkflow(db, b, workflowId, { name: 'x' }))).rejects.toThrow(/workflow not found/);
+    // updateAgent/archiveAgent do not throw on a miss: they return no row. The assertion that
+    // matters is that tenant A's row is untouched.
     await withTenant(b, (db) => updateAgent(db, b, agentId, { name: 'x' })).catch(() => undefined);
     await withTenant(b, (db) => archiveAgent(db, b, agentId)).catch(() => undefined);
     const agent = await withTenant(a, (db) => getAgent(db, a, agentId));
@@ -103,5 +114,28 @@ describeDb('by-id lookups are tenant-scoped — real database', () => {
       await sql`DELETE FROM hub.role WHERE tenant_id = ${a}`;
       await sql`DELETE FROM hub."user" WHERE id = ${u!.id}`;
     }
+  });
+
+  it('another tenant cannot mutate a workflow run by id', async () => {
+    const run = await withTenant(a, (db) => createWorkflowRun(db, { tenantId: a, workflowId, status: 'running' }));
+    await withTenant(b, (db) => markRunFinished(db, b, run.id, 'failed', 'x'));
+    await withTenant(b, (db) => appendRunStep(db, b, run.id, { n: 1 }));
+    await withTenant(b, (db) => requeueRun(db, b, run.id, 'x', 60));
+    expect(await withTenant(b, (db) => reapStaleRun(db, b, run.id, 'fail', 'x'))).toBe(false);
+    expect(await withTenant(b, (db) => getWorkflowRun(db, b, run.id))).toBeUndefined();
+    const after = await withTenant(a, (db) => getWorkflowRun(db, a, run.id));
+    expect(after?.status).toBe('running');
+    expect(after?.error).toBeNull();
+    expect(after?.steps).toEqual([]);
+    // positive control: the owner tenant can reap it
+    expect(await withTenant(a, (db) => reapStaleRun(db, a, run.id, 'fail', 'stale'))).toBe(true);
+  });
+
+  it('a ticket cannot reference an asset of another tenant', async () => {
+    const asset = await withTenant(a, (db) => createAsset(db, { tenantId: a, name: 'Asset A' }));
+    await expect(withTenant(b, (db) => createTicket(db, {
+      tenantId: b, title: 'x', description: null, status: 'open', priority: 'low',
+      assigneeId: null, assetId: asset.id, createdBy: 'test',
+    } as never))).rejects.toThrow(/asset not found/);
   });
 });
