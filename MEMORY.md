@@ -48,7 +48,11 @@
 - Páginas de solo lectura: Users & Roles, Assets, Settings; semilla demo de ITSM (4 activos, 5 tickets) — **Implemented** · **Verified** (local, capturas)
 - Auditoría independiente (Sonnet 5.5, solo lectura) de 260568f..30fa0bf: sin bloqueos; corregidos I-1 (mutadores de workflow_run con tenant), I-3/I-4 (tests exigen rol BYPASSRLS y datos de otro tenant), I-5 (ticket→activo del mismo tenant), N-1 (NOT_FOUND en vez de 500), N-6 (permiso en Audit) — **Verified** (local, con mutaciones)
 - OQ-014/OQ-016 resueltas: CI y E2E con Postgres efímero (`pgvector/pgvector:pg17`) y `scripts/ci-db-init.sh`; ya no se usa `secrets.DATABASE_URL` — **Verified** (local, 435 tests) · **Unknown** (GitHub Actions, sin minutos)
-- **Pending:** desplegar a producción (requiere autorización); OQ-017 (tenant elegido por el cliente hasta T-1053); i18n ES/EN de las páginas de admin; edición (T-0701/T-0702)
+- **Pending:** desplegar a producción (requiere autorización); OQ-017 (tenant elegido por el cliente hasta T-1053); edición (T-0701/T-0702); Knowledge Base aún ComingSoon
+
+### Ola i18n + responsive (2026-12-07, sin desplegar)
+- **Implemented/Verified (local):** namespace `platform` ES/EN (menú, dashboard, users, assets, settings, audit, coming-soon), componentes compartidos `components/page.tsx`, menú móvil (`MobileNav`), `e2e/platform.spec.ts`. `pnpm verify` OK; Playwright 35/35 con PG17 local.
+- **Pending:** auditoría independiente, PR/merge/despliegue (requieren autorización).
 
 ## Bloqueos
 
