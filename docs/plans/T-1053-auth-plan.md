@@ -114,7 +114,7 @@ flowchart LR
 3. ¿Qué origen tiene `hub.user.auth_user_id` (R3)?
 4. ¿Confirma la estrategia de validación de `iss`/`tid` (R2)?
 5. ¿Autoriza crear la migración 012 desde el vivo como paso de reconciliación del repo? (Ya creada en `5f0c281`; pendiente de su aprobación para uso en producción).
-6. ¿Dónde se hashea `session_token`? Propuesta: en el wrapper del adaptador (el valor en claro nunca llega a la base). Alternativa: enmendar la spec 0009 para permitir token en claro. Riesgo R7.
+6. **Decidido (propietario, 2026-12-07):** `session_token` se hashea en un wrapper del adaptador; el valor en claro nunca llega a `hub.session`. Cierra el riesgo R7 en cuanto se implemente en la tarea 2.
 7. **Resuelto:** `hub_022` aprobado por el propietario y aplicado al vivo (2026-12-07). Verificado: `authenticated` 100 → 92, sin acceso a `session`/`account`, `itsm_ticket` intacto, 25 políticas.
 
 ---
