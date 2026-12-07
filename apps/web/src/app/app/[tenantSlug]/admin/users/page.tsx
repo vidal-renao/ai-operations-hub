@@ -2,6 +2,8 @@ import { notFound } from 'next/navigation';
 import { hasPermission } from '@hub/core';
 import { getOrganizationBySlug, listTenantMembers, listTenantRoles, withTenant } from '@hub/db';
 import { getSession } from '@/lib/auth';
+import { getPlatformText } from '@/lib/platform';
+import { EMPTY_BOX, NoAccess, PageHeader, TABLE_HEAD, TABLE_WRAP, TH_CELL } from '@/components/page';
 
 interface Props {
   params: Promise<{ tenantSlug: string }>;
@@ -12,16 +14,10 @@ export const dynamic = 'force-dynamic';
 /** Read-only members and roles of the tenant (T-0701, first step). Gated by platform.users.manage. */
 export default async function UsersAndRolesPage({ params }: Props): Promise<React.ReactElement> {
   const { tenantSlug } = await params;
+  const { t } = await getPlatformText();
   const session = getSession({ tenantSlug });
   if (!hasPermission(session.permissions, 'platform.users.manage')) {
-    return (
-      <div className="p-6 max-w-2xl">
-        <div className="rounded-lg border border-hub-slate-200 bg-white shadow-card p-6">
-          <h1 className="text-h2 font-bold text-ink">No access</h1>
-          <p className="text-hub-slate-600 mt-2">You do not have permission to view users and roles.</p>
-        </div>
-      </div>
-    );
+    return <NoAccess title={t('common.no_access')} body={t('users.forbidden')} />;
   }
 
   const org = await getOrganizationBySlug(tenantSlug);
@@ -34,34 +30,31 @@ export default async function UsersAndRolesPage({ params }: Props): Promise<Reac
 
   return (
     <div className="p-6 max-w-5xl">
-      <div className="mb-6">
-        <h1 className="text-h2 font-bold text-ink">Users &amp; Roles</h1>
-        <p className="text-hub-slate-600 mt-1">Members of {org.name} and their roles. Read-only for now.</p>
-      </div>
+      <PageHeader title={t('users.title')} subtitle={`${t('users.subtitle', { org: org.name })} ${t('common.read_only')}`} />
 
       <section aria-labelledby="members-h">
-        <h2 id="members-h" className="text-body font-semibold text-ink uppercase tracking-wide mb-3">Members</h2>
+        <h2 id="members-h" className="text-body font-semibold text-ink uppercase tracking-wide mb-3">{t('users.members')}</h2>
         {members.length === 0 ? (
-          <p className="text-hub-slate-600 py-10 text-center rounded-lg border border-hub-slate-200 bg-white">No members yet.</p>
+          <p className={EMPTY_BOX}>{t('users.no_members')}</p>
         ) : (
-          <div className="rounded-lg border border-hub-slate-200 overflow-x-auto shadow-card">
+          <div className={TABLE_WRAP}>
             <table className="w-full text-body">
-              <caption className="sr-only">Members of {org.name}</caption>
-              <thead className="bg-hub-slate-100 text-hub-slate-600 text-small uppercase tracking-wide">
+              <caption className="sr-only">{t('users.members_caption', { org: org.name })}</caption>
+              <thead className={TABLE_HEAD}>
                 <tr>
-                  <th scope="col" className="px-4 py-3 text-left">Name</th>
-                  <th scope="col" className="px-4 py-3 text-left">Email</th>
-                  <th scope="col" className="px-4 py-3 text-left">Role</th>
-                  <th scope="col" className="px-4 py-3 text-left">Status</th>
+                  <th scope="col" className={TH_CELL}>{t('users.name')}</th>
+                  <th scope="col" className={TH_CELL}>{t('users.email')}</th>
+                  <th scope="col" className={TH_CELL}>{t('users.role')}</th>
+                  <th scope="col" className={TH_CELL}>{t('users.status')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-hub-slate-200">
                 {members.map((m) => (
                   <tr key={m.membershipId}>
-                    <th scope="row" className="px-4 py-3 text-left font-normal text-ink">{m.name ?? '—'}</th>
+                    <th scope="row" className="px-4 py-3 text-left font-normal text-ink">{m.name ?? t('common.none')}</th>
                     <td className="px-4 py-3 text-hub-slate-600 break-all">{m.email}</td>
-                    <td className="px-4 py-3 text-hub-slate-600">{m.roleName ?? 'No role'}</td>
-                    <td className="px-4 py-3 text-hub-slate-600 capitalize">{m.status}</td>
+                    <td className="px-4 py-3 text-hub-slate-600">{m.roleName ?? t('users.no_role')}</td>
+                    <td className="px-4 py-3 text-hub-slate-600">{t(`users.status_${m.status}`) || m.status}</td>
                   </tr>
                 ))}
               </tbody>
@@ -71,9 +64,9 @@ export default async function UsersAndRolesPage({ params }: Props): Promise<Reac
       </section>
 
       <section aria-labelledby="roles-h" className="mt-10">
-        <h2 id="roles-h" className="text-body font-semibold text-ink uppercase tracking-wide mb-3">Roles</h2>
+        <h2 id="roles-h" className="text-body font-semibold text-ink uppercase tracking-wide mb-3">{t('users.roles')}</h2>
         {roles.length === 0 ? (
-          <p className="text-hub-slate-600 py-10 text-center rounded-lg border border-hub-slate-200 bg-white">No roles defined.</p>
+          <p className={EMPTY_BOX}>{t('users.no_roles')}</p>
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2">
             {roles.map((r) => {
@@ -82,7 +75,7 @@ export default async function UsersAndRolesPage({ params }: Props): Promise<Reac
                 <li key={r.id} className="bg-white rounded-lg border border-hub-slate-200 shadow-card p-5">
                   <p className="text-ink font-semibold">{r.name}</p>
                   <p className="text-small text-hub-slate-600 mt-1">
-                    {all ? 'All permissions' : `${r.permissions.length} permissions`}
+                    {all ? t('users.all_permissions') : t('users.permissions_count', { count: r.permissions.length })}
                   </p>
                   {!all && r.permissions.length > 0 && (
                     <p className="text-small text-hub-slate-400 mt-2 font-mono break-words">{r.permissions.join(' · ')}</p>

@@ -5,6 +5,7 @@ import { resolveNavigation } from '@hub/modules';
 import { hubConfig } from '@hub/core';
 import { getOrganizationBySlug } from '@/lib/db';
 import { getSession } from '@/lib/auth';
+import { getMessages } from '@/lib/i18n';
 
 interface TenantLayoutProps {
   children: ReactNode;
@@ -20,6 +21,7 @@ export default async function TenantLayout({ children, params }: TenantLayoutPro
   // Authorization comes from the single getSession() seam (demo owner until T-0105 SSO).
   const { permissions: userPermissions } = getSession({ tenantSlug });
 
+  const messages = await getMessages('platform');
   const sections = resolveNavigation({
     activeModules: tenant.activeModules,
     userPermissions,
@@ -27,9 +29,9 @@ export default async function TenantLayout({ children, params }: TenantLayoutPro
   });
 
   return (
-    <div className="flex min-h-screen">
-      <Sidebar sections={sections} tenantSlug={tenantSlug} tenantName={tenant.name} />
-      <main className="flex-1 bg-surface overflow-auto min-h-screen">
+    <div className="flex min-h-screen flex-col md:flex-row">
+      <Sidebar sections={sections} tenantSlug={tenantSlug} tenantName={tenant.name} messages={messages} />
+      <main className="flex-1 min-w-0 bg-surface overflow-auto md:min-h-screen">
         {children}
       </main>
     </div>

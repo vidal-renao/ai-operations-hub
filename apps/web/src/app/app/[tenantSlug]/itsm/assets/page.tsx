@@ -2,6 +2,8 @@ import { notFound } from 'next/navigation';
 import { hasPermission } from '@hub/core';
 import { getOrganizationBySlug, listAssets, withTenant } from '@hub/db';
 import { getSession } from '@/lib/auth';
+import { getPlatformText } from '@/lib/platform';
+import { EMPTY_BOX, NoAccess, PageHeader, TABLE_HEAD, TABLE_WRAP, TH_CELL } from '@/components/page';
 
 interface Props {
   params: Promise<{ tenantSlug: string }>;
@@ -12,16 +14,10 @@ export const dynamic = 'force-dynamic';
 /** Read-only asset inventory of the tenant (ITSM). Gated by itsm.asset.manage. */
 export default async function AssetsPage({ params }: Props): Promise<React.ReactElement> {
   const { tenantSlug } = await params;
+  const { t } = await getPlatformText();
   const session = getSession({ tenantSlug });
   if (!hasPermission(session.permissions, 'itsm.asset.manage')) {
-    return (
-      <div className="p-6 max-w-2xl">
-        <div className="rounded-lg border border-hub-slate-200 bg-white shadow-card p-6">
-          <h1 className="text-h2 font-bold text-ink">No access</h1>
-          <p className="text-hub-slate-600 mt-2">You do not have permission to view assets.</p>
-        </div>
-      </div>
-    );
+    return <NoAccess title={t('common.no_access')} body={t('assets.forbidden')} />;
   }
   const org = await getOrganizationBySlug(tenantSlug);
   if (!org) notFound();
@@ -29,23 +25,20 @@ export default async function AssetsPage({ params }: Props): Promise<React.React
 
   return (
     <div className="p-6 max-w-5xl">
-      <div className="mb-6">
-        <h1 className="text-h2 font-bold text-ink">Assets</h1>
-        <p className="text-hub-slate-600 mt-1">Equipment and licences tracked for {org.name}. Read-only for now.</p>
-      </div>
+      <PageHeader title={t('assets.title')} subtitle={`${t('assets.subtitle', { org: org.name })} ${t('common.read_only')}`} />
       {assets.length === 0 ? (
-        <p className="text-hub-slate-600 py-16 text-center rounded-lg border border-hub-slate-200 bg-white">No assets registered yet.</p>
+        <p className={EMPTY_BOX}>{t('assets.empty')}</p>
       ) : (
-        <div className="rounded-lg border border-hub-slate-200 overflow-x-auto shadow-card">
+        <div className={TABLE_WRAP}>
           <table className="w-full text-body">
-            <caption className="sr-only">Assets of {org.name}</caption>
-            <thead className="bg-hub-slate-100 text-hub-slate-600 text-small uppercase tracking-wide">
+            <caption className="sr-only">{t('assets.caption', { org: org.name })}</caption>
+            <thead className={TABLE_HEAD}>
               <tr>
-                <th scope="col" className="px-4 py-3 text-left">Name</th>
-                <th scope="col" className="px-4 py-3 text-left">Type</th>
-                <th scope="col" className="px-4 py-3 text-left">Serial</th>
-                <th scope="col" className="px-4 py-3 text-left">Status</th>
-                <th scope="col" className="px-4 py-3 text-left">Assigned to</th>
+                <th scope="col" className={TH_CELL}>{t('assets.name')}</th>
+                <th scope="col" className={TH_CELL}>{t('assets.type')}</th>
+                <th scope="col" className={TH_CELL}>{t('assets.serial')}</th>
+                <th scope="col" className={TH_CELL}>{t('assets.status')}</th>
+                <th scope="col" className={TH_CELL}>{t('assets.assigned_to')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-hub-slate-200">
@@ -53,9 +46,9 @@ export default async function AssetsPage({ params }: Props): Promise<React.React
                 <tr key={a.id}>
                   <th scope="row" className="px-4 py-3 text-left font-normal text-ink">{a.name}</th>
                   <td className="px-4 py-3 text-hub-slate-600 capitalize">{a.type}</td>
-                  <td className="px-4 py-3 text-hub-slate-600 font-mono text-small">{a.serialNumber ?? '—'}</td>
-                  <td className="px-4 py-3 text-hub-slate-600 capitalize">{a.status}</td>
-                  <td className="px-4 py-3 text-hub-slate-600">{a.assignedTo ?? '—'}</td>
+                  <td className="px-4 py-3 text-hub-slate-600 font-mono text-small">{a.serialNumber ?? t('common.none')}</td>
+                  <td className="px-4 py-3 text-hub-slate-600 capitalize">{a.status.replace(/_/g, ' ')}</td>
+                  <td className="px-4 py-3 text-hub-slate-600">{a.assignedTo ?? t('common.none')}</td>
                 </tr>
               ))}
             </tbody>

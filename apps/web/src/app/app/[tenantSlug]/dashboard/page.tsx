@@ -1,29 +1,26 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getOrganizationBySlug, withTenant, getDashboardMetrics, getCrmPipelineMetrics, listAuditLog } from '@hub/db';
+import { getPlatformText } from '@/lib/platform';
+import { formatAmount, labelFor, relativeTime } from '@/lib/platform-text';
+import { PageHeader, EMPTY_BOX } from '@/components/page';
 
 interface DashboardPageProps {
   params: Promise<{ tenantSlug: string }>;
 }
 
-function money(usd: number): string {
-  return usd >= 0.01 || usd === 0
-    ? `$${usd.toFixed(2)}`
-    : `$${usd.toFixed(4)}`;
-}
+export const dynamic = 'force-dynamic';
 
-function relTime(d: Date): string {
-  const s = Math.floor((Date.now() - d.getTime()) / 1000);
-  if (s < 60) return 'just now';
-  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-  return `${Math.floor(s / 86400)}d ago`;
+function money(usd: number, locale: string): string {
+  const digits = usd >= 0.01 || usd === 0 ? 2 : 4;
+  return `$${usd.toLocaleString(locale === 'es' ? 'es-CH' : 'en-CH', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 }
 
 export default async function DashboardPage({ params }: DashboardPageProps): Promise<React.ReactElement> {
   const { tenantSlug } = await params;
   const org = await getOrganizationBySlug(tenantSlug);
   if (!org) notFound();
+  const { t, messages, locale } = await getPlatformText();
 
   const active = new Set(org.activeModules);
   const hasItsm = active.has('itsm');
@@ -39,79 +36,78 @@ export default async function DashboardPage({ params }: DashboardPageProps): Pro
 
   const wfDone = metrics.workflowSucceeded + metrics.workflowFailed;
   const wfSuccess = wfDone > 0 ? Math.round((metrics.workflowSucceeded / wfDone) * 100) : null;
-
   const base = `/app/${tenantSlug}`;
 
   return (
     <div className="p-6 max-w-5xl">
-      <header className="mb-6">
-        <h1 className="text-h2 font-bold text-ink">{org.name}</h1>
-        <p className="text-hub-slate-600 mt-1 capitalize">
-          {org.industry} · {org.plan} plan · {org.activeModules.length} modules active
-        </p>
-      </header>
+      <PageHeader
+        title={org.name}
+        subtitle={t('dashboard.subtitle', {
+          industry: labelFor(messages, 'industry', org.industry),
+          plan: labelFor(messages, 'plan', org.plan),
+          count: org.activeModules.length,
+        })}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {hasItsm && (
           <Widget
-            label="Active tickets"
+            label={t('dashboard.active_tickets')}
             value={String(metrics.activeTickets)}
-            hint={`${metrics.totalTickets} total`}
+            hint={t('dashboard.tickets_total', { count: metrics.totalTickets })}
             href={`${base}/itsm/tickets`}
-            cta="View tickets"
+            cta={t('dashboard.view_tickets')}
           />
         )}
         {crm !== null && (
           <>
             <Widget
-              label="Open pipeline"
+              label={t('dashboard.open_pipeline')}
               value={String(crm.openDeals)}
               hint={crm.openAmountByCurrency.length === 0
-                ? 'no open deals'
-                : crm.openAmountByCurrency.map((c) => `${c.currency} ${Math.round(c.amount).toLocaleString('en-CH')}`).join(' · ')}
+                ? t('dashboard.no_open_deals')
+                : crm.openAmountByCurrency.map((c) => `${c.currency} ${formatAmount(c.amount, locale)}`).join(' · ')}
               href={`${base}/crm/deals`}
-              cta="View deals"
+              cta={t('dashboard.view_deals')}
             />
             <Widget
-              label="Deals won"
+              label={t('dashboard.deals_won')}
               value={String(crm.wonDeals)}
-              hint={`${crm.accounts} accounts · ${crm.contacts} contacts`}
+              hint={t('dashboard.accounts_contacts', { accounts: crm.accounts, contacts: crm.contacts })}
               href={`${base}/crm/accounts`}
-              cta="View accounts"
+              cta={t('dashboard.view_accounts')}
             />
           </>
         )}
         {hasAi && (
           <Widget
-            label="AI spend · this month"
-            value={money(metrics.aiSpendMonthUsd)}
-            hint={`${metrics.aiCallsMonth} calls`}
+            label={t('dashboard.ai_spend')}
+            value={money(metrics.aiSpendMonthUsd, locale)}
+            hint={t('dashboard.ai_calls', { count: metrics.aiCallsMonth })}
             href={`${base}/ai/copilot`}
-            cta="Open Copilot"
+            cta={t('dashboard.open_copilot')}
           />
         )}
         {hasWorkflows && (
           <Widget
-            label="Workflow success"
-            value={wfSuccess === null ? '—' : `${wfSuccess}%`}
-            hint={`${metrics.workflowTotal} runs · ${metrics.workflowFailed} failed`}
+            label={t('dashboard.workflow_success')}
+            value={wfSuccess === null ? t('common.none') : `${wfSuccess}%`}
+            hint={t('dashboard.workflow_runs', { runs: metrics.workflowTotal, failed: metrics.workflowFailed })}
             href={`${base}/ai/workflows`}
-            cta="View workflows"
+            cta={t('dashboard.view_workflows')}
           />
         )}
       </div>
 
-      <section className="mt-10">
+      <section className="mt-10" aria-labelledby="activity-h">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-body font-semibold text-ink uppercase tracking-wide">Recent activity</h2>
+          <h2 id="activity-h" className="text-body font-semibold text-ink uppercase tracking-wide">{t('dashboard.recent_activity')}</h2>
           <Link href={`${base}/admin/audit`} className="text-small text-primary hover:underline">
-            Full audit log →
+            {t('dashboard.full_audit')} <span aria-hidden="true">→</span>
           </Link>
         </div>
         {activity.length === 0 ? (
-          <p className="text-hub-slate-600 py-10 text-center rounded-lg border border-hub-slate-200 bg-white">
-            Nothing has happened yet. Create a ticket or run a workflow to see it here.
-          </p>
+          <p className={EMPTY_BOX}>{t('dashboard.nothing_yet')}</p>
         ) : (
           <ul className="rounded-lg border border-hub-slate-200 bg-white shadow-card divide-y divide-hub-slate-200">
             {activity.map((e) => (
@@ -119,7 +115,7 @@ export default async function DashboardPage({ params }: DashboardPageProps): Pro
                 <span className="font-mono text-small text-ink">{e.action}</span>
                 <span className="text-hub-slate-400 text-small">{e.entityType}</span>
                 <span className="ml-auto text-hub-slate-400 text-small whitespace-nowrap">
-                  {relTime(e.createdAt)}
+                  {relativeTime(e.createdAt, locale)}
                 </span>
               </li>
             ))}
@@ -139,7 +135,7 @@ function Widget({
       <p className="text-display font-bold text-ink mt-1 leading-none tabular">{value}</p>
       <p className="text-small text-hub-slate-400 mt-1">{hint}</p>
       <Link href={href} className="text-small text-primary hover:underline mt-4">
-        {cta} →
+        {cta} <span aria-hidden="true">→</span>
       </Link>
     </div>
   );

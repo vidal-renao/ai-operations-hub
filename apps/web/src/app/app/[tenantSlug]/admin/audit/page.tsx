@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { hasPermission } from '@hub/core';
 import { getOrganizationBySlug, withTenant, listAuditLog } from '@hub/db';
 import { getSession } from '@/lib/auth';
+import { getPlatformText } from '@/lib/platform';
+import { EMPTY_BOX, NoAccess, PageHeader, TABLE_HEAD, TABLE_WRAP, TH_CELL } from '@/components/page';
 
 interface Props {
   params: Promise<{ tenantSlug: string }>;
@@ -17,16 +19,10 @@ export default async function AuditLogPage({ params, searchParams }: Props): Pro
   const { page: pageRaw } = await searchParams;
   const page = Math.max(0, Number.parseInt(pageRaw ?? '0', 10) || 0);
 
+  const { t, locale } = await getPlatformText();
   const session = getSession({ tenantSlug });
   if (!hasPermission(session.permissions, 'platform.audit.view')) {
-    return (
-      <div className="p-6 max-w-2xl">
-        <div className="rounded-lg border border-hub-slate-200 bg-white shadow-card p-6">
-          <h1 className="text-h2 font-bold text-ink">No access</h1>
-          <p className="text-hub-slate-600 mt-2">You do not have permission to view the audit log.</p>
-        </div>
-      </div>
-    );
+    return <NoAccess title={t('common.no_access')} body={t('audit.forbidden')} />;
   }
 
   const org = await getOrganizationBySlug(tenantSlug);
@@ -40,32 +36,27 @@ export default async function AuditLogPage({ params, searchParams }: Props): Pro
 
   return (
     <div className="p-6 max-w-5xl">
-      <div className="mb-6">
-        <h1 className="text-h2 font-bold text-ink">Audit log</h1>
-        <p className="text-hub-slate-600 mt-1">
-          Every mutation, immutable and tenant-scoped. Newest first.
-        </p>
-      </div>
+      <PageHeader title={t('audit.title')} subtitle={t('audit.subtitle')} />
 
       {rows.length === 0 ? (
-        <p className="text-hub-slate-600 py-16 text-center">No activity recorded yet.</p>
+        <p className={EMPTY_BOX}>{t('audit.empty')}</p>
       ) : (
         <>
-          <div className="rounded-lg border border-hub-slate-200 overflow-hidden shadow-card">
-            <table className="w-full text-body" role="table">
-              <thead className="bg-hub-slate-100 text-hub-slate-600 text-small uppercase tracking-wide">
+          <div className={TABLE_WRAP}>
+            <table className="w-full text-body">
+              <thead className={TABLE_HEAD}>
                 <tr>
-                  <th className="px-4 py-3 text-left w-44" scope="col">When</th>
-                  <th className="px-4 py-3 text-left" scope="col">Action</th>
-                  <th className="px-4 py-3 text-left w-40" scope="col">Entity</th>
-                  <th className="px-4 py-3 text-left w-36" scope="col">Actor</th>
+                  <th className={`${TH_CELL} w-44`} scope="col">{t('audit.when')}</th>
+                  <th className={TH_CELL} scope="col">{t('audit.action')}</th>
+                  <th className={`${TH_CELL} w-40`} scope="col">{t('audit.entity')}</th>
+                  <th className={`${TH_CELL} w-36`} scope="col">{t('audit.actor')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-hub-slate-200">
                 {rows.map((e) => (
                   <tr key={e.id} className="hover:bg-hub-slate-100/50 transition-colors align-top">
                     <td className="px-4 py-3 text-hub-slate-400 text-small whitespace-nowrap">
-                      {e.createdAt.toLocaleString()}
+                      {e.createdAt.toLocaleString(locale === 'es' ? 'es-CH' : 'en-CH')}
                     </td>
                     <td className="px-4 py-3">
                       <span className="font-mono text-small text-ink">{e.action}</span>
@@ -76,28 +67,28 @@ export default async function AuditLogPage({ params, searchParams }: Props): Pro
                         {e.entityId.slice(0, 8)}…
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-hub-slate-600 text-small">{e.actorId ?? '—'}</td>
+                    <td className="px-4 py-3 text-hub-slate-600 text-small">{e.actorId ?? t('common.none')}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
 
-          <nav className="flex items-center justify-between mt-4 text-small" aria-label="Pagination">
+          <nav className="flex items-center justify-between mt-4 text-small" aria-label={t('audit.pagination')}>
             {page > 0 ? (
               <Link href={pageHref(page - 1)} className="text-primary hover:underline">
-                ← Newer
+                <span aria-hidden="true">← </span>{t('audit.newer')}
               </Link>
             ) : (
-              <span className="text-hub-slate-300">← Newer</span>
+              <span className="text-hub-slate-300"><span aria-hidden="true">← </span>{t('audit.newer')}</span>
             )}
-            <span className="text-hub-slate-400">Page {page + 1}</span>
+            <span className="text-hub-slate-400">{t('audit.page', { page: page + 1 })}</span>
             {hasNext ? (
               <Link href={pageHref(page + 1)} className="text-primary hover:underline">
-                Older →
+                {t('audit.older')}<span aria-hidden="true"> →</span>
               </Link>
             ) : (
-              <span className="text-hub-slate-300">Older →</span>
+              <span className="text-hub-slate-300">{t('audit.older')}<span aria-hidden="true"> →</span></span>
             )}
           </nav>
         </>
