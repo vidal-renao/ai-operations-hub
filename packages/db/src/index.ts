@@ -9,10 +9,13 @@ export {
   insertAuditEntry, listAuditLog,
 } from './queries/itsm.js';
 export type { TicketFilters } from './queries/itsm.js';
+export { listTenantMembers, listTenantRoles } from './queries/members.js';
+export type { TenantMember, TenantRole } from './queries/members.js';
+export { TenantRowNotFoundError } from './queries/errors.js';
 export { audit } from './audit.js';
 export type { AuditEntry } from './audit.js';
-export { getDashboardMetrics } from './queries/dashboard.js';
-export type { DashboardMetrics } from './queries/dashboard.js';
+export { getDashboardMetrics, getCrmPipelineMetrics } from './queries/dashboard.js';
+export type { DashboardMetrics, CrmPipelineMetrics } from './queries/dashboard.js';
 export { writeCostEntry, getDailyTokenUsage, upsertEmbedding, deleteEmbeddingsBeyond, retrieveContext } from './queries/ai.js';
 export { listDocuments, getDocument, createDocument, updateDocumentPipeline } from './queries/document.js';
 export type { DocumentPipelineUpdate } from './queries/document.js';
@@ -29,3 +32,15 @@ export {
   createAgentRun, listAgentRuns, getAgentRunStats,
 } from './queries/agent.js';
 export type { AgentRunStats } from './queries/agent.js';
+export {
+  CrmReferenceNotFoundError, normalizeAmount,
+  listCrmAccounts, getCrmAccount, createCrmAccount, updateCrmAccount,
+  listCrmContacts, getCrmContact, createCrmContact, updateCrmContact,
+  listCrmDeals, getCrmDeal, createCrmDeal, updateCrmDeal,
+} from './queries/crm.js';
+export type {
+  PageParams, Paged, Changed, ContactFilters, DealFilters,
+  CrmAccountData, CrmContactData, CrmDealData,
+} from './queries/crm.js';
+export { REDACTED, buildCreateAuditPayload, buildUpdateAuditPayload } from './crm-audit.js';
+export type { CrmAuditEntity, AuditFields, AuditFieldMap, AuditScalar } from './crm-audit.js';

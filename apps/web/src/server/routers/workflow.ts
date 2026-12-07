@@ -42,7 +42,7 @@ export const workflowRouter = router({
     .query(async ({ input }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
       return withTenant(tenantId, async (db) => {
-        const wf = await getWorkflow(db, input.id);
+        const wf = await getWorkflow(db, tenantId, input.id);
         if (!wf) throw new TRPCError({ code: 'NOT_FOUND', message: 'Workflow not found' });
         return wf;
       });
@@ -94,7 +94,7 @@ export const workflowRouter = router({
       if (input.status !== undefined) patch['status'] = input.status;
       if (input.graph !== undefined) patch['graph'] = requireValidGraph(input.graph);
       return withTenant(tenantId, async (db) => {
-        const wf = await updateWorkflow(db, input.id, patch);
+        const wf = await updateWorkflow(db, tenantId, input.id, patch);
         await audit(db, {
           tenantId,
           actorId: ctx.actorId,
@@ -142,7 +142,7 @@ export const workflowRouter = router({
       const tenantId = await resolveTenantId(input.tenantSlug);
 
       return withTenant(tenantId, async (db) => {
-        const wf = await getWorkflow(db, input.id);
+        const wf = await getWorkflow(db, tenantId, input.id);
         if (!wf) throw new TRPCError({ code: 'NOT_FOUND', message: 'Workflow not found' });
         // Refuse to enqueue a graph the engine would reject anyway.
         requireValidGraph(wf.graph);
@@ -170,7 +170,7 @@ export const workflowRouter = router({
     .query(async ({ input }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
       return withTenant(tenantId, async (db) => {
-        const run = await getWorkflowRun(db, input.runId);
+        const run = await getWorkflowRun(db, tenantId, input.runId);
         if (!run) throw new TRPCError({ code: 'NOT_FOUND', message: 'Run not found' });
         return run;
       });
@@ -180,7 +180,7 @@ export const workflowRouter = router({
     .input(TenantInput.extend({ workflowId: z.string().uuid() }))
     .query(async ({ input }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
-      return withTenant(tenantId, (db) => listWorkflowRuns(db, input.workflowId));
+      return withTenant(tenantId, (db) => listWorkflowRuns(db, tenantId, input.workflowId));
     }),
 });
 

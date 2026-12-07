@@ -1,3 +1,4 @@
+import { sslOptionFor } from './ssl.js';
 import { AsyncLocalStorage } from 'async_hooks';
 import postgres from 'postgres';
 import { sql as drizzleSql } from 'drizzle-orm';
@@ -22,7 +23,7 @@ function getSql(): ReturnType<typeof postgres> {
       max: 10,
       idle_timeout: 30,
       prepare: false,
-      ssl: { rejectUnauthorized: false },
+      ssl: sslOptionFor(url),
     });
   }
   return _sql;

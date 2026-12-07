@@ -1,0 +1,65 @@
+name: E2E
+
+# Separate from ci.yml on purpose (OQ-009, option A): not a required check and
+# never blocks local `pnpm verify`.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        # Throwaway database (OQ-016): never the shared Supabase project.
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        # version read from packageManager field in package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        working-directory: apps/web
+        run: npx playwright install --with-deps chromium
+
+      - name: Prepare throwaway database
+        run: ./scripts/ci-db-init.sh
+
+      - name: Seed demo tenants
+        run: pnpm db:seed
+
+      - name: Build web app
+        run: pnpm --filter @hub/web build
+        env:
+          ACCESS_KEY: ${{ secrets.E2E_ACCESS_KEY }}
+
+      - name: Run E2E
+        run: pnpm --filter @hub/web exec playwright test --trace off
+        env:
+          ACCESS_KEY: ${{ secrets.E2E_ACCESS_KEY }}
+          E2E_ACCESS_KEY: ${{ secrets.E2E_ACCESS_KEY }}
+          E2E_START_SERVER: '1'
+          E2E_DATABASE: '1'

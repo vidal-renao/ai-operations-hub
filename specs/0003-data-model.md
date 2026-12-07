@@ -13,7 +13,7 @@
 - **account** — Auth.js OAuth link (T-0105, migration 012). `user_id`, `provider`, `provider_account_id`, tokens. Not `@tenant`; RLS `service_role_only` (see ADR-006 §4).
 - **session** — Auth.js persisted session (T-0105, migration 012). `user_id`, `session_token`, `expires_at`. Not `@tenant`; RLS `service_role_only`.
 - **api_key** `@tenant` — hashed key, `scopes text[]`, `last_used_at`.
-- **audit_log** `@tenant` — append-only. `actor_user_id`, `action`, `entity_type`, `entity_id`, `diff jsonb`, `ip`, `trace_id`. No updates/deletes.
+- **audit_log** `@tenant` — append-only. `actor_id text`, `action`, `entity_type`, `entity_id text`, `payload jsonb`, `created_at`. Implemented in `packages/db/src/schema/itsm.ts`. `ip` and `trace_id` are a future evolution (OQ-010). No updates/deletes.
 
 ## AI layer
 
@@ -49,9 +49,10 @@
 ALTER TABLE itsm_ticket ENABLE ROW LEVEL SECURITY;
 ALTER TABLE itsm_ticket FORCE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS tenant_isolation ON itsm_ticket;
 CREATE POLICY tenant_isolation ON itsm_ticket
-  USING (tenant_id = current_setting('app.tenant_id')::uuid)
-  WITH CHECK (tenant_id = current_setting('app.tenant_id')::uuid);
+  USING (tenant_id = (SELECT current_setting('app.tenant_id', true))::uuid)
+  WITH CHECK (tenant_id = (SELECT current_setting('app.tenant_id', true))::uuid);
 ```
 
 The `db:migrate` step generates one such policy per tagged table; `rls-check` fails CI if any tagged table is missing `ENABLE` + a policy.

@@ -44,3 +44,11 @@ export type {
   KnowledgeSource, NewKnowledgeSource,
   Document, NewDocument,
 } from './document.js';
+
+export { crmAccount, crmContact, crmDeal, CRM_DEAL_STAGES, CRM_DEAL_AMOUNT_MAX } from './crm.js';
+export type {
+  CrmAccount, NewCrmAccount,
+  CrmContact, NewCrmContact,
+  CrmDeal, NewCrmDeal,
+  CrmDealStage,
+} from './crm.js';

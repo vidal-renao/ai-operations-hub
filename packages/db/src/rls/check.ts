@@ -12,6 +12,7 @@
  * tenant-B. Must return 0 rows.
  */
 // DATABASE_URL loaded via tsx --env-file-if-exists (local) or env secret (CI)
+import { sslOptionFor } from '../ssl.js';
 import { setDefaultResultOrder } from 'dns';
 import postgres from 'postgres';
 
@@ -26,6 +27,7 @@ const TENANT_TABLES = [
   'workflow', 'workflow_run',
   'ai_agent', 'ai_agent_run',
   'knowledge_source', 'document',
+  'crm_account', 'crm_contact', 'crm_deal',
 ] as const;
 
 /**
@@ -57,7 +59,7 @@ const sql = postgres(DATABASE_URL, {
   max: 1,
   prepare: false,
   onnotice: () => {},
-  ssl: { rejectUnauthorized: false },
+  ssl: sslOptionFor(DATABASE_URL),
 });
 
 let failed = false;

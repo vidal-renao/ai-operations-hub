@@ -78,7 +78,7 @@ async function runAction(node: ActionNode, ctx: RunContext, deps: HandlerDeps): 
         throw new Error(`assign_ticket: '${ticketIdPath}' did not resolve to a ticket id`);
       }
       return withTenant(deps.tenantId, async (db) => {
-        const ticket = await updateTicket(db, ticketId, { assigneeId, status: 'in_progress' });
+        const ticket = await updateTicket(db, deps.tenantId, ticketId, { assigneeId, status: 'in_progress' });
         await audit(db, {
           tenantId: deps.tenantId,
           actorId: WORKFLOW_ACTOR,

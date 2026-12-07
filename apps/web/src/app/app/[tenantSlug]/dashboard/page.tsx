@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getOrganizationBySlug, withTenant, getDashboardMetrics, listAuditLog } from '@hub/db';
+import { getOrganizationBySlug, withTenant, getDashboardMetrics, getCrmPipelineMetrics, listAuditLog } from '@hub/db';
 
 interface DashboardPageProps {
   params: Promise<{ tenantSlug: string }>;
@@ -29,10 +29,12 @@ export default async function DashboardPage({ params }: DashboardPageProps): Pro
   const hasItsm = active.has('itsm');
   const hasAi = active.has('ai_agents') || active.has('automation');
   const hasWorkflows = active.has('automation');
+  const hasCrm = active.has('crm');
 
-  const [metrics, activity] = await withTenant(org.id, async (db) => [
-    await getDashboardMetrics(db),
-    await listAuditLog(db, 8),
+  const [metrics, activity, crm] = await withTenant(org.id, async (db) => [
+    await getDashboardMetrics(db, org.id),
+    await listAuditLog(db, org.id, 8),
+    hasCrm ? await getCrmPipelineMetrics(db, org.id) : null,
   ] as const);
 
   const wfDone = metrics.workflowSucceeded + metrics.workflowFailed;
@@ -58,6 +60,26 @@ export default async function DashboardPage({ params }: DashboardPageProps): Pro
             href={`${base}/itsm/tickets`}
             cta="View tickets"
           />
+        )}
+        {crm !== null && (
+          <>
+            <Widget
+              label="Open pipeline"
+              value={String(crm.openDeals)}
+              hint={crm.openAmountByCurrency.length === 0
+                ? 'no open deals'
+                : crm.openAmountByCurrency.map((c) => `${c.currency} ${Math.round(c.amount).toLocaleString('en-CH')}`).join(' · ')}
+              href={`${base}/crm/deals`}
+              cta="View deals"
+            />
+            <Widget
+              label="Deals won"
+              value={String(crm.wonDeals)}
+              hint={`${crm.accounts} accounts · ${crm.contacts} contacts`}
+              href={`${base}/crm/accounts`}
+              cta="View accounts"
+            />
+          </>
         )}
         {hasAi && (
           <Widget

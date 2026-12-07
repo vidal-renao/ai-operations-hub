@@ -54,9 +54,9 @@ export const copilotRouter = router({
 
       // Fetch ticket + comments for context (inside tenant tx)
       const { ticket, comments } = await withTenant(org.id, async (db) => {
-        const t = await getTicket(db, input.ticketId);
+        const t = await getTicket(db, org.id, input.ticketId);
         if (!t) throw new TRPCError({ code: 'NOT_FOUND', message: 'Ticket not found' });
-        const c = await listComments(db, input.ticketId);
+        const c = await listComments(db, org.id, input.ticketId);
         return { ticket: t, comments: c };
       });
 

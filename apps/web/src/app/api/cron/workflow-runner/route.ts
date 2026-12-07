@@ -37,13 +37,13 @@ export async function POST(req: Request): Promise<Response> {
     const startedMs = Date.now();
     try {
       await withTenant(run.tenantId, async (tenantDb) => {
-        const wf = await getWorkflow(tenantDb, run.workflowId);
+        const wf = await getWorkflow(tenantDb, run.tenantId, run.workflowId);
         if (!wf) throw new Error('workflow not found');
 
         const handlers = buildHandlers(
           run.tenantId,
           run.id,
-          (step) => appendRunStep(tenantDb, run.id, step),
+          (step) => appendRunStep(tenantDb, run.tenantId, run.id, step),
         );
 
         const result = await executeWorkflow(
@@ -59,7 +59,7 @@ export async function POST(req: Request): Promise<Response> {
 
         if (result.status === 'failed') throw new Error(result.error ?? 'workflow failed');
 
-        await markRunFinished(tenantDb, run.id, 'succeeded');
+        await markRunFinished(tenantDb, run.tenantId, run.id, 'succeeded');
         runnerLog('info', 'run succeeded', {
           runId: run.id,
           tenantId: run.tenantId,
@@ -72,7 +72,7 @@ export async function POST(req: Request): Promise<Response> {
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       if (isFinalAttempt(run.attempts, run.maxAttempts)) {
-        await markRunFinished(db, run.id, 'failed', msg);
+        await markRunFinished(db, run.tenantId, run.id, 'failed', msg);
         runnerLog('error', 'run failed permanently', {
           runId: run.id,
           tenantId: run.tenantId,
@@ -83,7 +83,7 @@ export async function POST(req: Request): Promise<Response> {
         });
       } else {
         const delay = retryBackoffSeconds(run.attempts);
-        await requeueRun(db, run.id, msg, delay);
+        await requeueRun(db, run.tenantId, run.id, msg, delay);
         runnerLog('warn', 'run requeued with backoff', {
           runId: run.id,
           tenantId: run.tenantId,
@@ -123,7 +123,7 @@ async function reapStaleRuns(db: ReturnType<typeof getDb>): Promise<void> {
         : 'stale_run: reclaimed after visibility timeout';
 
     await withTenant(run.tenantId, async (tenantDb) => {
-      const reaped = await reapStaleRun(tenantDb, run.id, decision, error);
+      const reaped = await reapStaleRun(tenantDb, run.tenantId, run.id, decision, error);
       if (!reaped) return; // another tick already handled it
       await audit(tenantDb, {
         tenantId: run.tenantId,

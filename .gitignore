@@ -22,3 +22,7 @@ coverage/
 .claude/
 ACCESS_KEY.txt
 *.key
+
+# Playwright
+test-results/
+playwright-report/

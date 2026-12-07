@@ -1,5 +1,6 @@
 import { eq, and, desc } from 'drizzle-orm';
 import type { HubDb } from '../client.js';
+import { TenantRowNotFoundError } from './errors.js';
 import { itsmTicket, itsmAsset, itsmComment, auditLog } from '../schema/itsm.js';
 import type {
   ItsmTicket, NewItsmTicket,
@@ -31,9 +32,17 @@ export async function listTickets(
     .orderBy(desc(itsmTicket.createdAt));
 }
 
-export async function getTicket(db: HubDb, id: string): Promise<ItsmTicket | null> {
-  const rows = await db.select().from(itsmTicket).where(eq(itsmTicket.id, id));
+export async function getTicket(db: HubDb, tenantId: string, id: string): Promise<ItsmTicket | null> {
+  const rows = await db.select().from(itsmTicket)
+    .where(and(eq(itsmTicket.tenantId, tenantId), eq(itsmTicket.id, id)));
   return rows[0] ?? null;
+}
+
+/** A ticket may only reference an asset of its own tenant (asset_id is a plain FK). */
+async function assertAssetInTenant(db: HubDb, tenantId: string, assetId: string): Promise<void> {
+  const rows = await db.select({ id: itsmAsset.id }).from(itsmAsset)
+    .where(and(eq(itsmAsset.tenantId, tenantId), eq(itsmAsset.id, assetId)));
+  if (rows.length === 0) throw new TenantRowNotFoundError('asset');
 }
 
 export type CreateTicketData = Omit<NewItsmTicket, 'id' | 'ticketNumber' | 'createdAt' | 'updatedAt'>;
@@ -42,6 +51,7 @@ export async function createTicket(
   db: HubDb,
   data: CreateTicketData,
 ): Promise<ItsmTicket> {
+  if (data.assetId) await assertAssetInTenant(db, data.tenantId, data.assetId);
   // ticketNumber is set by DB trigger before insert completes; cast is safe.
   const rows = await db.insert(itsmTicket).values(data as NewItsmTicket).returning();
   const row = rows[0];
@@ -60,9 +70,11 @@ export interface UpdateTicketData {
 
 export async function updateTicket(
   db: HubDb,
+  tenantId: string,
   id: string,
   data: UpdateTicketData,
 ): Promise<ItsmTicket> {
+  if (data.assetId) await assertAssetInTenant(db, tenantId, data.assetId);
   // Build patch only from defined fields (exactOptionalPropertyTypes forbids spreading optionals).
   const patch: Record<string, unknown> = { updatedAt: new Date() };
   if (data.title       !== undefined) patch['title']       = data.title;
@@ -76,10 +88,10 @@ export async function updateTicket(
     .update(itsmTicket)
     // SAFETY: patch keys match itsmTicket columns; runtime validated above.
     .set(patch as Parameters<ReturnType<typeof db.update>['set']>[0])
-    .where(eq(itsmTicket.id, id))
+    .where(and(eq(itsmTicket.tenantId, tenantId), eq(itsmTicket.id, id)))
     .returning();
   const row = rows[0];
-  if (!row) throw new Error('updateTicket: no ticket found with id ' + id);
+  if (!row) throw new TenantRowNotFoundError('ticket');
   return row;
 }
 
@@ -105,11 +117,11 @@ export async function createAsset(
 
 // ── comments ─────────────────────────────────────────────────────────────────
 
-export async function listComments(db: HubDb, ticketId: string): Promise<ItsmComment[]> {
+export async function listComments(db: HubDb, tenantId: string, ticketId: string): Promise<ItsmComment[]> {
   return db
     .select()
     .from(itsmComment)
-    .where(eq(itsmComment.ticketId, ticketId))
+    .where(and(eq(itsmComment.tenantId, tenantId), eq(itsmComment.ticketId, ticketId)))
     .orderBy(itsmComment.createdAt);
 }
 
@@ -117,6 +129,9 @@ export async function addComment(
   db: HubDb,
   data: { tenantId: string; ticketId: string; authorId: string; body: string },
 ): Promise<ItsmComment> {
+  // The ticket must belong to the same tenant: ticket_id is a plain FK, not tenant-composite.
+  const ticket = await getTicket(db, data.tenantId, data.ticketId);
+  if (!ticket) throw new TenantRowNotFoundError('ticket');
   const rows = await db.insert(itsmComment).values(data).returning();
   const row = rows[0];
   if (!row) throw new Error('addComment: insert returned no rows');
@@ -130,10 +145,11 @@ export async function insertAuditEntry(db: HubDb, entry: NewAuditLog): Promise<v
 }
 
 /** Reads the tenant's audit trail newest-first (trust surface — FR-IMP-05). */
-export async function listAuditLog(db: HubDb, limit = 50, offset = 0): Promise<AuditLog[]> {
+export async function listAuditLog(db: HubDb, tenantId: string, limit = 50, offset = 0): Promise<AuditLog[]> {
   return db
     .select()
     .from(auditLog)
+    .where(eq(auditLog.tenantId, tenantId))
     .orderBy(desc(auditLog.createdAt))
     .limit(limit)
     .offset(offset);

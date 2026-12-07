@@ -61,7 +61,7 @@ export async function processDocument(
   const doEmbed    = deps.embedManyImpl ?? embedMany;
 
   const doc = await withTenant(tenantId, async (db) => {
-    const d = await getDocument(db, documentId);
+    const d = await getDocument(db, tenantId, documentId);
     if (!d) throw new Error(`document '${documentId}' not found for tenant`);
     return d;
   });

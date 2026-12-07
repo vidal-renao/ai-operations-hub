@@ -74,7 +74,7 @@ export const documentRouter = router({
     .output(DocumentOut)
     .query(async ({ input }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
-      const doc = await withTenant(tenantId, (db) => getDocument(db, input.id));
+      const doc = await withTenant(tenantId, (db) => getDocument(db, tenantId, input.id));
       if (!doc) throw new TRPCError({ code: 'NOT_FOUND', message: 'Document not found' });
       return doc;
     }),
@@ -85,7 +85,7 @@ export const documentRouter = router({
     .output(z.object({ url: z.string() }))
     .mutation(async ({ input }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
-      const doc = await withTenant(tenantId, (db) => getDocument(db, input.id));
+      const doc = await withTenant(tenantId, (db) => getDocument(db, tenantId, input.id));
       if (!doc) throw new TRPCError({ code: 'NOT_FOUND', message: 'Document not found' });
       return { url: await createSignedDownloadUrl(doc.storageKey) };
     }),
@@ -193,7 +193,7 @@ export const documentRouter = router({
       const tenantId = await resolveTenantId(input.tenantSlug);
 
       return withTenant(tenantId, async (db) => {
-        const doc = await getDocument(db, input.id);
+        const doc = await getDocument(db, tenantId, input.id);
         if (!doc) throw new TRPCError({ code: 'NOT_FOUND', message: 'Document not found' });
 
         const wf = (await listWorkflows(db, tenantId)).find((w) => w.name === SYSTEM_WORKFLOW_NAME);

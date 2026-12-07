@@ -27,7 +27,7 @@ export default async function TicketDetailPage({ params }: Props) {
   if (!org) notFound();
 
   const [ticket, comments] = await withTenant(org.id, async (db) =>
-    Promise.all([getTicket(db, ticketId), listComments(db, ticketId)]),
+    Promise.all([getTicket(db, org.id, ticketId), listComments(db, org.id, ticketId)]),
   );
   if (!ticket) notFound();
   const initialCommentCount = comments.length;
