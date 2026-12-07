@@ -6,10 +6,14 @@ import { z } from 'zod';
  *
  * Error messages name the variables that are wrong, never their values.
  */
+// Whitespace is rejected, not trimmed: a silently altered secret would be a different secret.
+const noEdgeWhitespace = (value: string): boolean => value === value.trim();
+const NO_EDGE_WHITESPACE = 'must not start or end with whitespace';
+
 const AuthEnvSchema = z.object({
-  AUTH_SECRET: z.string().min(32, 'must be at least 32 characters'),
-  AUTH_MICROSOFT_ENTRA_ID_ID: z.string().min(1),
-  AUTH_MICROSOFT_ENTRA_ID_SECRET: z.string().min(1),
+  AUTH_SECRET: z.string().min(32, 'must be at least 32 characters').refine(noEdgeWhitespace, NO_EDGE_WHITESPACE),
+  AUTH_MICROSOFT_ENTRA_ID_ID: z.string().min(1).refine(noEdgeWhitespace, NO_EDGE_WHITESPACE),
+  AUTH_MICROSOFT_ENTRA_ID_SECRET: z.string().min(1).refine(noEdgeWhitespace, NO_EDGE_WHITESPACE),
 });
 
 export interface AuthConfig {

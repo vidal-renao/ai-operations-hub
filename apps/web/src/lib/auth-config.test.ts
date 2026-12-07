@@ -34,11 +34,27 @@ describe('loadAuthConfig (T-1053 task 3)', () => {
     expect((err as AuthConfigError).invalidVariables).toEqual(['AUTH_MICROSOFT_ENTRA_ID_SECRET']);
   });
 
-  it('never leaks a secret value into the error message', () => {
-    const err = catchError(() => loadAuthConfig({ ...VALID, AUTH_SECRET: 'short-but-secret' }));
-    expect(err).toBeInstanceOf(Error);
-    expect((err as Error).message).not.toContain('short-but-secret');
-    expect((err as Error).message).toContain('AUTH_SECRET');
+  it('never leaks a secret value into the error message, JSON or stack', () => {
+    const err = catchError(() => loadAuthConfig({ ...VALID, AUTH_SECRET: 'short-but-secret' })) as Error;
+    expect(err.message).toContain('AUTH_SECRET');
+    expect(err.message).not.toContain('short-but-secret');
+    expect(JSON.stringify(err)).not.toContain('short-but-secret');
+    expect(String(err.stack)).not.toContain('short-but-secret');
+  });
+
+  it('reports every invalid variable once, without values', () => {
+    const err = catchError(() => loadAuthConfig({
+      ...VALID,
+      AUTH_SECRET: 'short-but-secret',
+      AUTH_MICROSOFT_ENTRA_ID_SECRET: '',
+    })) as AuthConfigError;
+    expect(err.invalidVariables).toEqual(['AUTH_SECRET', 'AUTH_MICROSOFT_ENTRA_ID_SECRET']);
+    expect(err.message).not.toContain('short-but-secret');
+  });
+
+  it('rejects whitespace around a value instead of trimming it', () => {
+    const err = catchError(() => loadAuthConfig({ ...VALID, AUTH_SECRET: ` ${SECRET}` }));
+    expect((err as AuthConfigError).invalidVariables).toEqual(['AUTH_SECRET']);
   });
 });
 
