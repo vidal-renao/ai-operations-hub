@@ -10,6 +10,7 @@
     "verify:index-demo": "tsx --env-file-if-exists ../../.env.local --env-file-if-exists .env.local scripts/verify-index-demo-tickets.ts"
   },
   "dependencies": {
+    "@auth/drizzle-adapter": "1.11.3",
     "@hub/ai": "workspace:*",
     "@hub/core": "workspace:*",
     "@hub/db": "workspace:*",
@@ -20,6 +21,7 @@
     "lucide-react": "^1.23.0",
     "mammoth": "^1.12.0",
     "next": "^15.5.27",
+    "next-auth": "5.0.0-beta.32",
     "postcss": "^8.5.16",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
