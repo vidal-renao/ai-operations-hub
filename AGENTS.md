@@ -41,13 +41,13 @@ what exists before you touch it:
 | Access gate | `/gate` | ✅ real — demo-mode protection until SSO (T-0105) |
 | Dashboard | `/app/[tenant]/dashboard` | ✅ real — live metrics (T-0906 [1c92964]) |
 | ITSM Tickets | `/app/[tenant]/itsm/tickets` (+`/new`, `/[id]`) | ✅ real — the reference module |
-| ITSM Assets | `/app/[tenant]/itsm/assets` | ❌ scaffold (catch-all ComingSoon; entity exists) |
+| ITSM Assets | `/app/[tenant]/itsm/assets` | 🟡 read-only list (no create/edit yet) |
 | Copilot | `/app/[tenant]/ai/copilot` | ✅ real — streaming, grounded |
 | Workflows | `/app/[tenant]/ai/workflows` (+`/[id]`) | ✅ real — builder + runs (Postgres queue) |
 | AI Agents | `/app/[tenant]/ai/agents` (+`/new`, `/[agentId]`) | ✅ real — M6a |
 | Marketplace | `/app/[tenant]/marketplace` | ✅ real — activate/deactivate modules |
 | Admin: Audit | `/app/[tenant]/admin/audit` | ✅ real — read-only, tenant-scoped |
-| Admin: Users & Settings | `/app/[tenant]/admin/users`, `/app/[tenant]/admin/settings` | ❌ scaffold (catch-all ComingSoon) |
+| Admin: Users & Roles, Settings | `/app/[tenant]/admin/users`, `/app/[tenant]/admin/settings` | 🟡 read-only (members/roles; org profile). Editing = T-0701/T-0702 |
 | Documents | `/app/[tenant]/documents` | ✅ real — M6b |
 | CRM / Knowledge / Finance / Hotel / Legal / HR / ERP / Logistics / Projects / Procurement / Analytics | various | ❌ scaffold via catch-all ComingSoon — nav entries only, no real pages |
 
@@ -79,6 +79,8 @@ with other, unrelated apps** (Ticket System, …) that own `public` and other sc
 - Migrations, RLS policies, `rls-check`, seeds target `hub.*` only. `pg_cron`/`pg_net` are database-global (shared); our only job is `workflow-runner` — do not touch jobs you did not create.
 
 ## Hard constraints
+
+- **The app DB role has BYPASSRLS.** RLS alone does not scope queries from the app. Every query (including by-id lookups and updates) must also filter by `tenant_id` explicitly; `tenantId` is a mandatory argument of repository functions. Integration tests that prove it run as that role (`dashboard-isolation`, `by-id-isolation`).
 
 - **Tenant isolation via Postgres RLS.** Every tenant-scoped query runs inside a tx with `SET LOCAL app.tenant_id` (use `withTenant()`). Cross-tenant reads are P0 security defects.
 - **No industry branching in code.** All variation is data (`config/*.json` + DB). Reject any `industry ===` / `switch (industry)` in feature code.

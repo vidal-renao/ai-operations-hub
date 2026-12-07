@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   addComment, archiveAgent, createAgent, createTicket, createWorkflow, getAgent, getTicket,
   getWorkflow, getAgentRunStats, listAgentRuns, listComments, listWorkflowRuns, updateAgent,
-  updateTicket, updateWorkflow, withTenant,
+  updateTicket, updateWorkflow, withTenant, listTenantMembers, listTenantRoles,
 } from '../index.js';
 
 const DATABASE_URL = process.env['DATABASE_URL'];
@@ -83,5 +83,25 @@ describeDb('by-id lookups are tenant-scoped — real database', () => {
     await expect(withTenant(b, (db) => addComment(db, { tenantId: b, ticketId, authorId: 'x', body: 'hi' })))
       .rejects.toThrow(/ticket not found/);
     expect(await withTenant(a, (db) => listComments(db, a, ticketId))).toEqual([]);
+  });
+
+  it('members and roles list only the requested tenant', async () => {
+    const [u] = await sql<{ id: string }[]>`
+      INSERT INTO hub."user" (email, name) VALUES (${`m-${randomUUID()}@byid.demo`}, 'Member A') RETURNING id`;
+    const [r] = await sql<{ id: string }[]>`
+      INSERT INTO hub.role (tenant_id, name, permissions) VALUES (${a}, 'Role A', ARRAY['x.y']) RETURNING id`;
+    await sql`INSERT INTO hub.membership (tenant_id, user_id, role_id, status) VALUES (${a}, ${u!.id}, ${r!.id}, 'active')`;
+    try {
+      const ma = await withTenant(a, (db) => listTenantMembers(db, a));
+      expect(ma.map((m) => m.userId)).toContain(u!.id);
+      expect(ma.find((m) => m.userId === u!.id)?.roleName).toBe('Role A');
+      expect(await withTenant(b, (db) => listTenantMembers(db, b))).toEqual([]);
+      expect((await withTenant(a, (db) => listTenantRoles(db, a))).map((x) => x.name)).toContain('Role A');
+      expect(await withTenant(b, (db) => listTenantRoles(db, b))).toEqual([]);
+    } finally {
+      await sql`DELETE FROM hub.membership WHERE tenant_id = ${a}`;
+      await sql`DELETE FROM hub.role WHERE tenant_id = ${a}`;
+      await sql`DELETE FROM hub."user" WHERE id = ${u!.id}`;
+    }
   });
 });

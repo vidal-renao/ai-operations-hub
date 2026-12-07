@@ -41,6 +41,13 @@
 - `rls-check` **passed** contra una base PostgreSQL 16 efímera con el baseline `supabase/baseline/hub_structure.sql` (no la base compartida) — **Verified** (local) · **Pending** (PostgreSQL 17)
 - `pnpm verify` completo (typecheck, lint, test, rls-check) con `DATABASE_URL` local: **Verified** (local) · **Pending** (CI, sin minutos gratuitos asignados)
 
+## Ola MVP (2026-12-07)
+
+- `512124e`: dashboard/audit con filtro explícito de tenant (el rol de la app tiene BYPASSRLS), widgets CRM, semilla CRM enriquecida — **Verified** (local PG17)
+- `0c6f21f`: `tenantId` obligatorio en consultas por id (agentes, workflows, documentos, tickets, comentarios); `addComment` verifica el tenant del ticket — **Verified** (local PG17, test falla sin los filtros)
+- Páginas de solo lectura: Users & Roles, Assets, Settings; semilla demo de ITSM (4 activos, 5 tickets) — **Implemented** · **Verified** (local, capturas)
+- **Pending:** desplegar el arreglo de aislamiento a producción; auditar el resto de rutas/handlers que dependan solo de RLS (p. ej. `markRun*`, cron, `OQ-012`); i18n ES/EN de las páginas de admin; edición (T-0701/T-0702)
+
 ## Bloqueos
 
 - **Auth en modo demo:** la protección real llega con T-0105 / T-1053 — **Verified**

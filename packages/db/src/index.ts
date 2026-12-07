@@ -9,6 +9,8 @@ export {
   insertAuditEntry, listAuditLog,
 } from './queries/itsm.js';
 export type { TicketFilters } from './queries/itsm.js';
+export { listTenantMembers, listTenantRoles } from './queries/members.js';
+export type { TenantMember, TenantRole } from './queries/members.js';
 export { audit } from './audit.js';
 export type { AuditEntry } from './audit.js';
 export { getDashboardMetrics, getCrmPipelineMetrics } from './queries/dashboard.js';

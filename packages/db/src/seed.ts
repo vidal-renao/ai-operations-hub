@@ -17,6 +17,7 @@ import {
   validateCrmSeed,
 } from './seed-crm.js';
 import type { CrmCounts, CrmEntity } from './seed-crm.js';
+import { ITSM_SEED } from './seed-itsm.js';
 
 // Force IPv4: GitHub Actions runners resolve Supabase hosts to IPv6 which is unreachable.
 setDefaultResultOrder('ipv4first');
@@ -237,6 +238,32 @@ async function seedCrm(tenantId: string, slug: string, tenantName: string): Prom
   console.log(`    ${formatCrmSummary(tenantName, counts)}`);
 }
 
+async function seedItsm(tenantId: string): Promise<{ assets: number; tickets: number }> {
+  let assets = 0;
+  let tickets = 0;
+  await sql.begin(async (tx) => {
+    await tx`SELECT pg_advisory_xact_lock(hashtext('hub.seed_itsm:' || ${tenantId}::text))`;
+    await tx`SELECT set_config('app.tenant_id', ${tenantId}::text, true)`;
+    for (const a of ITSM_SEED.assets) {
+      const rows = await tx<{ id: string }[]>`
+        INSERT INTO hub.itsm_asset (tenant_id, name, type, serial_number, status, assigned_to)
+        SELECT ${tenantId}::uuid, ${a.name}::text, ${a.type}::text, ${a.serialNumber}::text, ${a.status}::text, ${a.assignedTo}::text
+        WHERE NOT EXISTS (SELECT 1 FROM hub.itsm_asset WHERE tenant_id = ${tenantId}::uuid AND name = ${a.name}::text)
+        RETURNING id`;
+      assets += rows.length;
+    }
+    for (const t of ITSM_SEED.tickets) {
+      const rows = await tx<{ id: string }[]>`
+        INSERT INTO hub.itsm_ticket (tenant_id, title, description, status, priority, created_by)
+        SELECT ${tenantId}::uuid, ${t.title}::text, ${t.description}::text, ${t.status}::text, ${t.priority}::text, 'seed'
+        WHERE NOT EXISTS (SELECT 1 FROM hub.itsm_ticket WHERE tenant_id = ${tenantId}::uuid AND title = ${t.title}::text)
+        RETURNING id`;
+      tickets += rows.length;
+    }
+  });
+  return { assets, tickets };
+}
+
 async function seed(): Promise<void> {
   console.log('[db:seed] Seeding 3 demo tenants...\n');
 
@@ -292,6 +319,11 @@ async function seed(): Promise<void> {
     `;
 
     console.log(`  ✓ ${t.name} (${tenantId.slice(0, 8)}…) — ${t.activeModules.length} modules`);
+
+    if (t.activeModules.some((m) => m === 'itsm')) {
+      const r = await seedItsm(tenantId);
+      console.log(`    ITSM ${t.name}: inserted ${r.assets} assets, ${r.tickets} tickets (existing rows left untouched)`);
+    }
 
     if (t.activeModules.some((m) => m === 'crm')) {
       await seedCrm(tenantId, t.slug, t.name);
