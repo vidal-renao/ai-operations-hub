@@ -69,7 +69,7 @@ flowchart LR
 
 | # | Tarea | Entregable | Verificación |
 |---|---|---|---|
-| 1 | **Versionar la migración 012 desde el vivo** — **Hecho** (`supabase/migrations/hub_012_real_auth.sql`; verificado en PG17: aplicada tras simular el estado previo, huellas idénticas al vivo, reaplicación idempotente; `authenticated` 92 privilegios vs 100 en vivo, porque 012 omite los GRANT de `session`/`account`, pendiente de revocar en `hub_022`). PG16 pendiente. | `supabase/migrations/hub_012_real_auth.sql` idempotente (`IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`) que refleje `hub.session`, `hub.account`, columnas `provider`/`provider_account_id` y su unique. No se aplica al vivo (ya está). | Aplicar sobre la base de prueba limpia (PG16 y PG17) y comparar huellas con el vivo, como en el baseline. |
+| 1 | **Versionar la migración 012 desde el vivo** — **Hecho** (`supabase/migrations/hub_012_real_auth.sql`; verificado en PG17: aplicada tras simular el estado previo, huellas idénticas al vivo, reaplicación idempotente; `authenticated` 92 privilegios vs 100 en vivo, porque 012 omite los GRANT de `session`/`account`, revocado en `hub_022`, aplicado al vivo). PG16 pendiente. | `supabase/migrations/hub_012_real_auth.sql` idempotente (`IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`) que refleje `hub.session`, `hub.account`, columnas `provider`/`provider_account_id` y su unique. No se aplica al vivo (ya está). | Aplicar sobre la base de prueba limpia (PG16 y PG17) y comparar huellas con el vivo, como en el baseline. |
 | 2 | **Instalar Auth.js fijado** | `next-auth@5.0.0-beta.32` y `@auth/drizzle-adapter` en `apps/web`. Versión exacta en `package.json`. | `pnpm install --frozen-lockfile`, `typecheck` y `lint` en verde. |
 | 3 | **Configuración validada con Zod** | `apps/web/src/lib/auth/config.ts`: lectura de `AUTH_SECRET`, `AUTH_MICROSOFT_ENTRA_ID_ID`, `AUTH_MICROSOFT_ENTRA_ID_SECRET`. Falla en el arranque si falta una variable. | Test unitario: variable ausente → error claro, sin valores en el mensaje. |
 | 4 | **Route handler y login Entra ID** | `app/api/auth/[...nextauth]/route.ts` y botón de inicio de sesión. Callback con validación de `iss`/`tid` (R2). | Test de integración con proveedor OIDC simulado. |
@@ -115,7 +115,7 @@ flowchart LR
 4. ¿Confirma la estrategia de validación de `iss`/`tid` (R2)?
 5. ¿Autoriza crear la migración 012 desde el vivo como paso de reconciliación del repo? (Ya creada en `5f0c281`; pendiente de su aprobación para uso en producción).
 6. ¿Dónde se hashea `session_token`? Propuesta: en el wrapper del adaptador (el valor en claro nunca llega a la base). Alternativa: enmendar la spec 0009 para permitir token en claro. Riesgo R7.
-7. ¿Autoriza `hub_022` (revocar `authenticated` sobre `session`/`account`) para aplicarse al vivo? Verificado en PG17: 100 → 92, sin efecto sobre `itsm_ticket`. Requiere aprobación explícita.
+7. **Resuelto:** `hub_022` aprobado por el propietario y aplicado al vivo (2026-12-07). Verificado: `authenticated` 100 → 92, sin acceso a `session`/`account`, `itsm_ticket` intacto, 25 políticas.
 
 ---
 

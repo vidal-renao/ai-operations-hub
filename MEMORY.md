@@ -48,6 +48,7 @@
 - **OQ-012 OPEN:** `input.tenantSlug` no está ligado al tenant del contexto en los procedimientos tRPC. Riesgo P0 latente cuando llegue T-0105 — **Verified** (OPEN) · **Pending** (riesgo P0)
 - **OQ-013 OPEN:** el `errorFormatter` de tRPC no sanea los mensajes de `INTERNAL_SERVER_ERROR`; también impide que `cause.field` llegue al formulario CRM (§8, seguimiento d) — **Verified** (OPEN)
 - **hub_021 (2026-12-06):** `REVOKE SELECT ON hub.organization FROM anon` aplicada en el proyecto vivo, por decisión del propietario. Verificado con consultas de privilegios; ningún código usa la clave anónima sobre `organization` — **Verified**
+- **hub_022 (2026-12-07):** `REVOKE SELECT, INSERT, UPDATE, DELETE` de `authenticated` sobre `hub.session` y `hub.account`, aplicada en el vivo tras aprobación del propietario. Verificado: privilegios de `authenticated` 100 → 92; `itsm_ticket` intacto — **Verified** (vivo)
 - **OQ-005 pendiente:** plazo de retención de datos CRM (decisión del CTO) — **Verified** (pendiente en OQ)
 - **OQ-006 pendiente:** rol por defecto con `crm.record.manage` — **Verified** (pendiente en OQ)
 - **Seguimientos de backend CRM fuera de alcance:** (a) nombre de cuenta por lote, (b) filtro `contactId` en `listDeals`, (c) búsqueda de cuentas en selects, (d) `cause.field` vía `errorFormatter` (OQ-013) — **Verified** (`specs/0010-crm.md` §8)
