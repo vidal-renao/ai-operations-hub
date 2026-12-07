@@ -18,7 +18,7 @@ export default async function WorkflowBuilderPage({ params }: Props) {
   ]);
   if (!org) notFound();
 
-  const wf = await withTenant(org.id, (db) => getWorkflow(db, workflowId));
+  const wf = await withTenant(org.id, (db) => getWorkflow(db, org.id, workflowId));
   if (!wf || wf.tenantId !== org.id) notFound();
 
   return (

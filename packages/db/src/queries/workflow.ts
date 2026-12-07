@@ -1,4 +1,4 @@
-import { eq, desc, sql } from 'drizzle-orm';
+import { and, eq, desc, sql } from 'drizzle-orm';
 import type { HubDb } from '../client.js';
 import { workflow, workflowRun } from '../schema/workflow.js';
 import type { Workflow, NewWorkflow, WorkflowRun, NewWorkflowRun } from '../schema/workflow.js';
@@ -13,8 +13,9 @@ export async function listWorkflows(db: HubDb, tenantId: string): Promise<Workfl
     .orderBy(desc(workflow.updatedAt));
 }
 
-export async function getWorkflow(db: HubDb, id: string): Promise<Workflow | undefined> {
-  const rows = await db.select().from(workflow).where(eq(workflow.id, id)).limit(1);
+export async function getWorkflow(db: HubDb, tenantId: string, id: string): Promise<Workflow | undefined> {
+  const rows = await db.select().from(workflow)
+    .where(and(eq(workflow.tenantId, tenantId), eq(workflow.id, id))).limit(1);
   return rows[0];
 }
 
@@ -29,13 +30,14 @@ export async function createWorkflow(
 
 export async function updateWorkflow(
   db: HubDb,
+  tenantId: string,
   id: string,
   patch: Partial<Pick<Workflow, 'name' | 'description' | 'status' | 'graph'>>,
 ): Promise<Workflow> {
   const rows = await db
     .update(workflow)
     .set({ ...patch, updatedAt: new Date() })
-    .where(eq(workflow.id, id))
+    .where(and(eq(workflow.tenantId, tenantId), eq(workflow.id, id)))
     .returning();
   if (!rows[0]) throw new Error('updateWorkflow: no row updated');
   return rows[0];
@@ -52,20 +54,22 @@ export async function createWorkflowRun(
   return rows[0];
 }
 
-export async function getWorkflowRun(db: HubDb, id: string): Promise<WorkflowRun | undefined> {
-  const rows = await db.select().from(workflowRun).where(eq(workflowRun.id, id)).limit(1);
+export async function getWorkflowRun(db: HubDb, tenantId: string, id: string): Promise<WorkflowRun | undefined> {
+  const rows = await db.select().from(workflowRun)
+    .where(and(eq(workflowRun.tenantId, tenantId), eq(workflowRun.id, id))).limit(1);
   return rows[0];
 }
 
 export async function listWorkflowRuns(
   db: HubDb,
+  tenantId: string,
   workflowId: string,
   limit = 20,
 ): Promise<WorkflowRun[]> {
   return db
     .select()
     .from(workflowRun)
-    .where(eq(workflowRun.workflowId, workflowId))
+    .where(and(eq(workflowRun.tenantId, tenantId), eq(workflowRun.workflowId, workflowId)))
     .orderBy(desc(workflowRun.createdAt))
     .limit(limit);
 }

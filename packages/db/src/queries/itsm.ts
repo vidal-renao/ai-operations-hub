@@ -31,8 +31,9 @@ export async function listTickets(
     .orderBy(desc(itsmTicket.createdAt));
 }
 
-export async function getTicket(db: HubDb, id: string): Promise<ItsmTicket | null> {
-  const rows = await db.select().from(itsmTicket).where(eq(itsmTicket.id, id));
+export async function getTicket(db: HubDb, tenantId: string, id: string): Promise<ItsmTicket | null> {
+  const rows = await db.select().from(itsmTicket)
+    .where(and(eq(itsmTicket.tenantId, tenantId), eq(itsmTicket.id, id)));
   return rows[0] ?? null;
 }
 
@@ -60,6 +61,7 @@ export interface UpdateTicketData {
 
 export async function updateTicket(
   db: HubDb,
+  tenantId: string,
   id: string,
   data: UpdateTicketData,
 ): Promise<ItsmTicket> {
@@ -76,7 +78,7 @@ export async function updateTicket(
     .update(itsmTicket)
     // SAFETY: patch keys match itsmTicket columns; runtime validated above.
     .set(patch as Parameters<ReturnType<typeof db.update>['set']>[0])
-    .where(eq(itsmTicket.id, id))
+    .where(and(eq(itsmTicket.tenantId, tenantId), eq(itsmTicket.id, id)))
     .returning();
   const row = rows[0];
   if (!row) throw new Error('updateTicket: no ticket found with id ' + id);
@@ -105,11 +107,11 @@ export async function createAsset(
 
 // ── comments ─────────────────────────────────────────────────────────────────
 
-export async function listComments(db: HubDb, ticketId: string): Promise<ItsmComment[]> {
+export async function listComments(db: HubDb, tenantId: string, ticketId: string): Promise<ItsmComment[]> {
   return db
     .select()
     .from(itsmComment)
-    .where(eq(itsmComment.ticketId, ticketId))
+    .where(and(eq(itsmComment.tenantId, tenantId), eq(itsmComment.ticketId, ticketId)))
     .orderBy(itsmComment.createdAt);
 }
 
@@ -117,6 +119,9 @@ export async function addComment(
   db: HubDb,
   data: { tenantId: string; ticketId: string; authorId: string; body: string },
 ): Promise<ItsmComment> {
+  // The ticket must belong to the same tenant: ticket_id is a plain FK, not tenant-composite.
+  const ticket = await getTicket(db, data.tenantId, data.ticketId);
+  if (!ticket) throw new Error('addComment: ticket not found in tenant');
   const rows = await db.insert(itsmComment).values(data).returning();
   const row = rows[0];
   if (!row) throw new Error('addComment: insert returned no rows');

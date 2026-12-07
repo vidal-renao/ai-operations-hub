@@ -19,7 +19,7 @@ export default async function AgentDetailPage({ params }: Props): Promise<React.
   ]);
   if (!org) notFound();
 
-  const agent = await withTenant(org.id, (db) => getAgent(db, agentId));
+  const agent = await withTenant(org.id, (db) => getAgent(db, org.id, agentId));
   if (!agent || agent.tenantId !== org.id) notFound();
 
   const initial = {

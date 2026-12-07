@@ -37,7 +37,7 @@ export async function POST(req: Request): Promise<Response> {
     const startedMs = Date.now();
     try {
       await withTenant(run.tenantId, async (tenantDb) => {
-        const wf = await getWorkflow(tenantDb, run.workflowId);
+        const wf = await getWorkflow(tenantDb, run.tenantId, run.workflowId);
         if (!wf) throw new Error('workflow not found');
 
         const handlers = buildHandlers(

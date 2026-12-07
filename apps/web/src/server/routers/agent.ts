@@ -67,7 +67,7 @@ export const agentRouter = router({
     .query(async ({ input }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
       return withTenant(tenantId, async (db) => {
-        const agent = await getAgent(db, input.id);
+        const agent = await getAgent(db, tenantId, input.id);
         if (!agent) throw new TRPCError({ code: 'NOT_FOUND', message: 'Agent not found' });
         return agent;
       });
@@ -108,9 +108,9 @@ export const agentRouter = router({
     .mutation(async ({ input, ctx }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
       return withTenant(tenantId, async (db) => {
-        const existing = await getAgent(db, input.id);
+        const existing = await getAgent(db, tenantId, input.id);
         if (!existing) throw new TRPCError({ code: 'NOT_FOUND', message: 'Agent not found' });
-        const agent = await updateAgent(db, input.id, {
+        const agent = await updateAgent(db, tenantId, input.id, {
           name:         input.name,
           specialty:    input.specialty ?? null,
           objective:    input.objective ?? null,
@@ -135,9 +135,9 @@ export const agentRouter = router({
     .mutation(async ({ input, ctx }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
       return withTenant(tenantId, async (db) => {
-        const existing = await getAgent(db, input.id);
+        const existing = await getAgent(db, tenantId, input.id);
         if (!existing) throw new TRPCError({ code: 'NOT_FOUND', message: 'Agent not found' });
-        const agent = await archiveAgent(db, input.id);
+        const agent = await archiveAgent(db, tenantId, input.id);
         await audit(db, {
           tenantId, actorId: ctx.actorId,
           action: 'agent.archive', entityType: 'ai_agent', entityId: agent.id,
@@ -175,7 +175,7 @@ export const agentRouter = router({
       }
 
       const agent = await withTenant(tenantId, async (db) => {
-        const a = await getAgent(db, input.id);
+        const a = await getAgent(db, tenantId, input.id);
         if (!a) throw new TRPCError({ code: 'NOT_FOUND', message: 'Agent not found' });
         return a;
       });
@@ -263,14 +263,14 @@ export const agentRouter = router({
     .input(TenantInput.extend({ id: z.string().uuid(), limit: z.number().min(1).max(100).default(20) }))
     .query(async ({ input }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
-      return withTenant(tenantId, (db) => listAgentRuns(db, input.id, input.limit));
+      return withTenant(tenantId, (db) => listAgentRuns(db, tenantId, input.id, input.limit));
     }),
 
   stats: permissionProcedure('ai.agents.manage')
     .input(TenantInput.extend({ id: z.string().uuid() }))
     .query(async ({ input }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
-      return withTenant(tenantId, (db) => getAgentRunStats(db, input.id));
+      return withTenant(tenantId, (db) => getAgentRunStats(db, tenantId, input.id));
     }),
 });
 

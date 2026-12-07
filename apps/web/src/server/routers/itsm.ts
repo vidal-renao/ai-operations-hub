@@ -62,7 +62,7 @@ export const itsmRouter = router({
     .query(async ({ input }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
       return withTenant(tenantId, async (db) => {
-        const ticket = await getTicket(db, input.id);
+        const ticket = await getTicket(db, tenantId, input.id);
         if (!ticket) throw new TRPCError({ code: 'NOT_FOUND', message: 'Ticket not found' });
         return ticket;
       });
@@ -107,7 +107,7 @@ export const itsmRouter = router({
         if (input.priority    !== undefined) patch['priority']    = input.priority;
         if (input.assigneeId  !== undefined) patch['assigneeId']  = input.assigneeId;
         if (input.assetId     !== undefined) patch['assetId']     = input.assetId;
-        const ticket = await updateTicket(db, input.id, patch);
+        const ticket = await updateTicket(db, tenantId, input.id, patch);
         await audit(db, {
           tenantId,
           actorId:    ctx.actorId,
@@ -124,7 +124,7 @@ export const itsmRouter = router({
     .input(TenantInput.extend({ ticketId: z.string().uuid() }))
     .query(async ({ input }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
-      return withTenant(tenantId, (db) => listComments(db, input.ticketId));
+      return withTenant(tenantId, (db) => listComments(db, tenantId, input.ticketId));
     }),
 
   addComment: permissionProcedure('itsm.comment.create')

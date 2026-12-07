@@ -20,9 +20,11 @@ export async function listDocuments(
 
 export async function getDocument(
   db: HubDb,
+  tenantId: string,
   id: string,
 ): Promise<Document | undefined> {
-  const rows = await db.select().from(document).where(eq(document.id, id)).limit(1);
+  const rows = await db.select().from(document)
+    .where(and(eq(document.tenantId, tenantId), eq(document.id, id))).limit(1);
   return rows[0];
 }
 

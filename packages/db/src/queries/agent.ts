@@ -17,8 +17,9 @@ export async function listAgents(
   return db.select().from(aiAgent).where(where).orderBy(desc(aiAgent.createdAt));
 }
 
-export async function getAgent(db: HubDb, id: string): Promise<AiAgent | undefined> {
-  const rows = await db.select().from(aiAgent).where(eq(aiAgent.id, id)).limit(1);
+export async function getAgent(db: HubDb, tenantId: string, id: string): Promise<AiAgent | undefined> {
+  const rows = await db.select().from(aiAgent)
+    .where(and(eq(aiAgent.tenantId, tenantId), eq(aiAgent.id, id))).limit(1);
   return rows[0];
 }
 
@@ -33,20 +34,21 @@ export async function createAgent(
 /** Patches an agent and bumps updated_at. Returns the updated row. */
 export async function updateAgent(
   db: HubDb,
+  tenantId: string,
   id: string,
   patch: Partial<Omit<NewAiAgent, 'id' | 'tenantId' | 'createdAt' | 'updatedAt'>>,
 ): Promise<AiAgent> {
   const rows = await db
     .update(aiAgent)
     .set({ ...patch, updatedAt: new Date() })
-    .where(eq(aiAgent.id, id))
+    .where(and(eq(aiAgent.tenantId, tenantId), eq(aiAgent.id, id)))
     .returning();
   return rows[0]!;
 }
 
 /** Soft-delete: mark archived so it drops out of lists but history/runs survive. */
-export async function archiveAgent(db: HubDb, id: string): Promise<AiAgent> {
-  return updateAgent(db, id, { status: 'archived' });
+export async function archiveAgent(db: HubDb, tenantId: string, id: string): Promise<AiAgent> {
+  return updateAgent(db, tenantId, id, { status: 'archived' });
 }
 
 // ── ai_agent_run ──────────────────────────────────────────────────────────────
@@ -61,13 +63,14 @@ export async function createAgentRun(
 
 export async function listAgentRuns(
   db: HubDb,
+  tenantId: string,
   agentId: string,
   limit = 20,
 ): Promise<AiAgentRun[]> {
   return db
     .select()
     .from(aiAgentRun)
-    .where(eq(aiAgentRun.agentId, agentId))
+    .where(and(eq(aiAgentRun.tenantId, tenantId), eq(aiAgentRun.agentId, agentId)))
     .orderBy(desc(aiAgentRun.createdAt))
     .limit(limit);
 }
@@ -80,8 +83,8 @@ export interface AgentRunStats {
   totalTokens:   number;
 }
 
-/** Aggregate run stats for one agent (analytics widget). Tenant-scoped via RLS. */
-export async function getAgentRunStats(db: HubDb, agentId: string): Promise<AgentRunStats> {
+/** Aggregate run stats for one agent (analytics widget). Filters by tenant explicitly. */
+export async function getAgentRunStats(db: HubDb, tenantId: string, agentId: string): Promise<AgentRunStats> {
   const rows = await db.execute<{
     runs: string; succeeded: string; failed: string; total_cost: string; total_tokens: string;
   }>(sql`
@@ -92,7 +95,7 @@ export async function getAgentRunStats(db: HubDb, agentId: string): Promise<Agen
       coalesce(sum(cost_usd), 0)                            AS total_cost,
       coalesce(sum(prompt_tokens + completion_tokens), 0)   AS total_tokens
     FROM hub.ai_agent_run
-    WHERE agent_id = ${agentId}::uuid
+    WHERE tenant_id = ${tenantId}::uuid AND agent_id = ${agentId}::uuid
   `);
   const r = rows[0] ?? { runs: '0', succeeded: '0', failed: '0', total_cost: '0', total_tokens: '0' };
   return {
