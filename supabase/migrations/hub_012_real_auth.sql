@@ -8,10 +8,21 @@
 --
 -- Not included here, on purpose:
 --   * GRANT to `authenticated` on hub.session / hub.account. Live has them; they are
---     not needed (both tables are service-only). Least-privilege revoke is a separate,
---     approved migration, like hub_021.
+--     not needed (both tables are service-only). Revoke is hub_022, pending approval.
 --
--- Requires: hub."user" (created in earlier migrations).
+-- Provenance:
+--   * hub."user".auth_user_id and its unique index were added by a Supabase Auth link
+--     (commit 816e484, file hub_013_supabase_auth_identity). They are re-declared here
+--     only so this file reproduces the live structure. Keep-or-drop is a CTO decision
+--     (docs/plans/T-1053-auth-plan.md §7).
+--
+-- Reproducibility limits:
+--   * This file needs hub."user" and the earlier migrations. The timestamped history
+--     (hub_013..hub_019) lives on origin/feat/production-completion-20260922 and is not
+--     in this branch. A database built from supabase/migrations/ alone does NOT work.
+--     Reproduce from supabase/baseline/hub_structure.sql instead.
+--   * Filename: not in Supabase's <timestamp>_name.sql format. This file must never be
+--     pushed with `supabase db push`.
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
@@ -57,7 +68,8 @@ CREATE INDEX IF NOT EXISTS account_user_idx ON hub.account (user_id);
 ALTER TABLE hub.account ENABLE ROW LEVEL SECURITY;
 ALTER TABLE hub.account FORCE ROW LEVEL SECURITY;
 
--- Service-only: no tenant data. Deny for every role except the owner/service path.
+-- Service-only: no tenant data. Denied for every role without BYPASSRLS (the app's
+-- DATABASE_URL role has BYPASSRLS, so server-side adapter queries are not blocked).
 DROP POLICY IF EXISTS service_role_only ON hub.account;
 CREATE POLICY service_role_only ON hub.account AS PERMISSIVE FOR ALL TO public USING (false);
 

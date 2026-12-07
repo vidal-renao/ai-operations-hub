@@ -15,8 +15,9 @@
 | Spec 0009 y ADR-006 | APPROVED / Accepted | **Verified** |
 | `hub.user` con `provider`, `provider_account_id` y unique `(provider, provider_account_id)` | Presente en el proyecto vivo | **Verified** (volcado 2026-12-06) |
 | `hub.session` y `hub.account` (RLS ENABLE+FORCE, política `service_role_only`) | Presentes en el proyecto vivo | **Verified** |
-| Migración `012_real_auth` en `supabase/migrations/` | **No existe en el repo** | **Verified** (solo hay `hub_020` y `hub_021`) |
-| `hub.user.auth_user_id` con índice único parcial | Presente en vivo; no lo menciona el ADR | **Unknown** (ver riesgo R3) |
+| Migración `012_real_auth` en `supabase/migrations/` | Ausente hasta el commit `5f0c281`; ahora existe como `hub_012_real_auth.sql` | **Verified** |
+| `hub.user.auth_user_id` con índice único parcial | Origen: link con Supabase Auth, commit `816e484` (`hub_013`). ADR-006 no lo menciona | **Verified** (ver R3) |
+| Cadena de migraciones `hub_013`..`hub_019` | En la rama remota `origin/feat/production-completion-20260922`, no en esta rama | **Verified** |
 | `next-auth` / Auth.js en `package.json` | No instalado | **Verified** |
 | Variables de Entra ID / `AUTH_SECRET` en `.env.example` | No definidas | **Verified** |
 | `getSession()` devuelve `['*']` y `actorId: 'demo-user'` | Sigue igual | **Verified** (`apps/web/src/lib/auth.ts`) |
@@ -68,7 +69,7 @@ flowchart LR
 
 | # | Tarea | Entregable | Verificación |
 |---|---|---|---|
-| 1 | **Versionar la migración 012 desde el vivo** — **Hecho** (`supabase/migrations/hub_012_real_auth.sql`; verificado en PG17: aplicada tras simular el estado previo, huellas idénticas al vivo, reaplicación idempotente; `authenticated` 92 privilegios vs 100 en vivo, porque 012 omite los GRANT de `session`/`account`, pendiente de revocar en migración aparte) | `supabase/migrations/hub_012_real_auth.sql` idempotente (`IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`) que refleje `hub.session`, `hub.account`, columnas `provider`/`provider_account_id` y su unique. No se aplica al vivo (ya está). | Aplicar sobre la base de prueba limpia (PG16 y PG17) y comparar huellas con el vivo, como en el baseline. |
+| 1 | **Versionar la migración 012 desde el vivo** — **Hecho** (`supabase/migrations/hub_012_real_auth.sql`; verificado en PG17: aplicada tras simular el estado previo, huellas idénticas al vivo, reaplicación idempotente; `authenticated` 92 privilegios vs 100 en vivo, porque 012 omite los GRANT de `session`/`account`, pendiente de revocar en `hub_022`). PG16 pendiente. | `supabase/migrations/hub_012_real_auth.sql` idempotente (`IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`) que refleje `hub.session`, `hub.account`, columnas `provider`/`provider_account_id` y su unique. No se aplica al vivo (ya está). | Aplicar sobre la base de prueba limpia (PG16 y PG17) y comparar huellas con el vivo, como en el baseline. |
 | 2 | **Instalar Auth.js fijado** | `next-auth@5.0.0-beta.32` y `@auth/drizzle-adapter` en `apps/web`. Versión exacta en `package.json`. | `pnpm install --frozen-lockfile`, `typecheck` y `lint` en verde. |
 | 3 | **Configuración validada con Zod** | `apps/web/src/lib/auth/config.ts`: lectura de `AUTH_SECRET`, `AUTH_MICROSOFT_ENTRA_ID_ID`, `AUTH_MICROSOFT_ENTRA_ID_SECRET`. Falla en el arranque si falta una variable. | Test unitario: variable ausente → error claro, sin valores en el mensaje. |
 | 4 | **Route handler y login Entra ID** | `app/api/auth/[...nextauth]/route.ts` y botón de inicio de sesión. Callback con validación de `iss`/`tid` (R2). | Test de integración con proveedor OIDC simulado. |
@@ -97,7 +98,9 @@ flowchart LR
 |---|---|---|---|
 | R1 | Auth.js v5 sigue en beta | Alto | Versión exacta, revisión de cambios antes de actualizar, adaptador aislado detrás del seam. |
 | R2 | Validación de `iss` en multi-tenant (`common`) | Alto (aceptar tokens de tenants ajenos) | Validar `iss` contra `tid` del token y rechazar cualquier `tid` sin membresía. Prueba específica con dos tenants Entra simulados. |
-| R3 | `hub.user.auth_user_id` existe en vivo, no en el ADR | Medio | Revisar su origen antes de la tarea 1. Si viene de Supabase Auth, decidir si se elimina o se documenta. |
+| R3 | `hub.user.auth_user_id` viene del link con Supabase Auth (`hub_013`, commit `816e484`), que ADR-006 rechaza | Medio | Decisión del CTO (§7, punto 3): eliminarlo o documentarlo. `hub_012` lo redeclara solo para reproducir el vivo. |
+| R7 | `hub.session.session_token` sin hash en la base. La spec 0009 pide "unique, hashed" | Alto si se guarda en claro | Decidir: hashear en un wrapper del adaptador (§7, punto 6) o enmendar la spec. |
+| R8 | Reproducir desde `supabase/migrations/` solo no funciona: faltan `hub_013`..`hub_019` y las migraciones que crean `hub."user"` | Medio | Reproducir desde `supabase/baseline/hub_structure.sql`. Unificar la cadena de migraciones es una tarea aparte. |
 | R4 | Corte que deje sin acceso a todos | Alto | Fase D y rollback, sin ejecución sin el CTO. |
 | R5 | Secreto de Entra en logs | Alto | Config con Zod sin volcar valores; `logs` sin tokens. Revisión en la tarea 3. |
 | R6 | Cambios en `getSession()` sin cambiar llamadores | Medio | Contrato `Session` intacto; tests de contrato. |
@@ -110,7 +113,9 @@ flowchart LR
 2. ¿Aprueba el adaptador `@auth/drizzle-adapter` frente a un adaptador propio?
 3. ¿Qué origen tiene `hub.user.auth_user_id` (R3)?
 4. ¿Confirma la estrategia de validación de `iss`/`tid` (R2)?
-5. ¿Autoriza crear la migración 012 desde el vivo como paso de reconciliación del repo?
+5. ¿Autoriza crear la migración 012 desde el vivo como paso de reconciliación del repo? (Ya creada en `5f0c281`; pendiente de su aprobación para uso en producción).
+6. ¿Dónde se hashea `session_token`? Propuesta: en el wrapper del adaptador (el valor en claro nunca llega a la base). Alternativa: enmendar la spec 0009 para permitir token en claro. Riesgo R7.
+7. ¿Autoriza `hub_022` (revocar `authenticated` sobre `session`/`account`) para aplicarse al vivo? Verificado en PG17: 100 → 92, sin efecto sobre `itsm_ticket`. Requiere aprobación explícita.
 
 ---
 
