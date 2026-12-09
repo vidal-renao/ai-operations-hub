@@ -39,7 +39,7 @@ export function MspRecordList({
           </Link>
         )}
       </header>
-      <MspNavigation tenantSlug={tenantSlug} current={kind} t={t}
+      <MspNavigation tenantSlug={tenantSlug} current={kind} t={t} canManage={canManage}
         showService={hasPermission(permissions, 'itsm.asset.manage')} />
       {records.length === 0 ? (
         <p className="text-body text-hub-slate-600 py-12">{t('empty')}</p>

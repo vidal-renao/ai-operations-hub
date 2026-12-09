@@ -49,7 +49,7 @@ export function HotelRecordList({
           </Link>
         )}
       </header>
-      <HotelNavigation tenantSlug={tenantSlug} current={kind} t={t} />
+      <HotelNavigation tenantSlug={tenantSlug} current={kind} t={t} canManage={canManage} />
       <form method="get" className="flex gap-3 mb-6 max-w-xl items-end">
         <div className="flex-1">
           <label htmlFor="hotel-search" className="block text-small mb-1">

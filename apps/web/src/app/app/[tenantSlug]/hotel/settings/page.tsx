@@ -22,7 +22,7 @@ export default async function HotelSettingsPage({ params, searchParams }: Props)
   return (
     <div className="p-6 max-w-3xl">
       <h1 className="text-h2 font-bold text-ink mb-6">{t('settings.title')}</h1>
-      <HotelNavigation tenantSlug={session.tenantSlug} current="settings" t={t} />
+      <HotelNavigation tenantSlug={session.tenantSlug} current="settings" t={t} canManage={canManage} />
       <HotelError error={(await searchParams).error} t={t} />
       <p className="text-body text-hub-slate-600 mb-5">{t('settings.help')}</p>
       {canManage ? (

@@ -22,7 +22,7 @@ export default async function MspSettingsPage({ params, searchParams }: Props) {
   return (
     <div className="p-6 max-w-3xl">
       <h1 className="text-h2 font-bold text-ink mb-6">{t('msp.settings.title')}</h1>
-      <MspNavigation tenantSlug={session.tenantSlug} current="settings" t={t}
+      <MspNavigation tenantSlug={session.tenantSlug} current="settings" t={t} canManage={canManage}
         showService={hasPermission(session.permissions, 'itsm.asset.manage')} />
       <MspError error={(await searchParams).error} t={t} />
       <p className="text-body text-hub-slate-600 mb-5">{t('msp.settings.help')}</p>

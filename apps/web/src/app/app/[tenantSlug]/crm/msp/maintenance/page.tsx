@@ -21,13 +21,14 @@ export default async function MspMaintenancePage({ params, searchParams }: Props
     getTranslations('crm'),
   ]);
   const assetNames = new Map(assets.map((asset) => [asset.id, asset.name]));
+  const canManage = hasPermission(session.permissions, 'crm.record.manage');
   const base = `/app/${session.tenantSlug}/crm/msp/maintenance`;
   return <div className="p-6 max-w-5xl">
     <header className="flex items-center justify-between gap-4 mb-6">
       <h1 className="text-h2 font-bold text-ink">{t('msp.maintenance.title')}</h1>
-      {hasPermission(session.permissions, 'crm.record.manage') && <Link href={`${base}/new`} className="rounded-md bg-primary px-4 py-2 font-semibold text-white">{t('msp.maintenance.new')}</Link>}
+      {canManage && <Link href={`${base}/new`} className="rounded-md bg-primary px-4 py-2 font-semibold text-white">{t('msp.maintenance.new')}</Link>}
     </header>
-    <MspNavigation tenantSlug={session.tenantSlug} current="maintenance" t={t} showService />
+    <MspNavigation tenantSlug={session.tenantSlug} current="maintenance" t={t} canManage={canManage} showService />
     {rows.length === 0 ? <p className="text-hub-slate-600">{t('empty')}</p> : <ul className="space-y-3">
       {rows.slice(0, CRM_PAGE_SIZE).map((item) => <li key={item.id} className="rounded-lg border border-hub-slate-200 bg-white p-4">
         <Link href={`${base}/${item.id}`} className="font-semibold text-primary hover:underline">{item.title}</Link>
