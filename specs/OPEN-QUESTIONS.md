@@ -18,8 +18,7 @@
 - **Resolved:** Phase C. CI workflow updated — `DATABASE_URL` wired as env secret.
 - URL type: **pooled (Supavisor, port 6543)** per CTO instruction (overrides original recommendation of direct URL).
 - `pnpm db:seed` runs before `pnpm verify` in CI so rls-check has tenant data for the red-team test.
-- To use: add `DATABASE_URL` secret in GitHub repo settings → Actions secrets, value =
-  `postgresql://postgres.focgfmhgfmhmcbywwsej:[PASSWORD]@aws-0-eu-west-1.pooler.supabase.com:6543/postgres`
+- Configura `DATABASE_URL` como secreto de GitHub Actions con el login runtime sometido a RLS. Las tareas privilegiadas requieren su propia conexión.
 
 ---
 
@@ -40,3 +39,11 @@
 - Opciones. A) Confirmar cada mutación. B) Aprobar previamente flujos acotados y confirmar acciones sensibles. C) Aplicar confirmación solo a funcionalidades nuevas.
 - Recomendación. B, con permisos, límites y registro de auditoría por acción definidos en una especificación de producto.
 - Estado. OPEN. La revisión técnica continúa sobre contratos aprobados existentes. La aprobación humana de producción sigue pendiente de Gate 1 y T-1054 cuando corresponda.
+
+## OQ-004 — Transición del CRM presente en Production al CRM sectorial
+
+- Contexto. El SHA de Production usa tres tablas CRM que ya existen en el Supabase compartido. Los consumidores de esa versión y del candidato esperan campos, estados, nulabilidad y reglas de borrado distintos. El catálogo se inspeccionó en solo lectura.
+- Pregunta. Qué campos y estados se preservan durante la transición y qué regla de borrado aplica al desvincular empresas y contactos en cada versión.
+- Opciones. A) Evolución aditiva compatible con ambos SHAs durante el corte, con eliminación posterior de la compatibilidad en otra ventana. B) Sustitución coordinada en una ventana que detenga las escrituras y compruebe una recuperación completa antes de reabrir el servicio.
+- Recomendación. A, con mapeo de campos y estados aprobado, comprobaciones de ambos SHAs y garantías de reversión web.
+- Estado. OPEN. Bloquea el lote compartido y la promoción.
