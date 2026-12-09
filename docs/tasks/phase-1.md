@@ -18,5 +18,6 @@ Orden por riesgo. Los estados reflejan trabajo local del 2026-11-29. Ninguna tar
 | H-12 CRM inmobiliaria | specs/0011-crm-delivery.md | Inmuebles, interesados y coincidencias, visitas, ofertas, operaciones y moneda exacta con API/UI, delta 018 y prueba PostgreSQL local. Sin comisiones ni automatismos. |
 | H-13 CRM hotel | specs/0011-crm-delivery.md | Huéspedes, habitaciones, solicitudes, reservas y cotizaciones manuales/por noche con API/UI, delta 019 y prueba PostgreSQL local de solapamiento concurrente. Sin tarifas inferidas ni automatismos. |
 | H-14 Ensayo de corte CRM | H-05, H-06 y H-10–H-13 | Supabase Auth, aislamiento, CRM y Storage comprobados localmente en navegador. DDL de referencia, ledger y restauración comprobados. Preview y gates externos pendientes. |
+| H-15 Compatibilidad aditiva de CRM compartido | OQ-004, H-10 y H-14 | Estrategia A y campos obligatorios aprobados el 2026-12-09. Pendiente implementar el mapeo de las tres tablas sobre el esquema real, fijar y ensayar reglas de borrado, probar CRUD de ambos SHAs y RLS antes de tocar Supabase compartido. |
 
 Los tres flujos sectoriales pasaron con Supabase local y datos sintéticos según specs/0011-crm-delivery.md. La comprobación en Preview remoto, los casos reales y los gates de producción siguen pendientes.

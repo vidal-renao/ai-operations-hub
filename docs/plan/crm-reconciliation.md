@@ -101,7 +101,7 @@ En un PostgreSQL 17 de ensayo, restaurar la instantánea y repetir rollback, est
 
 ## Revalidación del candidato y bloqueo del corte compartido
 
-El propietario aprobó la estrategia aditiva A de OQ-004 el 2026-12-09. El mapeo concreto de campos y estados, las reglas de borrado y las pruebas de lectura y escritura con ambos SHAs siguen pendientes. Esta decisión no desbloquea el lote remoto ni la promoción por sí sola.
+El propietario aprobó la estrategia aditiva A de OQ-004 el 2026-12-09. También confirmó exigir nombre y apellidos separados en contactos y empresa, etapa, importe y moneda explícitos en oportunidades. Las reglas de borrado, la implementación del mapeo y las pruebas de lectura y escritura con ambos SHAs siguen pendientes. Estas decisiones no desbloquean el lote remoto ni la promoción por sí solas.
 
 ### Contrato de compatibilidad que debe ensayarse
 
@@ -110,10 +110,12 @@ La comparación está basada en los esquemas Drizzle de `main/449d8a3` y de esta
 | Tabla | Production | Candidato | Condición de compatibilidad |
 | --- | --- | --- | --- |
 | `crm_account` | `industry`, `website` opcionales; sin `email` | `email` opcional; FK compuestas requieren `(id, tenant_id)` único | Añadir `email` y la unicidad compuesta sin eliminar columnas existentes; probar ambos lectores y escritores. |
-| `crm_contact` | `first_name` y `last_name` obligatorios; `job_title`; `account_id` con `SET NULL` | `name` obligatorio, `notes`; `account_id` con FK compuesta y `RESTRICT` | No imponer `RESTRICT` ni reemplazar la FK de Production sin ensayar su borrado. Definir una sincronización bidireccional de nombre que preserve apellidos; una separación automática de `name` no es segura. |
-| `crm_deal` | `account_id`, `stage`, `amount`, `currency` obligatorios; `expected_close_date` | `account_id` opcional, `notes`; no almacena etapa ni importe | Definir valores explícitos para escrituras nuevas y conservar los campos antiguos. Una oportunidad sin empresa o moneda no se puede insertar bajo el contrato vigente; no inventar empresa, moneda, etapa o importe. |
+| `crm_contact` | `first_name` y `last_name` obligatorios; `job_title`; `account_id` con `SET NULL` | `name` obligatorio, `notes`; `account_id` con FK compuesta y `RESTRICT` | Pedir y guardar nombre y apellidos por separado; mantener `name` derivado de ambos para el lector candidato. Nunca separar automáticamente `name`. Conservar `job_title`. No imponer `RESTRICT` ni reemplazar la FK de Production sin ensayar su borrado. |
+| `crm_deal` | `account_id`, `stage`, `amount`, `currency` obligatorios; `expected_close_date` | `account_id` opcional, `notes`; no almacena etapa ni importe | Pedir empresa, etapa, importe y moneda explícitos en cada alta; conservar estos campos y `expected_close_date`, y añadir `notes`. No inventar valores ni permitir altas incompletas en la versión candidata. |
 
 Pruebas de aceptación antes del lote compartido: aplicar el esquema evolutivo a una copia con las tres tablas y datos sintéticos; ejecutar CRUD y borrados de ambos SHAs contra el mismo esquema; validar RLS y FK entre tenants; comprobar que el rollback del alias web conserva legibles todas las filas creadas por cualquiera de las versiones. Repetir con al menos un registro por tabla, aunque el último inventario remoto mostrara cero filas. Si una escritura del candidato exige inventar un dato obligatorio de Production, detener ese flujo y resolver su contrato de producto antes del corte.
+
+Casos concretos del contrato aprobado: rechazar contacto sin nombre o apellidos, conservar cada campo al editar desde cualquiera de las versiones y comprobar el `name` mostrado; rechazar oportunidad sin empresa, etapa, importe o moneda; comprobar que un importe cero es explícito y no un valor inferido; editar desde ambos SHAs sin perder campos que uno de ellos desconoce. Ensayar la eliminación y desvinculación de empresa y contacto antes de fijar la regla de borrado definitiva. Las pruebas deben usar las columnas y restricciones reales del esquema compartido, no únicamente las migraciones nuevas sobre una base vacía.
 
 GitHub y el worktree coincidían al inicio en `8a0aa1a179b35ca45d15251e6a6a2827e993f30e`. El checkout original y `apps/web/env.local` se conservaron. El alias de Production de Vercel resolvió a `main/449d8a3dabef93419084eb569fbfa9792497e49e`. La Preview inicial servía el SHA de la rama y respondió 200 en login y registro. La ruta protegida redirigió a login, la API sin sesión devolvió 401 y la salud de cron devolvió 500. El error histórico de `POOLER_HOST` está registrado arriba. La inspección actual no atribuye el 500 a una causa concreta.
 
