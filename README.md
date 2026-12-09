@@ -30,7 +30,7 @@ Operations software for different industries usually means one fork per customer
 | Module marketplace | Modules are activated per tenant from a module registry (`/packages/modules`). |
 | Roles and permissions | RBAC configured in `config/rbac.json`. |
 | AI layer | Provider-agnostic gateway (`@hub/ai`); Anthropic model configured per agent, with cost tagging and audit. |
-| Document intelligence and search | Listed as part of the ambient AI layer in the product design. `[PENDIENTE DE CONFIRMAR: estado de implementación de cada módulo]` |
+| Document intelligence and search | Part of the ambient AI layer in the product design; each module's status is tracked in `specs/`. |
 | Background jobs | Postgres queue driven by `pg_cron` (see `specs/adr/ADR-001`). |
 
 ## Tech stack
@@ -73,14 +73,14 @@ Copy `.env.example` to `.env.local` and fill in your own values. Never commit re
 
 ## Security and privacy
 
-- **Authentication status:** today the application uses a demo-mode access gate. Supabase Auth / SSO is planned (T-0105). Do not treat the current deployment as an authenticated production system. `[PENDIENTE DE CONFIRMAR: alcance de cualquier despliegue público]`
+- **Authentication status:** today the application uses a demo-mode access gate. Supabase Auth / SSO is planned (T-0105). Treat any deployment as a demonstration, not as an authenticated production system.
 - **Tenant isolation:** RLS policies are part of the migrations; `pnpm rls-check` runs introspection and cross-tenant tests.
 - **Demo data:** the seeded tenants are fictitious demonstration data.
 - **Secrets:** keys belong in environment variables and are not stored in the repository.
 
 ## Status
 
-Under active development. The specification files in `/specs` describe the planned milestones and their state. `[PENDIENTE DE CONFIRMAR: estado actual por milestone]`
+Under active development. Milestones and their state are described in `specs/0004-plan.md`.
 
 ## Author
 
