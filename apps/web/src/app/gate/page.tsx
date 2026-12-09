@@ -1,3 +1,5 @@
+import { AppFooter } from '@/components/app-footer';
+
 export const dynamic = 'force-dynamic';
 
 interface GatePageProps {
@@ -12,7 +14,7 @@ export default async function GatePage({ searchParams }: GatePageProps): Promise
   const { from = '/', error } = await searchParams;
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-surface px-4">
+    <main className="relative flex min-h-screen items-center justify-center bg-surface px-4">
       <div className="w-full max-w-sm rounded-xl border border-hub-slate-200 bg-white p-8 shadow-sm">
         <h1 className="text-h2 font-bold text-hub-slate-900">AI Operations Hub</h1>
         <p className="mt-1 text-hub-slate-600">Restricted environment — enter the access key to continue.</p>
@@ -46,6 +48,7 @@ export default async function GatePage({ searchParams }: GatePageProps): Promise
           </button>
         </form>
       </div>
+      <AppFooter appName="AI Operations Hub" version={`Version ${process.env['NEXT_PUBLIC_APP_VERSION'] ?? '0.0.0'}`} copyright="© VIDAL ECOSYSTEM" className="absolute inset-x-0 bottom-0" />
     </main>
   );
 }
