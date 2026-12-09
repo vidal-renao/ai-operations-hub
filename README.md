@@ -1,73 +1,91 @@
-# AI Operations Hub
+# AI Operations Hub — Multi-tenant AI-native operations platform (Next.js, Supabase, RLS)
 
-> Multi-tenant, AI-native operations platform. One codebase, one deployment — reshaped per company by **industry template + activated modules + role/permissions**.
+![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=nextdotjs)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL%2016%20%2B%20pgvector-3ECF8E?logo=supabase&logoColor=white)
+![Drizzle](https://img.shields.io/badge/Drizzle_ORM-typed_SQL-C5F74F)
+![Vercel](https://img.shields.io/badge/Vercel-deployed-000000?logo=vercel)
 
-This repository is built using **Spec-Driven Development (SDD)**. The specification in [`/specs`](./specs) is the source of truth; code is generated and reviewed *against* the spec, never ahead of it.
+> One codebase, one deployment: each company gets its own navigation, modules, roles and AI agents from a tenant configuration, with Postgres Row-Level Security on every tenant-scoped table.
 
----
+**Resumen (ES):** Plataforma operativa multi-tenant con IA integrada. Cada empresa elige una plantilla por sector, activa módulos y define roles; el menú, los permisos y los agentes se derivan de su configuración, no de código. Aislamiento entre tenants con RLS en PostgreSQL.
 
-## Product in one paragraph
+## The problem
 
-A company signs up, picks an **industry template** (Hotel, IT/MSP, Legal, …), and the platform activates a curated set of **business modules** from the marketplace. The navigation, dashboards, permissions, and available AI agents are all derived at runtime from a **tenant configuration**, not hard-coded per industry. AI (Copilot, Search, Workflow Builder, Agent Builder, Document Intelligence) is an ambient layer available inside every module, grounded on that tenant's own data.
+Operations software for different industries usually means one fork per customer. Each fork drifts, permissions get hard-coded, and AI features end up as separate pages that do not know the customer's data.
 
-## Core principles (non-negotiable)
+## The approach
 
-1. **Configuration over customization** — every tenant difference is a config flag or DB row, never a code fork.
-2. **Multi-tenant isolation by default** — Postgres Row-Level Security (RLS) on every tenant-scoped table. No query may cross a tenant boundary.
-3. **AI is an ambient layer** — Copilot reachable everywhere; never a standalone "AI page".
-4. **The menu is a function**, not a file — `menu = f(industry, activeModules, role, permissions)`.
-5. **Trust surfaces are first-class** — audit logs, RBAC, AI grounding indicators are product features, not afterthoughts.
+- **Configuration over customization:** every difference between tenants is a configuration flag or a database row, never a code branch.
+- **Multi-tenant isolation by default:** RLS on every tenant-scoped table; the design goal is that no query crosses a tenant boundary.
+- **Menu as a function:** `menu = f(industry, activeModules, role, permissions)`.
+- **AI as an ambient layer:** assistant features are available inside every module and grounded on that tenant's data.
+- **Trust surfaces:** audit logs, RBAC and AI grounding indicators are part of the product design.
 
-## Tech stack (decided — see `specs/0002-architecture.md`)
+## Features (as documented in the repository)
 
-| Layer | Choice | Why |
-|---|---|---|
-| Framework | Next.js 15 (App Router) + TypeScript (strict) | SSR + RSC, one repo for API + UI |
-| DB | Supabase **PostgreSQL 16 + `pgvector`** | Relational + RLS multi-tenancy + embeddings in one engine |
-| ORM | Drizzle ORM | Typed SQL, migration-first, RLS-friendly |
-| API | tRPC (internal) + REST/OpenAPI (external, planned) | Typed internal calls, standard external contract |
-| Auth | Demo-mode access gate today; **Supabase Auth / SSO planned (T-0105)** | Ships protected before SSO lands |
-| UI | Tailwind + design tokens (`/design`) | One token system, light/dark aware |
-| Jobs | **Postgres queue + `pg_cron`** (see `specs/adr/ADR-001`) | No extra infra; the DB is the queue, cron drives a serverless runner |
-| AI | Provider-agnostic gateway (`@hub/ai`) — Anthropic (`claude-haiku-4-5`) | Swap models per agent; cost-tagged + audited |
-| Infra | **Vercel** (web) + **Supabase** (DB/auth/storage) + GitHub Actions | Serverless, auto-deploy, `pnpm verify` in CI |
+| Area | Description |
+|---|---|
+| Industry templates | Initial templates for hotel, IT/MSP and legal operations; demo tenants seeded by `pnpm db:seed`. |
+| Module marketplace | Modules are activated per tenant from a module registry (`/packages/modules`). |
+| Roles and permissions | RBAC configured in `config/rbac.json`. |
+| AI layer | Provider-agnostic gateway (`@hub/ai`); Anthropic model configured per agent, with cost tagging and audit. |
+| Document intelligence and search | Part of the ambient AI layer in the product design; each module's status is tracked in `specs/`. |
+| Background jobs | Postgres queue driven by `pg_cron` (see `specs/adr/ADR-001`). |
 
-## Repository layout
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 15 (App Router), React, TypeScript strict |
+| Database | Supabase PostgreSQL 16 with `pgvector` |
+| ORM and migrations | Drizzle ORM |
+| API | tRPC (internal); REST/OpenAPI for external use is planned |
+| UI | Tailwind CSS and design tokens (`/design`) |
+| Infrastructure | Vercel (web), Supabase (database, storage), GitHub Actions |
+
+## Architecture
 
 ```
-/specs           → SDD specifications (source of truth)
-/design          → design tokens + component contracts (from the design doc)
-/apps/web        → Next.js app (UI + tRPC + REST)
-/packages/db     → Drizzle schema, migrations, RLS policies
-/packages/ai     → AI gateway, embeddings, agent runtime
-/packages/modules→ module registry + per-module manifests
-/packages/ui     → shared component library
-/config          → module.registry.json, industry.templates.json, rbac.json
-CLAUDE.md        → instructions for Claude Code
-AGENTS.md        → instructions for Codex / other agents
+/specs           SDD specifications (source of truth)
+/design          design tokens and component contracts
+/apps/web        Next.js app (UI, tRPC, REST)
+/packages/db     Drizzle schema, migrations, RLS policies
+/packages/ai     AI gateway, embeddings, agent runtime
+/packages/modules module registry and per-module manifests
+/packages/ui     shared component library
+/config          module.registry.json, industry.templates.json, rbac.json
 ```
 
-## Getting started (for the coding agent)
+The project follows Spec-Driven Development: a milestone starts only when its specification is no longer marked `DRAFT`.
 
-1. Read `CLAUDE.md` (or `AGENTS.md`) fully.
-2. Read `specs/0000-overview.md` → `0001-spec.md` → `0002-architecture.md` → `0003-data-model.md`.
-3. Work the plan in `specs/0004-plan.md` **milestone by milestone**.
-4. Pick tasks from `specs/0005-tasks.md`, implement, run `pnpm verify`, check off the task.
-5. Never start a milestone whose spec section is still marked `DRAFT`.
-
-## Commands
+## Getting started
 
 ```bash
 pnpm install
-pnpm db:seed        # seed 3 demo tenants (grand-vista-hotel, novatech-msp, lex-partners-legal) — needs DATABASE_URL
-pnpm dev            # next dev
-pnpm verify         # typecheck + lint + test + rls-check  (must pass before any commit)
-pnpm rls-check      # RLS introspection + cross-tenant red-team
+pnpm db:seed        # seeds three demo tenants; requires DATABASE_URL
+pnpm dev
+pnpm verify         # typecheck, lint, tests and RLS check
+pnpm rls-check      # RLS introspection and cross-tenant tests
 ```
 
-> Migrations are applied to the shared Supabase project (schema `hub`) via the Supabase MCP /
-> SQL editor, not a local Postgres. See `AGENTS.md` → "Database layout".
+Copy `.env.example` to `.env.local` and fill in your own values. Never commit real values.
+
+## Security and privacy
+
+- **Authentication status:** today the application uses a demo-mode access gate. Supabase Auth / SSO is planned (T-0105). Treat any deployment as a demonstration, not as an authenticated production system.
+- **Tenant isolation:** RLS policies are part of the migrations; `pnpm rls-check` runs introspection and cross-tenant tests.
+- **Demo data:** the seeded tenants are fictitious demonstration data.
+- **Secrets:** keys belong in environment variables and are not stored in the repository.
+
+## Status
+
+Under active development. Milestones and their state are described in `specs/0004-plan.md`.
+
+## Author
+
+Built by **Vidal Reñao Lopelo** · [Portfolio](https://vidal-pro-portfolio.vercel.app/en) · [LinkedIn](https://www.linkedin.com/in/vidalrenao/)
 
 ## License
 
-Proprietary. © AI Operations Hub.
+© VIDAL ECOSYSTEM. All rights reserved.
