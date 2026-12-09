@@ -1,5 +1,9 @@
 # Estado vigente de AI Operations Hub
 
+## Decisión de compatibilidad CRM del 2026-12-09
+
+El propietario aprobó OQ-004, opción A: evolución aditiva que permita operar durante el corte al CRM de Production y al CRM sectorial. El inventario de diferencias de `crm_account`, `crm_contact` y `crm_deal`, y las pruebas exigidas para ambos SHAs, constan en `docs/plan/crm-reconciliation.md`. Siguen sin acordarse la correspondencia de nombres y apellidos, los campos obligatorios de oportunidades y las reglas de borrado. No se ha aplicado SQL remoto ni promovido Production; Gate 0, Gate 1 y T-1054 siguen abiertos.
+
 ## Validación gratuita y preparación de corte CRM
 
 `feat/crm-cutover-rehearsal` parte de `02c72fb`. El cambio `5bd95cf` integra el baseline Pg17, los grants runtime y los lotes separados con ledger SHA-256. `2c1946f` hace dinámicas las rutas de inicio y conserva el origen de las cookies PKCE mediante `APP_URL`. El ensayo local reprodujo instalación congelada, build, preflight de 38 tablas declaradas, RLS con login dedicado y `pnpm verify` con 847 pruebas correctas y una omitida.

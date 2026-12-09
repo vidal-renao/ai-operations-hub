@@ -101,6 +101,20 @@ En un PostgreSQL 17 de ensayo, restaurar la instantánea y repetir rollback, est
 
 ## Revalidación del candidato y bloqueo del corte compartido
 
+El propietario aprobó la estrategia aditiva A de OQ-004 el 2026-12-09. El mapeo concreto de campos y estados, las reglas de borrado y las pruebas de lectura y escritura con ambos SHAs siguen pendientes. Esta decisión no desbloquea el lote remoto ni la promoción por sí sola.
+
+### Contrato de compatibilidad que debe ensayarse
+
+La comparación está basada en los esquemas Drizzle de `main/449d8a3` y de esta rama. Es un inventario de diferencias, no una autorización para inferir valores comerciales ni para alterar filas existentes.
+
+| Tabla | Production | Candidato | Condición de compatibilidad |
+| --- | --- | --- | --- |
+| `crm_account` | `industry`, `website` opcionales; sin `email` | `email` opcional; FK compuestas requieren `(id, tenant_id)` único | Añadir `email` y la unicidad compuesta sin eliminar columnas existentes; probar ambos lectores y escritores. |
+| `crm_contact` | `first_name` y `last_name` obligatorios; `job_title`; `account_id` con `SET NULL` | `name` obligatorio, `notes`; `account_id` con FK compuesta y `RESTRICT` | No imponer `RESTRICT` ni reemplazar la FK de Production sin ensayar su borrado. Definir una sincronización bidireccional de nombre que preserve apellidos; una separación automática de `name` no es segura. |
+| `crm_deal` | `account_id`, `stage`, `amount`, `currency` obligatorios; `expected_close_date` | `account_id` opcional, `notes`; no almacena etapa ni importe | Definir valores explícitos para escrituras nuevas y conservar los campos antiguos. Una oportunidad sin empresa o moneda no se puede insertar bajo el contrato vigente; no inventar empresa, moneda, etapa o importe. |
+
+Pruebas de aceptación antes del lote compartido: aplicar el esquema evolutivo a una copia con las tres tablas y datos sintéticos; ejecutar CRUD y borrados de ambos SHAs contra el mismo esquema; validar RLS y FK entre tenants; comprobar que el rollback del alias web conserva legibles todas las filas creadas por cualquiera de las versiones. Repetir con al menos un registro por tabla, aunque el último inventario remoto mostrara cero filas. Si una escritura del candidato exige inventar un dato obligatorio de Production, detener ese flujo y resolver su contrato de producto antes del corte.
+
 GitHub y el worktree coincidían al inicio en `8a0aa1a179b35ca45d15251e6a6a2827e993f30e`. El checkout original y `apps/web/env.local` se conservaron. El alias de Production de Vercel resolvió a `main/449d8a3dabef93419084eb569fbfa9792497e49e`. La Preview inicial servía el SHA de la rama y respondió 200 en login y registro. La ruta protegida redirigió a login, la API sin sesión devolvió 401 y la salud de cron devolvió 500. El error histórico de `POOLER_HOST` está registrado arriba. La inspección actual no atribuye el 500 a una causa concreta.
 
 El MCP autenticado confirmó el proyecto compartido en PostgreSQL 17.6 y leyó el esquema en transacciones de solo lectura. Hay 25 tablas, 237 columnas, 76 constraints, 75 índices incluyendo los que respaldan constraints y 25 políticas. Las 25 tablas tienen ENABLE RLS y 22 tienen FORCE. La copia revisada tiene 22 tablas. Las entradas remotas `hub_020_crm_schema`, `hub_021_revoke_anon_organization_select` y `hub_022_revoke_authenticated_session_account` son posteriores a esa copia y corresponden a cambios distintos de los SQL locales con esos prefijos.

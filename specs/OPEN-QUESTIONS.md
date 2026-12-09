@@ -46,4 +46,5 @@
 - Pregunta. Qué campos y estados se preservan durante la transición y qué regla de borrado aplica al desvincular empresas y contactos en cada versión.
 - Opciones. A) Evolución aditiva compatible con ambos SHAs durante el corte, con eliminación posterior de la compatibilidad en otra ventana. B) Sustitución coordinada en una ventana que detenga las escrituras y compruebe una recuperación completa antes de reabrir el servicio.
 - Recomendación. A, con mapeo de campos y estados aprobado, comprobaciones de ambos SHAs y garantías de reversión web.
-- Estado. OPEN. Bloquea el lote compartido y la promoción.
+- Decisión del propietario (2026-12-09). A: evolución aditiva compatible con el SHA actual de Production y el CRM sectorial durante el corte; retirar compatibilidad solo en otra ventana. Esta aprobación autoriza preparar el mapeo y ensayar ambos contratos, no presupone que ya estén resueltos los campos, estados ni la regla de borrado.
+- Estado. ESTRATEGIA APROBADA; mapeo y pruebas de ambos SHAs pendientes. El lote compartido y la promoción siguen bloqueados hasta demostrar compatibilidad, backup recuperable, conexiones verificadas y gates.
