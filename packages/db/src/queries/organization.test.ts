@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { toggleOrganizationModule } from './organization.js';
+import { getOrganizationBySlug, toggleOrganizationModule, updateOrganizationModules } from './organization.js';
 
 const mocks = vi.hoisted(() => ({
   withTenant: vi.fn(),
   getDb: vi.fn(),
+  getServiceDb: vi.fn(),
+  lookup: vi.fn(),
   audit: vi.fn(),
   lock: vi.fn(),
   selectRows: vi.fn(),
@@ -11,7 +13,9 @@ const mocks = vi.hoisted(() => ({
   set: vi.fn(),
   where: vi.fn(),
 }));
-vi.mock('../client.js', () => ({ withTenant: mocks.withTenant, getDb: mocks.getDb }));
+vi.mock('../client.js', () => ({
+  withTenant: mocks.withTenant, getDb: mocks.getDb, getServiceDb: mocks.getServiceDb,
+}));
 vi.mock('../audit.js', () => ({ audit: mocks.audit }));
 
 const selection = {
@@ -41,6 +45,23 @@ const dependencies = [
   { id: 'msp_crm', dependsOn: ['itsm', 'crm'] }, { id: 'real_estate', dependsOn: ['crm'] },
 ];
 const input = { tenantId: 'tenant-id', moduleId: 'crm', activate: true, actorId: 'user-id', moduleDependencies: dependencies };
+
+it('resolves the slug with the service connection before the runtime tenant context is available', async () => {
+  const row = { id: 'tenant-id', slug: 'sample' };
+  mocks.lookup.mockResolvedValue([row]);
+  mocks.getServiceDb.mockReturnValue({ select: () => ({ from: () => ({ where: mocks.lookup }) }) });
+
+  await expect(getOrganizationBySlug('sample')).resolves.toEqual(row);
+  expect(mocks.getDb).not.toHaveBeenCalled();
+  expect(mocks.lookup).toHaveBeenCalledOnce();
+});
+
+it('scopes a module update to the organization ID within a runtime transaction', async () => {
+  await updateOrganizationModules('tenant-id', ['crm']);
+  expect(mocks.withTenant).toHaveBeenCalledWith('tenant-id', expect.any(Function));
+  expect(mocks.set).toHaveBeenCalledWith(expect.objectContaining({ activeModules: ['crm'] }));
+  expect(mocks.getDb).not.toHaveBeenCalled();
+});
 
 describe('toggleOrganizationModule — atomic update and audit', () => {
   it('locks the organization and writes the update and audit inside the tenant transaction', async () => {

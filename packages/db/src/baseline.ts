@@ -18,7 +18,9 @@ interface BaselineColumn {
 }
 
 function normalizedType(type: string | null): string | null {
-  return type?.replace(/^(?:"[^"]+"|[a-z_][a-z_0-9]*)\.(vector\(\d+\))$/i, '$1') ?? null;
+  return type
+    ?.replace(/^(?:"[^"]+"|[a-z_][a-z_0-9]*)\.(vector\(\d+\))$/i, '$1')
+    .replace(/^numeric\((\d+),\s*(-?\d+)\)$/i, 'numeric($1,$2)') ?? null;
 }
 
 /** Inventory the current hub table contract using a read-only service transaction. */
@@ -65,8 +67,9 @@ export async function inspectDatabaseBaseline(): Promise<BaselineReport> {
         issues.push(`${path} is missing`);
         continue;
       }
-      if (normalizedType(found.data_type) !== normalizedType(column.getSQLType())) {
-        issues.push(`${path} has type ${found.data_type}, expected ${column.getSQLType()}`);
+      const expectedType = column.getSQLType();
+      if (normalizedType(found.data_type) !== normalizedType(expectedType)) {
+        issues.push(`${path} has type ${found.data_type}, expected ${expectedType}`);
       }
       if (column.notNull && found.not_null !== true) issues.push(`${path} is missing NOT NULL`);
       if (!column.notNull && found.not_null === true) issues.push(`${path} must allow NULL`);

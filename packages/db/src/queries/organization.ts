@@ -1,21 +1,23 @@
 import { eq } from 'drizzle-orm';
-import { getDb, withTenant } from '../client.js';
+import { getServiceDb, withTenant } from '../client.js';
 import { audit } from '../audit.js';
 import { organization } from '../schema/organization.js';
 import type { Organization } from '../schema/organization.js';
 
 export async function getOrganizationBySlug(slug: string): Promise<Organization | null> {
-  const db = getDb();
+  // Resolve an authorized slug before the caller can open a tenant transaction.
+  const db = getServiceDb();
   const rows = await db.select().from(organization).where(eq(organization.slug, slug));
   return rows[0] ?? null;
 }
 
 export async function updateOrganizationModules(id: string, activeModules: string[]): Promise<void> {
-  const db = getDb();
-  await db
-    .update(organization)
-    .set({ activeModules, updatedAt: new Date() })
-    .where(eq(organization.id, id));
+  await withTenant(id, async (db) => {
+    await db
+      .update(organization)
+      .set({ activeModules, updatedAt: new Date() })
+      .where(eq(organization.id, id));
+  });
 }
 
 export interface ToggleOrganizationModuleInput {

@@ -10,6 +10,7 @@ dist/
 # Environment — never commit real values
 .env*
 !.env.example
+/apps/web/env.local
 
 # Misc
 .DS_Store

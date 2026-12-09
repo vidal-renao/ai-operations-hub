@@ -96,6 +96,16 @@ describe('current hub baseline structural preflight', () => {
     expect(report.issues).toContain(`hub.embedding.embedding has type extensions.vector(768), expected ${schema.embedding.embedding.getSQLType()}`);
   });
 
+  it('compares PostgreSQL numeric precision and scale independently of formatting', async () => {
+    const column = columns.find((item) => item.table_name === 'msp_quote_line' && item.column_name === 'quantity')!;
+    column.data_type = 'numeric(18,4)';
+    await expect(inspectDatabaseBaseline()).resolves.toMatchObject({ issues: [] });
+
+    column.data_type = 'numeric(18,3)';
+    const report = await inspectDatabaseBaseline();
+    expect(report.issues).toContain('hub.msp_quote_line.quantity has type numeric(18,3), expected numeric(18, 4)');
+  });
+
   it('accepts unrelated additional hub columns and tables for inspection without modifying them', async () => {
     columns.push({ table_name: 'existing_custom_table', column_name: 'id', data_type: 'uuid', not_null: true, rls_enabled: true, rls_forced: true });
     await expect(inspectDatabaseBaseline()).resolves.toMatchObject({ issues: [] });
