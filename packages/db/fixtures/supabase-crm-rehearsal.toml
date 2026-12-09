@@ -1,0 +1,28 @@
+project_id = "hub-crm-cutover-lab"
+[api]
+enabled = true
+port = 55621
+schemas = ["public", "graphql_public"]
+[db]
+port = 55622
+shadow_port = 55620
+major_version = 17
+[db.seed]
+enabled = false
+[studio]
+enabled = false
+[inbucket]
+enabled = true
+port = 55624
+[storage]
+enabled = true
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:3360"
+additional_redirect_urls = ["http://127.0.0.1:3360/auth/callback"]
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+max_frequency = "1s"
+[analytics]
+enabled = false
