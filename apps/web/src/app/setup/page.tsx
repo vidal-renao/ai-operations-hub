@@ -4,6 +4,8 @@ import { createSupabaseServerClient, isSupabaseConfigured } from '@/lib/supabase
 import { getTranslations } from '@/lib/i18n';
 import { setupCompanyAction } from '../auth/actions';
 
+export const dynamic = 'force-dynamic';
+
 export default async function SetupPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   if (!isSupabaseConfigured()) redirect('/login?error=configuration');
   const supabase = await createSupabaseServerClient();
