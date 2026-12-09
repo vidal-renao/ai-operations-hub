@@ -1,0 +1,166 @@
+'use server';
+
+import { TRPCError } from '@trpc/server';
+import { hotelDateIsValid } from '@hub/db';
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { z } from 'zod';
+import { getHotelCaller } from './data';
+import { amountToMinor } from '../crm/msp/money-input';
+
+const Id = z.union([z.literal(''), z.string().uuid()]);
+const OptionalId = Id.transform((value) => value || null);
+const OptionalText = z.string().transform((value) => value || null);
+const CalendarDate = z
+  .union([z.literal(''), z.string().refine(hotelDateIsValid)])
+  .transform((value) => value || null);
+const Status = z.enum(['request', 'pending', 'confirmed', 'cancelled']);
+
+function errorReason(error: unknown): string {
+  if (
+    error instanceof z.ZodError ||
+    error instanceof RangeError ||
+    (error instanceof TRPCError && error.code === 'BAD_REQUEST')
+  )
+    return 'invalid';
+  if (error instanceof TRPCError && error.code === 'CONFLICT') return 'conflict';
+  return 'save_failed';
+}
+
+async function saveHotelRecord(
+  kind: 'guests' | 'rooms' | 'reservations',
+  formData: FormData,
+): Promise<void> {
+  const tenantSlug = z.string().min(1).parse(formData.get('tenantSlug'));
+  const { session, caller } = await getHotelCaller(tenantSlug, 'crm.record.manage');
+  const base = `/app/${session.tenantSlug}/hotel/${kind}`;
+  const currentId = Id.safeParse(formData.get('id'));
+  const back = currentId.success && currentId.data ? currentId.data : 'new';
+  let savedId: string;
+  try {
+    const id = Id.parse(formData.get('id'));
+    if (kind === 'guests') {
+      const input = {
+        tenantSlug: session.tenantSlug,
+        contactId: z.string().uuid().parse(formData.get('contactId')),
+        preferences: OptionalText.parse(formData.get('preferences')),
+      };
+      const saved = id
+        ? await caller.guests.update({ ...input, id })
+        : await caller.guests.create(input);
+      savedId = saved.id;
+    } else if (kind === 'rooms') {
+      const input = {
+        tenantSlug: session.tenantSlug,
+        label: z.string().trim().min(1).parse(formData.get('label')),
+        roomType: z.string().trim().min(1).parse(formData.get('roomType')),
+        notes: OptionalText.parse(formData.get('notes')),
+      };
+      const saved = id
+        ? await caller.rooms.update({ ...input, id })
+        : await caller.rooms.create(input);
+      savedId = saved.id;
+    } else {
+      const input = {
+        tenantSlug: session.tenantSlug,
+        title: z.string().trim().min(1).parse(formData.get('title')),
+        guestId: z.string().uuid().parse(formData.get('guestId')),
+        status: Status.parse(formData.get('status')),
+        companyAccountId: OptionalId.parse(formData.get('companyAccountId')),
+        agencyAccountId: OptionalId.parse(formData.get('agencyAccountId')),
+        roomId: OptionalId.parse(formData.get('roomId')),
+        requestedRoomType: OptionalText.parse(formData.get('requestedRoomType')),
+        checkIn: CalendarDate.parse(formData.get('checkIn')),
+        checkOut: CalendarDate.parse(formData.get('checkOut')),
+        preferences: OptionalText.parse(formData.get('preferences')),
+        quoteNotes: OptionalText.parse(formData.get('quoteNotes')),
+        notes: OptionalText.parse(formData.get('notes')),
+      };
+      const saved = id
+        ? await caller.reservations.update({ ...input, id })
+        : await caller.reservations.create(input);
+      savedId = saved.id;
+    }
+  } catch (error) {
+    redirect(`${base}/${back}?error=${errorReason(error)}`);
+  }
+  revalidatePath(base);
+  redirect(`${base}/${savedId}`);
+}
+
+export async function saveGuestAction(formData: FormData): Promise<void> {
+  await saveHotelRecord('guests', formData);
+}
+export async function saveRoomAction(formData: FormData): Promise<void> {
+  await saveHotelRecord('rooms', formData);
+}
+export async function saveReservationAction(formData: FormData): Promise<void> {
+  await saveHotelRecord('reservations', formData);
+}
+
+export async function setHotelSettingsAction(formData: FormData): Promise<void> {
+  const tenantSlug = z.string().min(1).parse(formData.get('tenantSlug'));
+  const { session, caller } = await getHotelCaller(tenantSlug, 'crm.record.manage');
+  const base = `/app/${session.tenantSlug}/hotel/settings`;
+  try {
+    const policy = z.enum(['yes', 'no']).parse(formData.get('pendingBlocksRoom'));
+    const currency = z
+      .union([
+        z.literal(''),
+        z
+          .string()
+          .trim()
+          .toUpperCase()
+          .regex(/^[A-Z]{3}$/),
+      ])
+      .parse(formData.get('currency'));
+    await caller.settings.set({
+      tenantSlug: session.tenantSlug,
+      pendingBlocksRoom: policy === 'yes',
+      currency: currency || null,
+    });
+  } catch (error) {
+    redirect(`${base}?error=${errorReason(error)}`);
+  }
+  revalidatePath(`/app/${session.tenantSlug}/hotel`);
+  redirect(base);
+}
+
+export async function saveHotelQuoteAction(formData: FormData): Promise<void> {
+  const tenantSlug = z.string().min(1).parse(formData.get('tenantSlug'));
+  const { session, caller } = await getHotelCaller(tenantSlug, 'crm.record.manage');
+  const id = z.string().uuid().parse(formData.get('id'));
+  const base = `/app/${session.tenantSlug}/hotel/reservations/${id}`;
+  try {
+    const currency = z
+      .string()
+      .regex(/^[A-Z]{3}$/)
+      .parse(formData.get('currency'));
+    const pricingMode = z.enum(['manual', 'nightly']).parse(formData.get('pricingMode'));
+    const amounts =
+      pricingMode === 'manual'
+        ? {
+            manualTotalMinor: amountToMinor(
+              z.string().parse(formData.get('manualAmount')),
+              currency,
+            ),
+          }
+        : {
+            nightlyRateMinor: amountToMinor(
+              z.string().parse(formData.get('nightlyRate')),
+              currency,
+            ),
+          };
+    await caller.reservations.quote({
+      tenantSlug: session.tenantSlug,
+      id,
+      pricingMode,
+      expectedCurrency: currency,
+      ...amounts,
+    });
+  } catch (error) {
+    redirect(`${base}?error=${errorReason(error)}`);
+  }
+  revalidatePath(base);
+  redirect(base);
+}

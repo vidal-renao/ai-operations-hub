@@ -15,8 +15,8 @@ export const dynamic = 'force-dynamic';
 export default async function UsersAndRolesPage({ params }: Props): Promise<React.ReactElement> {
   const { tenantSlug } = await params;
   const { t } = await getPlatformText();
-  const session = getSession({ tenantSlug });
-  if (!hasPermission(session.permissions, 'platform.users.manage')) {
+  const session = await getSession({ tenantSlug });
+  if (!hasPermission(session?.permissions ?? [], 'platform.users.manage')) {
     return <NoAccess title={t('common.no_access')} body={t('users.forbidden')} />;
   }
 

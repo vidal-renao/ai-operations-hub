@@ -24,13 +24,44 @@ export function newTraceId(): string {
   return globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2, 14);
 }
 
-/** Serializes an unknown error to a bounded, log-safe object (message + stack, no PII). */
-function serializeErr(err: unknown): Record<string, unknown> | undefined {
+const ERROR_NAMES = new Set([
+  'Error', 'TypeError', 'RangeError', 'ReferenceError', 'SyntaxError', 'URIError',
+  'EvalError', 'AggregateError', 'AbortError', 'TimeoutError', 'TRPCError',
+  'PostgresError', 'ZodError', 'StorageConfigError', 'StorageHttpError',
+  'EmbedTimeoutError', 'EmbedHttpError', 'LlmTimeoutError', 'LlmCircuitOpenError',
+]);
+
+const ERROR_CODES = new Set([
+  'PARSE_ERROR', 'BAD_REQUEST', 'INTERNAL_SERVER_ERROR', 'NOT_IMPLEMENTED',
+  'BAD_GATEWAY', 'SERVICE_UNAVAILABLE', 'GATEWAY_TIMEOUT', 'UNAUTHORIZED',
+  'FORBIDDEN', 'NOT_FOUND', 'METHOD_NOT_SUPPORTED', 'TIMEOUT', 'CONFLICT',
+  'PRECONDITION_FAILED', 'PAYLOAD_TOO_LARGE', 'UNPROCESSABLE_CONTENT',
+  'TOO_MANY_REQUESTS', 'CLIENT_CLOSED_REQUEST',
+  'ECONNREFUSED', 'ECONNRESET', 'ENOTFOUND', 'ETIMEDOUT', 'EPIPE',
+]);
+
+/** Keep bounded diagnostic categories. Provider messages, SQL and stacks may contain secrets. */
+export function serializeErrorMetadata(err: unknown): Record<string, unknown> | undefined {
   if (err === undefined || err === null) return undefined;
-  if (err instanceof Error) {
-    return { name: err.name, message: err.message, stack: err.stack };
+  try {
+    if (!(err instanceof Error)) return { name: 'NonError', type: typeof err };
+    const name = err.name;
+    const metadata: Record<string, unknown> = { name: ERROR_NAMES.has(name) ? name : 'Error' };
+    const diagnostic = err as Error & { code?: unknown; status?: unknown };
+    const code = diagnostic.code;
+    // SQLSTATE is a five-character diagnostic code, beginning with a numeric class.
+    if (typeof code === 'string' && (ERROR_CODES.has(code) || /^[0-9]{2}[0-9A-Z]{3}$/.test(code))) {
+      metadata['code'] = code;
+    }
+    const status = diagnostic.status;
+    if (typeof status === 'number' && Number.isInteger(status) && status >= 400 && status <= 599) {
+      metadata['status'] = status;
+    }
+    return metadata;
+  } catch {
+    // Logging must still work for thrown objects with unreadable diagnostic properties.
+    return { name: 'UnknownError' };
   }
-  return { message: String(err) };
 }
 
 export function log(level: LogLevel, msg: string, fields: LogFields = {}): void {
@@ -41,7 +72,7 @@ export function log(level: LogLevel, msg: string, fields: LogFields = {}): void 
     src: 'web',
     msg,
     ...rest,
-    ...(err !== undefined ? { err: serializeErr(err) } : {}),
+    ...(err !== undefined ? { err: serializeErrorMetadata(err) } : {}),
   });
   if (level === 'error') console.error(line);
   else if (level === 'warn') console.warn(line);

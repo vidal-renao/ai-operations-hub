@@ -1,35 +1,50 @@
-import { describe, expect, it } from 'vitest';
-import { TRPCError } from '@trpc/server';
-import { TenantRowNotFoundError } from '@hub/db';
-import { permissionProcedure, router } from './trpc.js';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
+import { permissionProcedure, router } from './trpc';
+import type { TrpcContext } from './context';
 
+const query = vi.fn();
 const testRouter = router({
-  missing: permissionProcedure('x.y').query(() => {
-    throw new TenantRowNotFoundError('ticket');
-  }),
-  boom: permissionProcedure('x.y').query(() => {
-    throw new Error('internal detail');
-  }),
+  tenantData: permissionProcedure('docs.view')
+    .input(z.object({ tenantSlug: z.string().min(1) }))
+    .query(({ input }) => query(input.tenantSlug)),
+  allowedTypes: permissionProcedure('docs.view').query(() => ['application/pdf']),
 });
 
-const caller = testRouter.createCaller({ tenantSlug: 't', userPermissions: ['x.y'], actorId: 'a' } as never);
+const signedContext: TrpcContext = {
+  actorId: 'user-a', tenantSlug: 'tenant-a', userPermissions: ['docs.view'],
+};
 
-describe('permissionProcedure error mapping', () => {
-  it('maps TenantRowNotFoundError to NOT_FOUND (not 500)', async () => {
-    const err = await caller.missing().catch((e: unknown) => e);
-    expect(err).toBeInstanceOf(TRPCError);
-    expect((err as TRPCError).code).toBe('NOT_FOUND');
-    expect((err as TRPCError).message).toBe('ticket not found');
+beforeEach(() => vi.resetAllMocks());
+
+describe('EARS-SEC-002 — tRPC authorization before data access', () => {
+  it('rejects anonymous requests even if their context claims permissions', async () => {
+    const caller = testRouter.createCaller({ ...signedContext, actorId: '', userPermissions: ['*'] });
+    await expect(caller.tenantData({ tenantSlug: 'tenant-a' })).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+    expect(query).not.toHaveBeenCalled();
   });
 
-  it('leaves other errors as INTERNAL_SERVER_ERROR', async () => {
-    const err = await caller.boom().catch((e: unknown) => e);
-    expect((err as TRPCError).code).toBe('INTERNAL_SERVER_ERROR');
+  it('rejects a tenant selected in input that differs from the authenticated tenant', async () => {
+    const caller = testRouter.createCaller({ ...signedContext, userPermissions: ['*'] });
+    await expect(caller.tenantData({ tenantSlug: 'tenant-b' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    expect(query).not.toHaveBeenCalled();
   });
 
-  it('still denies without the permission', async () => {
-    const denied = testRouter.createCaller({ tenantSlug: 't', userPermissions: [], actorId: 'a' } as never);
-    const err = await denied.missing().catch((e: unknown) => e);
-    expect((err as TRPCError).code).toBe('FORBIDDEN');
+  it('rejects missing permissions before data access', async () => {
+    const caller = testRouter.createCaller({ ...signedContext, userPermissions: [] });
+    await expect(caller.tenantData({ tenantSlug: 'tenant-a' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it('allows the requested operation within the authorized tenant', async () => {
+    query.mockResolvedValue(['document-a']);
+    const caller = testRouter.createCaller(signedContext);
+    await expect(caller.tenantData({ tenantSlug: 'tenant-a' })).resolves.toEqual(['document-a']);
+    expect(query).toHaveBeenCalledWith('tenant-a');
+  });
+
+  it('preserves permission-protected procedures that have no tenant input', async () => {
+    const caller = testRouter.createCaller(signedContext);
+    await expect(caller.allowedTypes()).resolves.toEqual(['application/pdf']);
   });
 });

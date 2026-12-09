@@ -1,3 +1,4 @@
+import { requireTenantAccess } from '@/app/app/[tenantSlug]/authorize';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { hasPermission } from '@hub/core';
@@ -20,10 +21,11 @@ function money(usd: number, locale: string): string {
 
 export default async function DashboardPage({ params }: DashboardPageProps): Promise<React.ReactElement> {
   const { tenantSlug } = await params;
+  await requireTenantAccess(tenantSlug, 'platform.dashboard.view');
   const org = await getOrganizationBySlug(tenantSlug);
   if (!org) notFound();
   const { t, messages, locale } = await getPlatformText();
-  if (!hasPermission(getSession({ tenantSlug }).permissions, 'platform.dashboard.view')) {
+  if (!hasPermission((await getSession({ tenantSlug }))?.permissions ?? [], 'platform.dashboard.view')) {
     return <NoAccess title={t('common.no_access')} body={t('dashboard.forbidden')} />;
   }
 

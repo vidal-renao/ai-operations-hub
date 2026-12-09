@@ -1,3 +1,4 @@
+import { requireTenantAccess } from '@/app/app/[tenantSlug]/authorize';
 import { notFound } from 'next/navigation';
 import { getOrganizationBySlug } from '@hub/db';
 import { getTranslations } from '@/lib/i18n';
@@ -10,6 +11,7 @@ interface Props {
 
 export default async function NewTicketPage({ params }: Props) {
   const { tenantSlug } = await params;
+  await requireTenantAccess(tenantSlug, 'itsm.ticket.create');
   const [t, org] = await Promise.all([
     getTranslations('itsm.tickets'),
     getOrganizationBySlug(tenantSlug),

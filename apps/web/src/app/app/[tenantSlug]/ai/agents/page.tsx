@@ -1,3 +1,4 @@
+import { requireTenantAccess } from '@/app/app/[tenantSlug]/authorize';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getOrganizationBySlug, withTenant, listAgents } from '@hub/db';
@@ -15,6 +16,7 @@ const STATUS_STYLES: Record<string, string> = {
 
 export default async function AgentsPage({ params }: Props): Promise<React.ReactElement> {
   const { tenantSlug } = await params;
+  await requireTenantAccess(tenantSlug, 'ai.agents.manage');
   const [t, org] = await Promise.all([
     getTranslations('agents'),
     getOrganizationBySlug(tenantSlug),

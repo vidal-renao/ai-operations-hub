@@ -1,4 +1,5 @@
-import { text, uuid, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { text, uuid, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { hubSchema } from './organization.js';
 
 export const user = hubSchema.table('user', {
@@ -15,7 +16,11 @@ export const user = hubSchema.table('user', {
   providerAccountId: text('provider_account_id'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-});
+}, (table) => ({
+  supabaseIdentity: uniqueIndex('user_supabase_identity_unique')
+    .on(table.provider, table.providerAccountId)
+    .where(sql`${table.provider} = 'supabase'`),
+}));
 
 export type User = typeof user.$inferSelect;
 export type NewUser = typeof user.$inferInsert;

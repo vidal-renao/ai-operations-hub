@@ -1,21 +1,16 @@
 /**
  * db:seed — T-0107
- * Seeds 3 demo tenants (Hotel, IT/MSP, Legal) with industry-default active modules,
+ * Seeds 3 demo tenants (Hotel, IT/MSP, Real Estate) with industry-default active modules,
  * one Owner role, and one admin user per tenant.
  *
  * Idempotent: skips tenants/users that already exist (unique slug / email).
  */
-// DATABASE_URL loaded via tsx --env-file-if-exists (local) or env secret (CI)
-import { sslOptionFor } from './ssl.js';
+// DATABASE_SERVICE_URL loaded via tsx --env-file-if-exists (local) or CI secret.
 import { setDefaultResultOrder } from 'dns';
-import postgres from 'postgres';
+import { getServiceSql } from './client.js';
 import {
-  CRM_SEED_BY_SLUG,
-  closeDateFromOffset,
-  formatCrmSeedError,
-  formatCrmSummary,
-  missingReferenceMessage,
-  validateCrmSeed,
+  CRM_SEED_BY_SLUG, closeDateFromOffset, formatCrmSeedError,
+  formatCrmSummary, missingReferenceMessage, validateCrmSeed,
 } from './seed-crm.js';
 import type { CrmCounts, CrmEntity } from './seed-crm.js';
 import { ITSM_SEED } from './seed-itsm.js';
@@ -23,15 +18,12 @@ import { ITSM_SEED } from './seed-itsm.js';
 // Force IPv4: GitHub Actions runners resolve Supabase hosts to IPv6 which is unreachable.
 setDefaultResultOrder('ipv4first');
 
-const DATABASE_URL = process.env['DATABASE_URL'];
-
-if (!DATABASE_URL) {
-  console.error('[db:seed] DATABASE_URL is required. Set it in .env.local.');
+if (!process.env['DATABASE_SERVICE_URL']) {
+  console.error('[db:seed] DATABASE_SERVICE_URL is required. Set it in .env.local.');
   process.exit(1);
 }
 
-// prepare false: Supavisor transaction mode (6543) — no named prepared statements.
-const sql = postgres(DATABASE_URL, { max: 1, prepare: false, ssl: sslOptionFor(DATABASE_URL) });
+const sql = getServiceSql();
 
 const TENANTS = [
   {
@@ -52,25 +44,25 @@ const TENANTS = [
     slug: 'novatech-msp',
     industry: 'it_msp',
     plan: 'growth',
-    activeModules: ['itsm', 'crm', 'documents', 'knowledge', 'ai_agents', 'automation'],
+    activeModules: ['itsm', 'crm', 'msp_crm', 'documents', 'knowledge', 'ai_agents', 'automation'],
     adminEmail: 'admin@novatech.demo',
     adminName: 'Marco Rüst',
     ownerPermissions: ['*'],
     adminPermissions: [
-      'itsm.*', 'crm.*', 'documents.*', 'knowledge.*', 'ai_agents.read', 'automation.read',
+      'itsm.*', 'crm.*', 'msp_crm.*', 'documents.*', 'knowledge.*', 'ai_agents.read', 'automation.read',
     ],
   },
   {
-    name: 'Lex & Partners Legal',
-    slug: 'lex-partners-legal',
-    industry: 'legal',
+    name: 'Horizon Realty',
+    slug: 'horizon-realty',
+    industry: 'real_estate',
     plan: 'starter',
-    activeModules: ['legal', 'crm', 'documents', 'finance', 'knowledge', 'ai_agents'],
-    adminEmail: 'admin@lexpartners.demo',
+    activeModules: ['real_estate', 'crm', 'documents'],
+    adminEmail: 'admin@horizonrealty.demo',
     adminName: 'Sophie Brunner',
     ownerPermissions: ['*'],
     adminPermissions: [
-      'legal.*', 'crm.*', 'documents.*', 'finance.read', 'knowledge.*', 'ai_agents.read',
+      'real_estate.*', 'crm.*', 'documents.*',
     ],
   },
 ] as const;
@@ -266,7 +258,7 @@ async function seedItsm(tenantId: string): Promise<{ assets: number; tickets: nu
 }
 
 async function seed(): Promise<void> {
-  console.log('[db:seed] Seeding 3 demo tenants...\n');
+  console.log('[db:seed] Seeding 3 demo tenants (hotel, IT/MSP, real estate)...\n');
 
   for (const t of TENANTS) {
     // Upsert organization
@@ -334,9 +326,15 @@ async function seed(): Promise<void> {
   console.log('\n[db:seed] Done. 3 tenants seeded.\n');
 }
 
-seed()
-  .catch((err: Error) => {
-    console.error('[db:seed] Error:', err.message);
-    process.exit(1);
-  })
-  .finally(() => sql.end());
+async function main(): Promise<void> {
+  try {
+    await seed();
+  } finally {
+    await sql.end();
+  }
+}
+
+main().catch((err: Error) => {
+  console.error('[db:seed] Error:', err.message);
+  process.exitCode = 1;
+});

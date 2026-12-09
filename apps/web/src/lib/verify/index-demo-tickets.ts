@@ -18,7 +18,7 @@ import {
 import { embedMany } from '@hub/ai';
 
 // Hard allowlist — this must never touch a non-demo tenant.
-const DEMO_TENANT_SLUGS = ['grand-vista-hotel', 'novatech-msp', 'lex-partners-legal'] as const;
+const DEMO_TENANT_SLUGS = ['grand-vista-hotel', 'novatech-msp'] as const;
 
 export interface IndexDemoTenantResult {
   slug:      string;

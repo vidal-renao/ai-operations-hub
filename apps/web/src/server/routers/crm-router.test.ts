@@ -79,15 +79,15 @@ describe('crm router — permission gates (FR-CRM-11)', () => {
 });
 
 const ACCOUNT: CrmAccount = {
-  id: ACC_ID, tenantId: TENANT, name: 'Acme', industry: null, website: null, phone: null, notes: null,
+  id: ACC_ID, tenantId: TENANT, name: 'Acme', industry: null, website: null, email: null, phone: null, notes: null,
   createdAt: NOW, updatedAt: NOW,
 };
 const CONTACT: CrmContact = {
-  id: CON_ID, tenantId: TENANT, firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.com',
-  phone: '+41 79 000 00 00', jobTitle: 'CTO', accountId: null, createdAt: NOW, updatedAt: NOW,
+  id: CON_ID, tenantId: TENANT, firstName: 'Ada', lastName: 'Lovelace', name: 'Ada Lovelace', email: 'ada@example.com',
+  phone: '+41 79 000 00 00', jobTitle: 'CTO', notes: null, accountId: null, createdAt: NOW, updatedAt: NOW,
 };
 const DEAL: CrmDeal = {
-  id: ID, tenantId: TENANT, title: 'Deal', accountId: ACC_ID, contactId: null, stage: 'lead',
+  id: ID, tenantId: TENANT, title: 'Deal', notes: null, accountId: ACC_ID, contactId: null, stage: 'lead',
   amount: '10.00', currency: 'CHF', expectedCloseDate: null, createdAt: NOW, updatedAt: NOW,
 };
 const PII = ['Ada', 'Lovelace', 'ada@example.com', '+41 79 000 00 00', 'Augusta', 'Byron', 'aug@example.com', '+41 79 111 11 11'];

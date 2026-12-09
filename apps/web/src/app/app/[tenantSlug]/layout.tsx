@@ -4,10 +4,10 @@ import { Sidebar } from '@/components/sidebar';
 import { resolveNavigation } from '@hub/modules';
 import { hubConfig } from '@hub/core';
 import { getOrganizationBySlug } from '@/lib/db';
-import { getSession } from '@/lib/auth';
 import { getMessages } from '@/lib/i18n';
 import { getPlatformText } from '@/lib/platform';
 import { AppFooter } from '@/components/app-footer';
+import { requireTenantAccess } from './authorize';
 
 const APP_VERSION = process.env['NEXT_PUBLIC_APP_VERSION'] ?? '0.0.0';
 
@@ -18,12 +18,12 @@ interface TenantLayoutProps {
 
 export default async function TenantLayout({ children, params }: TenantLayoutProps) {
   const { tenantSlug } = await params;
+  const session = await requireTenantAccess(tenantSlug);
   const tenant = await getOrganizationBySlug(tenantSlug);
 
   if (!tenant) notFound();
 
-  // Authorization comes from the single getSession() seam (demo owner until T-0105 SSO).
-  const { permissions: userPermissions } = getSession({ tenantSlug });
+  const { permissions: userPermissions } = session;
 
   const messages = await getMessages('platform');
   const { t } = await getPlatformText();

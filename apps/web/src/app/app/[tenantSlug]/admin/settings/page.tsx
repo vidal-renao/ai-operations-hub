@@ -16,8 +16,8 @@ export const dynamic = 'force-dynamic';
 export default async function SettingsPage({ params }: Props): Promise<React.ReactElement> {
   const { tenantSlug } = await params;
   const { t, messages } = await getPlatformText();
-  const session = getSession({ tenantSlug });
-  if (!hasPermission(session.permissions, 'platform.admin')) {
+  const session = await getSession({ tenantSlug });
+  if (!hasPermission(session?.permissions ?? [], 'platform.admin')) {
     return <NoAccess title={t('common.no_access')} body={t('settings.forbidden')} />;
   }
   const org = await getOrganizationBySlug(tenantSlug);

@@ -1,8 +1,8 @@
+import { requireTenantAccess } from '@/app/app/[tenantSlug]/authorize';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { hasPermission } from '@hub/core';
 import { getOrganizationBySlug, withTenant, listAuditLog } from '@hub/db';
-import { getSession } from '@/lib/auth';
 import { getPlatformText } from '@/lib/platform';
 import { EMPTY_BOX, NoAccess, PageHeader, TABLE_HEAD, TABLE_WRAP, TH_CELL } from '@/components/page';
 
@@ -17,11 +17,11 @@ const MAX_PAGE = 1000; // bounds OFFSET cost for hostile ?page= values
 /** Read-only, tenant-scoped audit trail (FR-IMP-05). Gated by platform.audit.view. */
 export default async function AuditLogPage({ params, searchParams }: Props): Promise<React.ReactElement> {
   const { tenantSlug } = await params;
+  const session = await requireTenantAccess(tenantSlug, 'platform.audit.view');
   const { page: pageRaw } = await searchParams;
   const page = Math.min(MAX_PAGE, Math.max(0, Number.parseInt(pageRaw ?? '0', 10) || 0));
 
   const { t, locale } = await getPlatformText();
-  const session = getSession({ tenantSlug });
   if (!hasPermission(session.permissions, 'platform.audit.view')) {
     return <NoAccess title={t('common.no_access')} body={t('audit.forbidden')} />;
   }

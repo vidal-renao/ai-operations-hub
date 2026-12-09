@@ -1,4 +1,3 @@
-import { sslOptionFor } from './ssl.js';
 import { AsyncLocalStorage } from 'async_hooks';
 import postgres from 'postgres';
 import { sql as drizzleSql } from 'drizzle-orm';
@@ -10,22 +9,35 @@ export type HubDb = ReturnType<typeof drizzle<typeof schema>>;
 const tenantStorage = new AsyncLocalStorage<string>();
 
 let _sql: ReturnType<typeof postgres> | null = null;
+let _serviceSql: ReturnType<typeof postgres> | null = null;
+
+function createSql(variable: 'DATABASE_URL' | 'DATABASE_SERVICE_URL'): ReturnType<typeof postgres> {
+  const url = process.env[variable];
+  if (!url) throw new Error(`${variable} is required. Set it in .env.local.`);
+
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error(`${variable} must be a valid PostgreSQL connection URL.`);
+  }
+  if (parsed.protocol !== 'postgres:' && parsed.protocol !== 'postgresql:') {
+    throw new Error(`${variable} must be a valid PostgreSQL connection URL.`);
+  }
+
+  const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname);
+  return postgres(url, {
+    max: 10,
+    idle_timeout: 30,
+    // Supavisor transaction mode does not support named prepared statements.
+    prepare: false,
+    // Remote connections use Node's trust store, including NODE_EXTRA_CA_CERTS.
+    ssl: loopback ? false : { rejectUnauthorized: true },
+  });
+}
 
 function getSql(): ReturnType<typeof postgres> {
-  if (!_sql) {
-    const url = process.env['DATABASE_URL'];
-    if (!url) throw new Error('DATABASE_URL is required. Set it in .env.local.');
-    // ssl: Supavisor (pooled URL) requires TLS on Linux/Vercel.
-    // rejectUnauthorized false: Supabase pooler uses a self-signed cert.
-    // prepare false: Supavisor transaction mode (port 6543) does not support
-    // named prepared statements; postgres.js enables them by default.
-    _sql = postgres(url, {
-      max: 10,
-      idle_timeout: 30,
-      prepare: false,
-      ssl: sslOptionFor(url),
-    });
-  }
+  if (!_sql) _sql = createSql('DATABASE_URL');
   return _sql;
 }
 
@@ -45,6 +57,13 @@ export function withTenant<T>(tenantId: string, fn: (db: HubDb) => Promise<T>): 
       try {
         const db = getDb();
         const result = await db.transaction(async (tx) => {
+          const roles = await tx.execute<{ rolsuper: boolean; rolbypassrls: boolean }>(drizzleSql`
+            SELECT rolsuper, rolbypassrls FROM pg_catalog.pg_roles WHERE rolname = current_user
+          `);
+          const role = roles[0];
+          if (roles.length !== 1 || role?.rolsuper !== false || role.rolbypassrls !== false) {
+            throw new Error('DATABASE_URL must use a verified role without SUPERUSER or BYPASSRLS.');
+          }
           await tx.execute(drizzleSql`SELECT set_config('app.tenant_id', ${tenantId}, true)`);
           return fn(tx);
         });
@@ -75,4 +94,15 @@ export { getSql };
 
 export function getDb(): HubDb {
   return drizzle(getSql(), { schema });
+}
+
+/** Internal service connection for provisioning, schema checks and queue maintenance. */
+export function getServiceSql(): ReturnType<typeof postgres> {
+  if (!_serviceSql) _serviceSql = createSql('DATABASE_SERVICE_URL');
+  return _serviceSql;
+}
+
+/** Privileged identity, provisioning and queue access uses its own required connection. */
+export function getServiceDb(): HubDb {
+  return drizzle(getServiceSql(), { schema });
 }

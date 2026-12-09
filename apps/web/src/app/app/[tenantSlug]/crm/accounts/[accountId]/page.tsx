@@ -7,13 +7,24 @@ import { fill, formatDate, formatMoney, sumOpenDealsByCurrency } from '@/lib/crm
 import { isUuid } from '@/lib/crm/list-params';
 import { BULK_PAGE_SIZE, fetchAll, getCrmAccess, orNotFound } from '@/lib/crm/server';
 import { AccountForm } from '@/components/crm/account-form';
+import { CrmActivity } from '@/components/crm/activity';
+import { CrmDocumentLinks } from '@/components/crm/document-links';
+import { getCrmActivity } from '../../activity-data';
+import { getCrmDocuments } from '../../document-data';
 import { BackLink, DetailList, ForbiddenNotice, LINK, StageBadge, TH, TruncatedNote } from '@/components/crm/ui';
 
-interface Props { params: Promise<{ tenantSlug: string; accountId: string }> }
+interface Props {
+  params: Promise<{ tenantSlug: string; accountId: string }>;
+  searchParams: Promise<{
+    activityPage?: string | string[]; documentsPage?: string | string[];
+    documentPage?: string | string[]; documentQuery?: string | string[];
+    documentError?: string | string[];
+  }>;
+}
 
 export const dynamic = 'force-dynamic';
 
-export default async function AccountDetailPage({ params }: Props): Promise<React.ReactElement> {
+export default async function AccountDetailPage({ params, searchParams }: Props): Promise<React.ReactElement> {
   const { tenantSlug, accountId } = await params;
   const [messages, access] = await Promise.all([getMessages('crm'), getCrmAccess(tenantSlug)]);
   if (!access.canView) return <ForbiddenNotice messages={messages} />;
@@ -28,6 +39,10 @@ export default async function AccountDetailPage({ params }: Props): Promise<Reac
   ]);
   const openTotals = sumOpenDealsByCurrency(deals.items);
   const base = `/app/${tenantSlug}/crm`;
+  const search = await searchParams;
+  const activity = await getCrmActivity(access.session, 'crm_account', accountId, search.activityPage);
+  const documents = await getCrmDocuments(access.session, 'account', accountId, search);
+  const basePath = `${base}/accounts/${accountId}`;
 
   return (
     <div className="p-6 max-w-4xl">
@@ -127,6 +142,8 @@ export default async function AccountDetailPage({ params }: Props): Promise<Reac
           </TrpcProvider>
         </section>
       )}
+      <CrmActivity {...activity} basePath={basePath} t={t} />
+      {documents && <CrmDocumentLinks {...documents} basePath={basePath} t={t} />}
     </div>
   );
 }

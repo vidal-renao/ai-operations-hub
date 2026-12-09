@@ -6,14 +6,12 @@ import type { TrpcContext } from './context.js';
 const t = initTRPC.context<TrpcContext>().create();
 
 export const router    = t.router;
+export const mergeRouters = t.mergeRouters;
 export const middleware = t.middleware;
 
 export const publicProcedure = t.procedure;
 
-/**
- * A by-id reference that does not resolve inside the caller's tenant is a 404, never a 500
- * (and never reveals whether the row exists in another tenant).
- */
+/** Hide the existence of rows outside the caller's tenant. */
 const mapTenantNotFound = middleware(async ({ ctx, next }) => {
   const result = await next({ ctx });
   if (!result.ok && result.error.cause instanceof TenantRowNotFoundError) {
@@ -22,10 +20,17 @@ const mapTenantNotFound = middleware(async ({ ctx, next }) => {
   return result;
 });
 
-/** Checks a required itsm.* permission against the current user's permission set. */
+/** Authenticates the caller and checks tenant scope before permission and data access. */
 export function permissionProcedure(required: string) {
   return t.procedure.use(
-    middleware(({ ctx, next }) => {
+    middleware(async ({ ctx, next, getRawInput }) => {
+      if (!ctx.actorId) {
+        throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Authentication required' });
+      }
+      const input = await getRawInput();
+      if (input !== null && typeof input === 'object' && 'tenantSlug' in input && input.tenantSlug !== ctx.tenantSlug) {
+        throw new TRPCError({ code: 'FORBIDDEN', message: 'Tenant access denied' });
+      }
       if (!hasPermission(ctx.userPermissions, required)) {
         throw new TRPCError({
           code: 'FORBIDDEN',

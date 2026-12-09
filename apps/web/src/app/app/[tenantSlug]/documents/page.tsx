@@ -1,3 +1,4 @@
+import { requireTenantAccess } from '@/app/app/[tenantSlug]/authorize';
 import { notFound } from 'next/navigation';
 import { getOrganizationBySlug, withTenant, listDocuments } from '@hub/db';
 import { getTranslations, getMessages } from '@/lib/i18n';
@@ -13,6 +14,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function DocumentsPage({ params }: Props): Promise<React.ReactElement> {
   const { tenantSlug } = await params;
+  await requireTenantAccess(tenantSlug, 'docs.view');
   const [t, messages, org] = await Promise.all([
     getTranslations('documents'),
     getMessages('documents'),

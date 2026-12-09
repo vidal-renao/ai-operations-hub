@@ -1,4 +1,91 @@
 {
+  "hotel": {
+    "navigation": "Navegación del hotel",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "back": "Volver a la lista",
+    "search": "Buscar",
+    "search_label": "Buscar",
+    "empty": "No se han encontrado registros.",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "pagination": "Navegación de páginas",
+    "preferences": "Preferencias",
+    "notes": "Notas",
+    "choose_contact": "Selecciona un contacto",
+    "choose_guest": "Selecciona un huésped",
+    "choose_status": "Selecciona un estado",
+    "no_account": "Sin empresa asociada",
+    "no_room": "Sin habitación asignada",
+    "errors": {
+      "invalid": "Revisa los campos, las fechas y los importes y vuelve a intentarlo.",
+      "conflict": "La operación entra en conflicto con un registro existente o con la política de asignación. Revisa la habitación y las fechas seleccionadas.",
+      "save_failed": "No se han podido guardar los cambios. Vuelve a intentarlo."
+    },
+    "guests": {
+      "title": "Perfiles de huéspedes",
+      "new": "Nuevo perfil de huésped",
+      "contact": "Contacto CRM",
+      "create_contact": "Crear contacto"
+    },
+    "rooms": {
+      "title": "Habitaciones",
+      "new": "Nueva habitación",
+      "label": "Nombre o número de habitación",
+      "type": "Tipo de habitación"
+    },
+    "reservations": {
+      "title": "Solicitudes y reservas",
+      "new": "Nueva solicitud o reserva",
+      "name": "Título",
+      "guest": "Huésped",
+      "status": "Estado",
+      "check_in": "Fecha de entrada",
+      "check_out": "Fecha de salida",
+      "requested_type": "Tipo de habitación solicitado",
+      "room": "Habitación asignada",
+      "company": "Empresa",
+      "agency": "Agencia",
+      "quote_notes": "Notas del presupuesto",
+      "date_help": "Las reservas pendientes y confirmadas requieren entrada y salida posterior a la entrada.",
+      "nightly_dates_help": "Al guardar cambios de fechas se recalcula el total con la tarifa por noche registrada.",
+      "configure_policy": "Configura la política del hotel para asignar habitaciones."
+    },
+    "status": {
+      "request": "Solicitud",
+      "pending": "Pendiente",
+      "confirmed": "Confirmada",
+      "cancelled": "Cancelada"
+    },
+    "settings": {
+      "title": "Ajustes del hotel",
+      "pending_policy": "¿Las reservas pendientes bloquean la habitación asignada?",
+      "choose_policy": "Selecciona una política",
+      "blocks": "Sí, las pendientes bloquean la habitación",
+      "does_not_block": "No, solo las confirmadas bloquean la habitación",
+      "unset": "La política de asignación de habitaciones está pendiente de configuración.",
+      "currency": "Código de moneda",
+      "currency_unset": "Moneda pendiente de configuración",
+      "help": "Elige explícitamente la política de asignación. Configura una moneda para emitir presupuestos."
+    },
+    "quote": {
+      "title": "Presupuesto",
+      "mode": "Método de cálculo",
+      "choose_mode": "Selecciona un método de cálculo",
+      "manual": "Total manual",
+      "nightly": "Tarifa por noche × noches",
+      "manual_total": "Importe total",
+      "nightly_rate": "Tarifa por noche",
+      "total": "Total registrado",
+      "not_set": "No hay presupuesto registrado.",
+      "currency_required": "Configura la moneda del hotel para emitir un presupuesto.",
+      "configure": "Configurar ajustes del hotel",
+      "dates_required": "Introduce entrada y salida para calcular el presupuesto por noches.",
+      "decimal_help": "Introduce punto o coma decimal, sin separadores de miles.",
+      "currency_changed": "La moneda configurada difiere del presupuesto anterior. Introduce el importe en la moneda indicada arriba.",
+      "save": "Guardar presupuesto"
+    }
+  },
   "workflows": {
     "title": "Workflows",
     "subtitle": "Automatizaciones de {tenant}",
@@ -57,7 +144,10 @@
         "succeeded": "Completado",
         "failed": "Fallido"
       },
-      "queue_unavailable": "Cola no disponible — la infraestructura del worker de workflows aún no está conectada."
+      "queue_unavailable": "Cola no disponible — la infraestructura del worker de workflows aún no está conectada.",
+      "failure": "La ejecución del workflow ha fallado.",
+      "step_failure": "El paso del workflow ha fallado.",
+      "stale_failure": "La ejecución superó el tiempo máximo permitido."
     }
   },
   "copilot": {
@@ -67,7 +157,8 @@
     "send": "Enviar",
     "grounded": "Fundamentado en {n} ticket(s)",
     "empty": "Inicia una conversación. El Copilot está fundamentado en los datos de tu tenant.",
-    "limit_reached": "Límite diario de tokens IA alcanzado. Inténtalo mañana."
+    "limit_reached": "Límite diario de tokens IA alcanzado. Inténtalo mañana.",
+    "request_failed": "No se pudo completar la solicitud de IA."
   },
   "itsm": {
     "tickets": {
@@ -271,7 +362,8 @@
       "form_forbidden": "No tienes permiso para realizar esta acción.",
       "form_not_found": "Este registro ya no existe.",
       "form_generic": "Algo salió mal. Revisa el formulario e inténtalo de nuevo.",
-      "summary": "Corrige los errores indicados más abajo."
+      "summary": "Corrige los errores indicados más abajo.",
+      "save_failed": "No se ha podido guardar el registro. Revisa los campos y vuelve a intentarlo."
     },
     "accounts": {
       "title": "Cuentas",
@@ -375,6 +467,144 @@
       "title": "No se pudo cargar esta vista",
       "body": "Algo salió mal al cargar el CRM. Tus datos están a salvo. Puedes intentarlo de nuevo.",
       "retry": "Reintentar"
+    },
+    "navigation": "Navegación del CRM",
+    "pagination": "Navegación de páginas",
+    "search_label": "Buscar por nombre, correo o teléfono",
+    "search": "Buscar",
+    "empty": "No se han encontrado registros.",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "back": "Volver a la lista",
+    "no_account": "Sin empresa asociada",
+    "fields": {
+      "name": "Nombre",
+      "email": "Correo electrónico",
+      "phone": "Teléfono",
+      "notes": "Notas",
+      "account": "Empresa asociada",
+      "title": "Título",
+      "contact": "Contacto asociado",
+      "deal": "Oportunidad asociada",
+      "due_at": "Fecha y hora límite",
+      "status": "Estado"
+    },
+    "tasks": {
+      "title": "Tareas y recordatorios",
+      "new": "Nueva tarea",
+      "pending": "Pendiente",
+      "completed": "Completada",
+      "all": "Todas las tareas"
+    },
+    "no_contact": "Sin contacto asociado",
+    "no_deal": "Sin oportunidad asociada",
+    "no_due_date": "Sin fecha límite",
+    "time_zone": "Zona horaria",
+    "work_search_label": "Buscar por título o notas",
+    "activity": {
+      "title": "Historial de actividad",
+      "empty": "No hay actividad registrada.",
+      "create": "Creación",
+      "update": "Actualización",
+      "actor": "Usuario"
+    },
+    "documents": {
+      "title": "Documentos vinculados",
+      "open": "Abrir documentos",
+      "empty": "No hay documentos vinculados.",
+      "attach_title": "Vincular un documento existente",
+      "search_label": "Buscar documentos por nombre de archivo",
+      "attach": "Vincular",
+      "detach": "Desvincular",
+      "linked": "Vinculado",
+      "no_available": "No hay documentos que coincidan con la búsqueda.",
+      "linked_pagination": "Páginas de documentos vinculados",
+      "available_pagination": "Páginas de documentos disponibles"
+    },
+    "msp": {
+      "navigation": "Navegación CRM IT/MSP",
+      "assets": {
+        "title": "Activos de clientes",
+        "new": "Nuevo activo",
+        "type": "Tipo",
+        "serial": "Número de serie"
+      },
+      "maintenance": {
+        "title": "Mantenimiento programado",
+        "new": "Nueva tarea de mantenimiento",
+        "scheduled_at": "Fecha y hora programadas",
+        "asset": "Activo"
+      },
+      "choose_asset": "Selecciona un activo",
+      "contract_link": "Contrato de servicio",
+      "no_contract": "Sin contrato asociado",
+      "choose_account": "Selecciona una empresa cliente",
+      "minutes": "minutos",
+      "currency_required": "Configura la moneda de la empresa antes de crear un presupuesto.",
+      "contracts": {
+        "title": "Contratos de servicio",
+        "new": "Nuevo contrato de servicio",
+        "starts_at": "Inicio del contrato",
+        "renews_at": "Fecha de renovación",
+        "sla_title": "Objetivos de respuesta",
+        "sla_mode": "Horario de servicio",
+        "choose_sla": "Selecciona un horario de servicio",
+        "response_help": "Objetivos de respuesta registrados, expresados en minutos."
+      },
+      "quotes": {
+        "title": "Presupuestos",
+        "new": "Nuevo presupuesto",
+        "details": "Datos del presupuesto",
+        "pricing_title": "Editar importes",
+        "status_title": "Estado del presupuesto"
+      },
+      "settings": {
+        "title": "Moneda de la empresa",
+        "currency": "Código de moneda",
+        "unset": "La moneda de la empresa está pendiente de configuración.",
+        "help": "La moneda se aplica a los presupuestos nuevos. Los existentes conservan su moneda registrada.",
+        "configure": "Configurar moneda de la empresa"
+      },
+      "sla": {
+        "business_hours": "Horario laboral",
+        "continuous": "24/7",
+        "record_only": "Solo registro"
+      },
+      "priority": {
+        "low": "Prioridad baja",
+        "medium": "Prioridad media",
+        "high": "Prioridad alta",
+        "critical": "Prioridad crítica"
+      },
+      "pricing": {
+        "title": "Importes",
+        "mode": "Método de cálculo",
+        "choose_mode": "Selecciona un método de cálculo",
+        "manual": "Total manual",
+        "lines": "Líneas de detalle",
+        "manual_amount": "Importe total",
+        "description": "Descripción",
+        "quantity": "Cantidad",
+        "unit_price": "Precio unitario",
+        "add": "Añadir línea",
+        "remove": "Eliminar línea",
+        "total": "Total",
+        "decimal_help": "Introduce punto o coma decimal, sin separadores de miles. La moneda determina el número de decimales.",
+        "quantity_help": "Las cantidades admiten hasta cuatro decimales. Introduce valores cuyos totales sean exactos en esta moneda."
+      },
+      "status": {
+        "draft": "Borrador",
+        "sent": "Enviado",
+        "accepted": "Aceptado",
+        "rejected": "Rechazado"
+      },
+      "transitions": {
+        "sent": "Marcar como enviado",
+        "accepted": "Marcar como aceptado",
+        "rejected": "Marcar como rechazado"
+      }
     }
   },
   "platform": {
@@ -420,7 +650,21 @@
         "procurement_orders": "Pedidos de compra",
         "procurement_vendors": "Proveedores",
         "logistics_routes": "Rutas",
-        "logistics_shipments": "Envíos"
+        "logistics_shipments": "Envíos",
+        "crm_tasks": "Tareas",
+        "hotel_guests": "Huéspedes",
+        "hotel_settings": "Ajustes del hotel",
+        "crm_msp_contracts": "Contratos de servicio",
+        "crm_msp_quotes": "Presupuestos",
+        "crm_msp_assets": "Activos de clientes",
+        "crm_msp_maintenance": "Mantenimiento",
+        "crm_msp_settings": "Ajustes de MSP",
+        "real-estate_properties": "Inmuebles",
+        "real-estate_prospects": "Interesados",
+        "real-estate_visits": "Visitas",
+        "real-estate_offers": "Ofertas",
+        "real-estate_operations": "Operaciones",
+        "real-estate_settings": "Ajustes inmobiliarios"
       },
       "menu": "Menú",
       "close": "Cerrar menú"
@@ -557,5 +801,95 @@
       "ai_agents": "Agentes de IA",
       "automation": "Automatización de flujos"
     }
+  },
+  "auth": {
+    "title": "AI Operations Hub",
+    "login": "Iniciar sesión",
+    "register": "Crear cuenta",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "register_link": "Crear una cuenta",
+    "login_link": "Ya tengo una cuenta",
+    "company_title": "Crear tu empresa",
+    "company_name": "Nombre de la empresa",
+    "sector": "Sector",
+    "choose_sector": "Selecciona tu sector",
+    "hotel": "Hoteles y alojamientos",
+    "real_estate": "Inmobiliarias",
+    "it_msp": "Servicios informáticos / MSP",
+    "create_company": "Crear empresa",
+    "signout": "Cerrar sesión",
+    "credentials_error": "No se pudo iniciar sesión. Comprueba tu correo y contraseña.",
+    "configuration_error": "La autenticación está pendiente de configurar en el entorno.",
+    "registration_error": "No se pudo crear la cuenta. Revisa tus datos e inténtalo de nuevo.",
+    "setup_error": "No se pudo crear la empresa. Inténtalo de nuevo o contacta con el administrador.",
+    "verify_notice": "Revisa tu correo para confirmar la cuenta antes de iniciar sesión.",
+    "callback_error": "El enlace de confirmación no es válido o ha caducado. Inicia sesión o solicita otro enlace.",
+    "signout_error": "No se pudo cerrar la sesión. Inténtalo de nuevo.",
+    "permissions_error": "Tu cuenta no tiene secciones disponibles en esta empresa. Contacta con el administrador o cierra sesión para usar otra cuenta.",
+    "access_title": "Acceso no disponible"
+  },
+  "realEstate": {
+    "navigation": "Navegación inmobiliaria",
+    "pagination": "Navegación de páginas",
+    "search": "Buscar",
+    "save": "Guardar",
+    "back": "Volver a la lista",
+    "cancel": "Cancelar",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "empty": "No hay registros.",
+    "invalid": "Revisa los campos e inténtalo de nuevo.",
+    "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+    "currencyChanged": "La moneda cambió mientras editabas. Recarga la página, revisa el importe y vuelve a guardarlo.",
+    "properties": "Inmuebles",
+    "newProperty": "Nuevo inmueble",
+    "prospects": "Interesados",
+    "newInterest": "Nuevo interesado",
+    "visits": "Visitas",
+    "newVisit": "Nueva visita",
+    "offers": "Ofertas",
+    "newOffer": "Nueva oferta",
+    "operations": "Operaciones",
+    "newOperation": "Nueva operación",
+    "title": "Título",
+    "notes": "Notas",
+    "address": "Dirección",
+    "propertyType": "Tipo de inmueble",
+    "bedrooms": "Dormitorios",
+    "minBedrooms": "Dormitorios mínimos",
+    "location": "Ubicación preferida",
+    "price": "Precio",
+    "budgetMin": "Presupuesto mínimo",
+    "budgetMax": "Presupuesto máximo",
+    "offer": "Oferta asociada",
+    "offerRegistered": "Registrada",
+    "configureCurrency": "Configura la moneda para introducir importes.",
+    "settings": "Configuración de moneda",
+    "selectPropertyFirst": "Elige primero el inmueble para mostrar sus ofertas.",
+    "continue": "Continuar",
+    "currencyExplanation": "La moneda se aplica a los importes nuevos. Los importes ya registrados conservan su moneda original.",
+    "currencySaved": "Moneda guardada.",
+    "currencyMissing": "Todavía no hay moneda configurada.",
+    "matches": "Inmuebles compatibles",
+    "noMatches": "No hay inmuebles compatibles con el presupuesto y las preferencias actuales.",
+    "owner": "Propietario",
+    "interested": "Interesado",
+    "property": "Inmueble",
+    "dateTime": "Fecha y hora",
+    "timeZone": "Zona horaria",
+    "budget": "Presupuesto",
+    "amount": "Importe",
+    "currency": "Moneda",
+    "preferences": "Preferencias",
+    "status": "Estado",
+    "searchPlaceholder": "Buscar por título o dirección",
+    "noSelection": "Sin selección",
+    "offerAccepted": "Aceptada",
+    "offerRejected": "Rechazada",
+    "operationOpen": "Abierta",
+    "operationClosed": "Cerrada",
+    "operationCancelled": "Cancelada",
+    "visitScheduled": "Agendada"
   }
 }

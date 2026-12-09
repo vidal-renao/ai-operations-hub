@@ -1,5 +1,7 @@
 # ADR-006 — Real authentication: Auth.js v5 + Microsoft Entra ID, on the existing `hub.user`/`membership`/`role` model
 
+> Actualización del propietario del 2026-11-29. El proveedor Entra ha sido sustituido por Supabase Auth y el usuario queda limitado a una empresa en esta fase. Consultar `0010-sector-crm.md` y ADR-007. Este documento conserva el contexto histórico de la decisión anterior.
+
 **Status:** Accepted (CTO, 2026-07-16) · **Supersedes:** Supabase Auth line in
 `0002-architecture.md` §stack/§72; WorkOS line in `0004-plan.md` M1 and `0005-tasks.md` T-0105.
 
