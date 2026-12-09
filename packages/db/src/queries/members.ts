@@ -23,7 +23,7 @@ export interface TenantRole {
 
 /**
  * Members of one tenant (read-only admin view, T-0701). Filters by tenant explicitly on
- * the membership and role sides: the app role has BYPASSRLS. Exposes no auth fields
+ * the membership and role sides; the runtime role remains subject to RLS. Exposes no auth fields
  * (provider ids, tokens).
  */
 export async function listTenantMembers(db: HubDb, tenantId: string): Promise<TenantMember[]> {

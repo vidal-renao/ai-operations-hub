@@ -57,12 +57,24 @@ GRANT SELECT, INSERT, UPDATE ON TABLE
   hub.itsm_asset, hub.itsm_ticket
 TO hub_crm_runtime;
 GRANT DELETE ON hub.msp_quote_line, hub.crm_document_link TO hub_crm_runtime;
-GRANT SELECT ON hub.role, hub.organization, hub.ai_cost_ledger TO hub_crm_runtime;
+GRANT SELECT ON hub.role, hub.membership, hub.organization TO hub_crm_runtime;
+GRANT SELECT (id, name, email) ON hub."user" TO hub_crm_runtime;
+CREATE POLICY user_runtime_member_select ON hub."user"
+  FOR SELECT TO hub_crm_runtime
+  USING (EXISTS (
+    SELECT 1 FROM hub.membership m
+    WHERE m.user_id = hub."user".id
+      AND m.tenant_id = (SELECT NULLIF(current_setting('app.tenant_id', true), '')::uuid)
+  ));
 -- Dashboard reads workflow runs. Document confirmation atomically creates the
 -- document, its processing workflow when missing, and the queued run.
-GRANT SELECT, INSERT ON
-  hub.audit_log, hub.itsm_comment, hub.document, hub.workflow, hub.workflow_run
+GRANT SELECT, INSERT ON hub.audit_log, hub.itsm_comment TO hub_crm_runtime;
+GRANT SELECT, INSERT, UPDATE ON
+  hub.document, hub.workflow, hub.workflow_run, hub.ai_agent, hub.ai_agent_run,
+  hub.knowledge_source, hub.organization_settings, hub.api_rate_limit,
+  hub.ai_cost_ledger, hub.embedding
 TO hub_crm_runtime;
+GRANT DELETE ON hub.embedding TO hub_crm_runtime;
 GRANT UPDATE (active_modules, updated_at) ON hub.organization TO hub_crm_runtime;
 GRANT USAGE ON SEQUENCE hub.itsm_ticket_seq TO hub_crm_runtime;
 

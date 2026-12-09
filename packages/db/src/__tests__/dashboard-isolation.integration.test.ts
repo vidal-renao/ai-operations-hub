@@ -2,8 +2,7 @@
  * Dashboard and audit-log tenant scoping against a real database (spec 0006 FR-IMP-06,
  * spec 0010 FR-CRM-12). Runs only when DATABASE_URL is set (disposable database).
  *
- * The app connects as a role with BYPASSRLS, so these queries must filter by tenant_id
- * explicitly: RLS alone does not scope them. This test runs as that same role.
+ * Fixtures use the service connection; application queries use the RLS runtime connection.
  */
 import { randomUUID } from 'node:crypto';
 import postgres from 'postgres';
@@ -19,7 +18,8 @@ import {
 } from '../index.js';
 
 const DATABASE_URL = process.env['DATABASE_URL'];
-const describeDb = DATABASE_URL ? describe : describe.skip;
+const DATABASE_SERVICE_URL = process.env['DATABASE_SERVICE_URL'];
+const describeDb = DATABASE_URL && DATABASE_SERVICE_URL ? describe : describe.skip;
 
 describeDb('dashboard and audit scoping — real database', () => {
   let sql: ReturnType<typeof postgres>;
@@ -27,13 +27,7 @@ describeDb('dashboard and audit scoping — real database', () => {
   let tenantB: string;
 
   beforeAll(async () => {
-    sql = postgres(DATABASE_URL as string, { max: 2, prepare: false });
-    // The tests only prove the explicit filters if RLS cannot do the job for them.
-    const [me] = await sql<{ rolbypassrls: boolean }[]>`
-      SELECT rolbypassrls FROM pg_roles WHERE rolname = current_user`;
-    if (!me?.rolbypassrls) {
-      throw new Error('DATABASE_URL must use a BYPASSRLS role (the app role); otherwise RLS masks missing filters');
-    }
+    sql = postgres(DATABASE_SERVICE_URL as string, { max: 2, prepare: false });
     const orgs = await sql<{ id: string }[]>`
       INSERT INTO hub.organization (name, slug, industry)
       VALUES ('dash A', ${`dash-a-${randomUUID()}`}, 'it'),
