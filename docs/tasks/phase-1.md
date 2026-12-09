@@ -17,5 +17,6 @@ Orden por riesgo. Los estados reflejan trabajo local del 2026-11-29. Ninguna tar
 | H-11 CRM IT/MSP | specs/0011-crm-delivery.md | Contratos, SLA configurado, presupuestos exactos, activos por cliente, mantenimiento programado y vínculo ticket/contrato con API/UI, deltas 017/020 y pruebas PostgreSQL locales. Medición SLA espera calendario aprobado. |
 | H-12 CRM inmobiliaria | specs/0011-crm-delivery.md | Inmuebles, interesados y coincidencias, visitas, ofertas, operaciones y moneda exacta con API/UI, delta 018 y prueba PostgreSQL local. Sin comisiones ni automatismos. |
 | H-13 CRM hotel | specs/0011-crm-delivery.md | Huéspedes, habitaciones, solicitudes, reservas y cotizaciones manuales/por noche con API/UI, delta 019 y prueba PostgreSQL local de solapamiento concurrente. Sin tarifas inferidas ni automatismos. |
+| H-14 Ensayo de corte CRM | H-05, H-06 y H-10–H-13 | Supabase Auth, aislamiento, CRM y Storage comprobados localmente en navegador. DDL de referencia, ledger y restauración comprobados. Preview y gates externos pendientes. |
 
-Los tres flujos sectoriales están implementados localmente según las reglas confirmadas en specs/0011-crm-delivery.md. La conexión a Supabase compartido, el baseline completo, la validación con casos reales y los gates de producción siguen pendientes.
+Los tres flujos sectoriales pasaron con Supabase local y datos sintéticos según specs/0011-crm-delivery.md. La comprobación en Preview remoto, los casos reales y los gates de producción siguen pendientes.

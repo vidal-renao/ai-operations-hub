@@ -1,6 +1,18 @@
 # Estado vigente de AI Operations Hub
 
-Actualizado el 2026-11-29. Este apartado prevalece sobre el registro histórico que sigue.
+## Validación gratuita y preparación de corte CRM
+
+`feat/crm-cutover-rehearsal` parte de `02c72fb`. El cambio `5bd95cf` integra el baseline Pg17, los grants runtime y los lotes separados con ledger SHA-256. `2c1946f` hace dinámicas las rutas de inicio y conserva el origen de las cookies PKCE mediante `APP_URL`. El ensayo local reprodujo instalación congelada, build, preflight de 38 tablas declaradas, RLS con login dedicado y `pnpm verify` con 847 pruebas correctas y una omitida.
+
+Chrome completó el registro con Mailpit, PKCE, alta de tres empresas, login/logout, aislamiento UI/API y los recorridos de CRM común, MSP, inmobiliaria y hotel con datos sintéticos. También pasó Storage firmado con vínculo CRM y la denegación de escritura a roles de lectura de cada sector. `f047717` alinea los menús internos de MSP y hotel con los permisos existentes. El paquete documenta un backup y restauración de `hub`, los lotes y rechazos de repetición, el rollback precommit y la compensación del demo poscommit. La validación autenticada en Preview, `POOLER_HOST` y los gates externos de corte siguen pendientes. [Evidencia y procedimiento](./docs/plan/crm-reconciliation.md)
+
+## Continuación de la entrega CRM desde 02c72fb
+
+El ensayo aislado recuperó el DDL real de `hub` mediante el MCP autenticado y restauró 22 tablas en PostgreSQL 17.6 con datos sintéticos. Pasaron los deltas 013–022 y se preparó el delta 023 para limitar los grants de los CRM y proteger la conexión runtime. Se reprodujeron y corrigieron la resolución de organización previa al contexto de tenant, el cast del contexto vacío y la comparación de formatos `numeric` en el preflight del esquema.
+
+Pasaron `pnpm db:baseline` y `pnpm verify` con 846 pruebas correctas, una omitida y RLS ejecutada con el login runtime. Los routers de CRM común, IT/MSP, inmobiliaria y hotel pasaron con datos PostgreSQL sintéticos. El ensayo atómico de 013–023 y la compensación del demo se registran en [Reconciliación del esquema hub y entrega CRM](./docs/plan/crm-reconciliation.md). El Preview remoto sigue bloqueado por `POOLER_HOST` en la conexión de servicio y por falta de una base aislada, cuya creación en Supabase requiere confirmación de coste. La validación del Preview remoto y Gate 1 y T-1054 siguen pendientes. Las acciones en el proyecto compartido y Production fueron de lectura.
+
+## Estado documentado el 2026-11-29
 
 ## Confirmado por el propietario
 

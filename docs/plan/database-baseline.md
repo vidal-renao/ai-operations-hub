@@ -4,7 +4,7 @@ Documento actualizado el 2026-11-29 para Supabase Auth, proyecto compartido y un
 
 ## Estado comprobable del checkout
 
-Los SQL de `packages/db/migrations/013_*.sql` a `022_*.sql` son deltas sobre el esquema `hub` existente. El repositorio carece de un historial completo o una instantánea SQL revisada que permita reconstruir el resto de `hub`, incluidas políticas, triggers, funciones y dependencias como pgvector. Aplicar cada delta solo si no figura ya en la línea base recuperada.
+Los SQL de `packages/db/migrations/013_*.sql` a `023_*.sql` son deltas sobre el esquema `hub` existente. El historial original sigue incompleto. La [reconciliación de CRM](./crm-reconciliation.md) recoge la instantánea revisada de PostgreSQL 17, las pruebas locales, el inventario y el procedimiento de corte. El renderizador comprueba y registra los hashes de los deltas de esta entrega. La conversión 022 es una fase posterior al lote estructural 013–021 y 023.
 
 `pnpm db:migrate`, `pnpm db:push` y `pnpm --filter @hub/db rls:apply` terminan con código 1 y explican este bloqueo. Los dos comandos internos antes imprimían instrucciones y terminaban con éxito sin ejecutar una migración. `db:push` ya no invoca un push de Supabase sin historial revisado. El preflight descrito aquí inspecciona el estado de una base configurada mediante una transacción de solo lectura.
 
@@ -61,11 +61,10 @@ Una instancia de PostgreSQL aislada comprueba SQL y RLS. Las pruebas de registro
 
 La aplicación resuelve el UUID verificado de Supabase mediante `hub.user` y su única membresía. Los correos, headers y campos de un formulario no conceden pertenencia. La clave de servicio de Supabase permanece en servidor para sus operaciones autorizadas.
 
-## Bloqueos que siguen abiertos
+## Comprobaciones pendientes en el entorno remoto
 
-- Recuperar y revisar el baseline completo y confirmar su versión de origen.
-- Comprobar las dos conexiones y sus permisos en la base de desarrollo seleccionada.
-- Configurar Supabase Auth y probar el flujo completo con correo y las URLs del entorno.
-- Validar los deltas, triggers, funciones, políticas y privilegios contra ese baseline.
+- Comparar el catálogo remoto vigente con la instantánea revisada y confirmar la versión, identidades y permisos antes de cualquier corte.
+- Configurar una conexión de servicio y una de runtime verificadas para el Preview autorizado.
+- Comprobar callback, correo, rutas sectoriales y salud del servicio en el despliegue candidato.
 
-Los ensayos anteriores con PostgreSQL efímero cubren contratos concretos. La validación de una copia real recuperada y la integración completa con Supabase siguen pendientes. La publicación de producción conserva los gates del proyecto.
+El ensayo local restaura el DDL real y emplea datos sintéticos. La publicación de producción conserva los gates del proyecto.
