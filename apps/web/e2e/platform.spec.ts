@@ -50,6 +50,19 @@ test.describe('platform shell (need E2E_ACCESS_KEY and database)', () => {
         });
       }
 
+      test('footer shows copyright and app version', async ({ page }) => {
+        await page.goto(`${base}/dashboard`);
+        const footer = page.locator('footer');
+        await expect(footer).toContainText('© VIDAL ECOSYSTEM');
+        await expect(footer.getByTestId('app-version')).toHaveText(/\d+\.\d+\.\d+/);
+      });
+
+      test('audit log tolerates an absurd ?page= value', async ({ page }) => {
+        const res = await page.goto(`${base}/admin/audit?page=999999999`);
+        expect(res?.status()).toBeLessThan(400);
+        await expect(page.locator('h1')).toHaveCount(1);
+      });
+
       test('unbuilt section shows the localized "coming soon"', async ({ page }) => {
         await page.goto(`${base}/knowledge`);
         await expect(page.getByText(p.coming_soon.label, { exact: true })).toBeVisible();
@@ -65,14 +78,24 @@ test.describe('platform shell (need E2E_ACCESS_KEY and database)', () => {
       await page.goto(`${base}/dashboard`);
       const toggle = page.getByRole('button', { name: en.platform.nav.menu });
       await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-      // Desktop sidebar is not rendered on small screens
-      await expect(page.locator('nav.hidden')).toBeHidden();
+      // Only the mobile panel is exposed to assistive tech while collapsed
+      await expect(page.getByRole('navigation', { name: en.platform.nav.aria })).toHaveCount(0);
       await toggle.click();
       await expect(page.getByRole('button', { name: en.platform.nav.close })).toHaveAttribute('aria-expanded', 'true');
       await page.getByRole('navigation', { name: en.platform.nav.aria })
         .getByRole('link', { name: en.platform.nav.items.crm_accounts, exact: true }).click();
       await page.waitForURL('**/crm/accounts');
       await expect(page.getByRole('button', { name: en.platform.nav.menu })).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    test('Escape closes the menu and returns focus to the toggle', async ({ page }) => {
+      await page.goto(`${base}/dashboard`);
+      await page.getByRole('button', { name: en.platform.nav.menu }).click();
+      await expect(page.getByRole('button', { name: en.platform.nav.close })).toHaveAttribute('aria-expanded', 'true');
+      await page.keyboard.press('Escape');
+      const toggle = page.getByRole('button', { name: en.platform.nav.menu });
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await expect(toggle).toBeFocused();
     });
 
     test('content is not clipped horizontally', async ({ page }) => {

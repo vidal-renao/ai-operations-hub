@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { hasPermission } from '@hub/core';
+import { getSession } from '@/lib/auth';
 import { getOrganizationBySlug, withTenant, getDashboardMetrics, getCrmPipelineMetrics, listAuditLog } from '@hub/db';
 import { getPlatformText } from '@/lib/platform';
 import { formatAmount, labelFor, relativeTime } from '@/lib/platform-text';
-import { PageHeader, EMPTY_BOX } from '@/components/page';
+import { PageHeader, NoAccess, EMPTY_BOX } from '@/components/page';
 
 interface DashboardPageProps {
   params: Promise<{ tenantSlug: string }>;
@@ -21,6 +23,9 @@ export default async function DashboardPage({ params }: DashboardPageProps): Pro
   const org = await getOrganizationBySlug(tenantSlug);
   if (!org) notFound();
   const { t, messages, locale } = await getPlatformText();
+  if (!hasPermission(getSession({ tenantSlug }).permissions, 'platform.dashboard.view')) {
+    return <NoAccess title={t('common.no_access')} body={t('dashboard.forbidden')} />;
+  }
 
   const active = new Set(org.activeModules);
   const hasItsm = active.has('itsm');

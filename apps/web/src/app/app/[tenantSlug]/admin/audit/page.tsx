@@ -12,12 +12,13 @@ interface Props {
 }
 
 const PAGE_SIZE = 50;
+const MAX_PAGE = 1000; // bounds OFFSET cost for hostile ?page= values
 
 /** Read-only, tenant-scoped audit trail (FR-IMP-05). Gated by platform.audit.view. */
 export default async function AuditLogPage({ params, searchParams }: Props): Promise<React.ReactElement> {
   const { tenantSlug } = await params;
   const { page: pageRaw } = await searchParams;
-  const page = Math.max(0, Number.parseInt(pageRaw ?? '0', 10) || 0);
+  const page = Math.min(MAX_PAGE, Math.max(0, Number.parseInt(pageRaw ?? '0', 10) || 0));
 
   const { t, locale } = await getPlatformText();
   const session = getSession({ tenantSlug });

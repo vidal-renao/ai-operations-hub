@@ -451,9 +451,12 @@
       "no_access": "Sin acceso",
       "none": "—",
       "read_only": "Solo lectura por ahora.",
-      "app_name": "AI Operations Hub"
+      "app_name": "AI Operations Hub",
+      "version": "Versión {version}",
+      "copyright": "© VIDAL ECOSYSTEM"
     },
     "dashboard": {
+      "forbidden": "No tienes acceso al panel.",
       "subtitle": "{industry} · plan {plan} · {count} módulos activos",
       "active_tickets": "Tickets activos",
       "tickets_total": "{count} en total",

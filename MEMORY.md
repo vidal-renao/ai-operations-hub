@@ -52,7 +52,8 @@
 
 ### Ola i18n + responsive (2026-12-07, sin desplegar)
 - **Implemented/Verified (local):** namespace `platform` ES/EN (menú, dashboard, users, assets, settings, audit, coming-soon), componentes compartidos `components/page.tsx`, menú móvil (`MobileNav`), `e2e/platform.spec.ts`. `pnpm verify` OK; Playwright 35/35 con PG17 local.
-- **Pending:** auditoría independiente, PR/merge/despliegue (requieren autorización).
+- **Verified:** auditoría independiente (Sonnet 5.5 medium) sin críticos; endurecimiento aplicado (permiso dashboard, tope de página en audit, Escape en menú, pie © VIDAL ECOSYSTEM + versión 0.2.0). E2E 40/40, verify OK.
+- **Pending:** merge y despliegue (requieren autorización); test de acceso denegado (getSession devuelve `["*"]` hasta T-1053).
 
 ## Bloqueos
 
