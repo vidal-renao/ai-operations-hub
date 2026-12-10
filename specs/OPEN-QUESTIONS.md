@@ -49,3 +49,12 @@
 - Decisión del propietario (2026-12-09). A: evolución aditiva compatible con el SHA actual de Production y el CRM sectorial durante el corte; retirar compatibilidad solo en otra ventana. Esta aprobación autoriza preparar el mapeo y ensayar ambos contratos, no presupone que ya estén resueltos los campos, estados ni la regla de borrado.
 - Decisión funcional del propietario (2026-12-09). Durante la transición, solicitar nombre y apellidos por separado en contactos y empresa, etapa, importe y moneda explícitos en oportunidades. Conservar esos datos para ambos contratos; no inferir apellidos ni valores comerciales.
 - Estado. ESTRATEGIA Y CAMPOS OBLIGATORIOS APROBADOS. La rama `feat/crm-integration` implementa un puente aditivo local y preserva las acciones de borrado del contrato desplegado (`SET NULL` al quitar empresa de contacto o contacto de oportunidad; `RESTRICT` para la empresa de una oportunidad). La prueba local ejercita escrituras del router desplegado y lecturas del router sectorial sobre las mismas filas. La regla definitiva de borrado y la comprobación con ambos SHAs desplegados siguen pendientes. El lote compartido y la promoción siguen bloqueados hasta disponer de backup recuperable, conexiones verificadas, Preview autenticada y gates.
+
+## OQ-005 — Precio y confirmación de la reserva hotelera desde la web
+
+- Contexto. El propietario pidió mantener la reserva por teléfono gestionada por recepción y añadir una página para que el huésped reserve desde casa. La automatización con agentes de IA se revisará más adelante.
+- Flujo previsto. Cada hotel habilita su página. El huésped elige fechas, ve tipos de habitación disponibles y facilita sus datos al terminar, sin crear una cuenta. Si el tipo elegido se agota, la página muestra alternativas disponibles para esas fechas. La confirmación debe volver a comprobar el inventario en la misma transacción que registra la reserva, con el bloqueo que ya usa recepción. La página muestra datos de disponibilidad y precios del hotel, sin exponer fichas de huéspedes ni reservas existentes.
+- Pregunta. ¿Se confirma al instante con una tarifa por noche configurada por tipo de habitación y sin cobro web en esta primera versión?
+- Opciones. Confirmación al precio publicado o solicitud en línea para que recepción cotice y confirme.
+- Recomendación. Confirmación inmediata con tarifa explícita y total visible. Una habitación solo se ofrece para reserva directa cuando tiene una tarifa configurada.
+- Estado. Pendiente de decisión comercial antes de implementar la confirmación pública.
