@@ -21,6 +21,7 @@ beforeEach(() => {
   vi.resetModules();
   vi.stubEnv('DATABASE_URL', RUNTIME_URL);
   vi.stubEnv('DATABASE_SERVICE_URL', SERVICE_URL);
+  vi.stubEnv('DATABASE_CA_CERT', undefined);
   mocks.postgres.mockReset().mockImplementation(() => ({}));
   mocks.drizzle.mockReset().mockImplementation(() => ({ transaction: mocks.transaction }));
   mocks.execute.mockReset().mockResolvedValue([]);
@@ -73,6 +74,20 @@ describe('separate database connections', () => {
     client.getDb();
     expect(mocks.postgres).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({
       ssl: { rejectUnauthorized: true },
+    }));
+  });
+
+  it('uses the configured CA for remote connections while still verifying TLS', async () => {
+    const ca = '-----BEGIN CERTIFICATE-----\ntrusted-test-ca\n-----END CERTIFICATE-----';
+    vi.stubEnv('DATABASE_CA_CERT', ca);
+    const client = await import('./client.js');
+    client.getDb();
+    client.getServiceDb();
+    expect(mocks.postgres).toHaveBeenNthCalledWith(1, RUNTIME_URL, expect.objectContaining({
+      ssl: { ca, rejectUnauthorized: true },
+    }));
+    expect(mocks.postgres).toHaveBeenNthCalledWith(2, SERVICE_URL, expect.objectContaining({
+      ssl: { ca, rejectUnauthorized: true },
     }));
   });
 });

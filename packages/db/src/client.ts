@@ -26,13 +26,14 @@ function createSql(variable: 'DATABASE_URL' | 'DATABASE_SERVICE_URL'): ReturnTyp
   }
 
   const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname);
+  const ca = process.env['DATABASE_CA_CERT']?.trim();
   return postgres(url, {
     max: 10,
     idle_timeout: 30,
     // Supavisor transaction mode does not support named prepared statements.
     prepare: false,
-    // Remote connections use Node's trust store, including NODE_EXTRA_CA_CERTS.
-    ssl: loopback ? false : { rejectUnauthorized: true },
+    // Use the configured CA for a private pooler, or Node's trust store by default.
+    ssl: loopback ? false : { rejectUnauthorized: true, ...(ca ? { ca } : {}) },
   });
 }
 
