@@ -43,7 +43,14 @@ const Timestamps = {
 };
 const GuestOutput = z.object({ id: z.string().uuid(), contactId: z.string().uuid(), preferences: z.string().nullable(), ...Timestamps });
 const RoomOutput = z.object({ id: z.string().uuid(), label: z.string(), roomType: z.string(), notes: z.string().nullable(), ...Timestamps });
-const SettingsOutput = z.object({ pendingBlocksRoom: z.boolean(), currency: z.string().nullable() });
+const SettingsOutput = z.object({
+  pendingBlocksRoom: z.boolean(),
+  currency: z.string().nullable(),
+  publicBooking: z.object({
+    currency: z.string(),
+    rates: z.array(z.object({ roomType: z.string(), nightlyRateMinor: Minor })),
+  }).nullish(),
+});
 const ReservationOutput = z.object({
   id: z.string().uuid(), guestId: z.string().uuid(), title: z.string(), status: Status,
   companyAccountId: z.string().uuid().nullable(), agencyAccountId: z.string().uuid().nullable(), roomId: z.string().uuid().nullable(),

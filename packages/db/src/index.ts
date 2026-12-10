@@ -65,7 +65,8 @@ export {
 export type { MspListFilters, MspContractFields, MspQuoteFields, MspQuoteLineFields } from './queries/msp-crm.js';
 export {
   hotelDateIsValid, validateHotelReservationDates,
-  getHotelSettings, getHotelSettingsForUpdate, setHotelSettings,
+  getHotelSettings, getHotelSettingsForUpdate, setHotelSettings, setHotelPublicBooking,
+  getHotelWebBooking, listAvailableHotelRooms, getHotelWebBookingVolume,
   listHotelGuests, listHotelGuestOptions, getHotelGuest, createHotelGuest, updateHotelGuest,
   listHotelRooms, listHotelRoomOptions, getHotelRoom, createHotelRoom, updateHotelRoom,
   listHotelReservations, getHotelReservation, getHotelReservationForUpdate,

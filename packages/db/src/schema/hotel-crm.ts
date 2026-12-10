@@ -1,16 +1,22 @@
 import { sql } from 'drizzle-orm';
-import { boolean, check, date, foreignKey, index, numeric, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
+import { boolean, check, date, foreignKey, index, jsonb, numeric, text, timestamp, unique, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { hubSchema, organization } from './organization.js';
 import { crmAccount, crmContact } from './crm.js';
 
 export const HOTEL_RESERVATION_STATUSES = ['request', 'pending', 'confirmed', 'cancelled'] as const;
 export type HotelReservationStatus = (typeof HOTEL_RESERVATION_STATUSES)[number];
 
+export interface HotelPublicBookingSettings {
+  currency: string;
+  rates: Array<{ roomType: string; nightlyRateMinor: string }>;
+}
+
 /** An assigned room requires an explicitly configured hotel policy. */
 export const hotelSettings = hubSchema.table('hotel_settings', {
   tenantId: uuid('tenant_id').primaryKey().references(() => organization.id, { onDelete: 'cascade' }),
   pendingBlocksRoom: boolean('pending_blocks_room').notNull(),
   currency: text('currency'),
+  publicBooking: jsonb('public_booking').$type<HotelPublicBookingSettings>(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (table) => ({
   currency: check('hotel_settings_currency_check', sql`${table.currency} IS NULL OR ${table.currency} ~ '^[A-Z]{3}$'`),
@@ -53,6 +59,7 @@ export const hotelReservation = hubSchema.table('hotel_reservation', {
   id: uuid('id').primaryKey().defaultRandom(),
   tenantId: uuid('tenant_id').notNull().references(() => organization.id, { onDelete: 'cascade' }),
   guestId: uuid('guest_id').notNull(),
+  webBookingKey: uuid('web_booking_key'),
   title: text('title').notNull(),
   status: text('status').$type<HotelReservationStatus>().notNull(),
   companyAccountId: uuid('company_account_id'),
@@ -100,6 +107,7 @@ export const hotelReservation = hubSchema.table('hotel_reservation', {
   nightlyRate: check('hotel_reservation_nightly_rate_check', sql`${table.nightlyRateMinor} IS NULL OR (${table.nightlyRateMinor} >= 0 AND ${table.nightlyRateMinor} = trunc(${table.nightlyRateMinor}) AND ${table.nightlyRateMinor} <= 99999999999999999999)`),
   total: check('hotel_reservation_total_check', sql`${table.totalMinor} IS NULL OR (${table.totalMinor} >= 0 AND ${table.totalMinor} = trunc(${table.totalMinor}) AND ${table.totalMinor} <= 99999999999999999999)`),
   tenantCreated: index('hotel_reservation_tenant_created_idx').on(table.tenantId, table.createdAt, table.id),
+  webBookingKey: uniqueIndex('hotel_reservation_web_booking_key_idx').on(table.tenantId, table.webBookingKey).where(sql`${table.webBookingKey} IS NOT NULL`),
   tenantRoomDates: index('hotel_reservation_tenant_room_dates_idx').on(table.tenantId, table.roomId, table.checkIn, table.checkOut),
 }));
 

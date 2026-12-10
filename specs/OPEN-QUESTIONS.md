@@ -57,4 +57,5 @@
 - Pregunta. ¿Se confirma al instante con una tarifa por noche configurada por tipo de habitación y sin cobro web en esta primera versión?
 - Opciones. Confirmación al precio publicado o solicitud en línea para que recepción cotice y confirme.
 - Recomendación. Confirmación inmediata con tarifa explícita y total visible. Una habitación solo se ofrece para reserva directa cuando tiene una tarifa configurada.
-- Estado. Pendiente de decisión comercial antes de implementar la confirmación pública.
+- Decisión del propietario (2026-12-10). Confirmación inmediata, con total visible calculado a partir de la tarifa por noche que configure el hotel y sin cobro en línea en la primera versión.
+- Estado. APROBADA. Primera validación en el Preview aislado con Grand Vista Hotel.

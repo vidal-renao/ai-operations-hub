@@ -1,7 +1,7 @@
 'use server';
 
 import { TRPCError } from '@trpc/server';
-import { hotelDateIsValid } from '@hub/db';
+import { audit, hotelDateIsValid, getHotelSettingsForUpdate, listHotelRoomOptions, setHotelPublicBooking, withTenant } from '@hub/db';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
@@ -176,5 +176,38 @@ export async function saveHotelQuoteAction(formData: FormData): Promise<void> {
   }
   revalidatePath(base);
   revalidatePath(`/app/${session.tenantSlug}/dashboard`);
+  redirect(base);
+}
+
+export async function setHotelWebBookingAction(tenantSlug: string, formData: FormData): Promise<void> {
+  const { session, caller } = await getHotelCaller(tenantSlug, 'crm.record.manage');
+  const base = `/app/${session.tenantSlug}/hotel/settings`;
+  try {
+    await caller.settings.get({ tenantSlug: session.tenantSlug });
+    await withTenant(session.tenantId, async (db) => {
+      const settings = await getHotelSettingsForUpdate(db, session.tenantId);
+      if (!settings) throw new RangeError('Hotel settings must be configured');
+      const enabled = formData.get('enabled') === 'yes';
+      const currency = settings.currency;
+      if (enabled && (!currency || currency !== formData.get('currency'))) throw new RangeError('Hotel currency changed');
+      const roomTypes = new Set((await listHotelRoomOptions(db, session.tenantId)).map((room) => room.roomType));
+      const rates = enabled && currency ? [...roomTypes].flatMap((roomType) => {
+        const amount = z.string().trim().max(24).parse(formData.get(`rate:${roomType}`) ?? '');
+        if (!amount) return [];
+        const nightlyRateMinor = amountToMinor(amount, currency);
+        if (!/^[1-9][0-9]{0,16}$/.test(nightlyRateMinor)) throw new RangeError('Invalid web rate');
+        return [{ roomType, nightlyRateMinor }];
+      }) : [];
+      if (enabled && rates.length === 0) throw new RangeError('At least one web rate is required');
+      await setHotelPublicBooking(db, session.tenantId, enabled && currency ? { currency, rates } : null);
+      await audit(db, {
+        tenantId: session.tenantId, actorId: session.actorId, action: 'hotel.settings.update',
+        entityType: 'hotel_settings', entityId: session.tenantId, payload: { fields: ['publicBooking'], enabled },
+      });
+    });
+  } catch (error) {
+    redirect(`${base}?error=${errorReason(error)}`);
+  }
+  revalidatePath(`/book/${session.tenantSlug}`);
   redirect(base);
 }

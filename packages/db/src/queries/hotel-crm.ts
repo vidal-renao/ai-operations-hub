@@ -1,8 +1,9 @@
-import { and, asc, desc, eq, getTableColumns, gt, ilike, inArray, isNotNull, lt, ne, or } from 'drizzle-orm';
+import { and, asc, desc, eq, getTableColumns, gt, ilike, inArray, isNotNull, lt, ne, or, sql } from 'drizzle-orm';
 import type { HubDb } from '../client.js';
+import { auditLog } from '../schema/itsm.js';
 import { crmContact } from '../schema/crm.js';
 import { hotelGuest, hotelReservation, hotelRoom, hotelSettings } from '../schema/hotel-crm.js';
-import type { HotelGuest, HotelReservation, HotelReservationStatus, HotelRoom, HotelSettings } from '../schema/hotel-crm.js';
+import type { HotelGuest, HotelPublicBookingSettings, HotelReservation, HotelReservationStatus, HotelRoom, HotelSettings } from '../schema/hotel-crm.js';
 
 export interface HotelListFilters { query?: string; limit?: number; offset?: number }
 export interface HotelGuestFields { contactId: string; preferences?: string | null }
@@ -203,10 +204,11 @@ function reservationChanges(fields: Partial<HotelReservationFields>): Partial<Ho
   return changes;
 }
 
-export async function createHotelReservation(db: HubDb, tenantId: string, fields: HotelReservationFields): Promise<HotelReservation> {
+export async function createHotelReservation(db: HubDb, tenantId: string, fields: HotelReservationFields, webBooking?: { key: string; quote: HotelQuoteSnapshot }): Promise<HotelReservation> {
   validateHotelReservationDates(fields);
   const rows = await db.insert(hotelReservation).values({
     tenantId, guestId: fields.guestId, title: fields.title, status: fields.status, ...reservationChanges(fields),
+    ...(webBooking ? { webBookingKey: webBooking.key, ...webBooking.quote } : {}),
   }).returning();
   if (!rows[0]) throw new Error('createHotelReservation: insert returned no row');
   return rows[0];
@@ -256,4 +258,43 @@ export async function hasHotelRoomConflict(
     ...overlappingHotelStays(checkIn, checkOut, settings.pendingBlocksRoom, excludeId),
   )).limit(1);
   return rows.length > 0;
+}
+
+export async function setHotelPublicBooking(
+  db: HubDb, tenantId: string, config: HotelPublicBookingSettings | null,
+): Promise<void> {
+  await db.update(hotelSettings).set({ publicBooking: config, updatedAt: new Date() })
+    .where(eq(hotelSettings.tenantId, tenantId));
+}
+
+export async function getHotelWebBooking(db: HubDb, tenantId: string, key: string): Promise<HotelReservation | null> {
+  const [record] = await db.select().from(hotelReservation)
+    .where(and(eq(hotelReservation.tenantId, tenantId), eq(hotelReservation.webBookingKey, key)));
+  return record ?? null;
+}
+
+export async function listAvailableHotelRooms(
+  db: HubDb, tenantId: string, checkIn: string, checkOut: string, pendingBlocksRoom: boolean, roomTypes: string[], lockFirst = false,
+): Promise<Array<{ id: string; roomType: string }>> {
+  if (roomTypes.length === 0) return [];
+  const conflicts = db.select({ id: hotelReservation.id }).from(hotelReservation).where(and(
+    eq(hotelReservation.tenantId, tenantId), eq(hotelReservation.roomId, hotelRoom.id),
+    ...overlappingHotelStays(checkIn, checkOut, pendingBlocksRoom),
+  ));
+  const available = db.select({ id: hotelRoom.id, roomType: hotelRoom.roomType }).from(hotelRoom).where(and(
+    eq(hotelRoom.tenantId, tenantId), inArray(hotelRoom.roomType, roomTypes),
+    sql`NOT EXISTS (${conflicts})`,
+  )).orderBy(asc(hotelRoom.id));
+  return lockFirst ? available.limit(1).for('share') : available;
+}
+
+export async function getHotelWebBookingVolume(db: HubDb, tenantId: string, source: string) {
+  const [result] = await db.select({
+    hotel: sql<number>`count(*)::int`,
+    source: sql<number>`(count(*) FILTER (WHERE ${auditLog.payload}->>'source' = ${source}))::int`,
+  }).from(auditLog).where(and(
+    eq(auditLog.tenantId, tenantId), eq(auditLog.action, 'hotel.reservation.web_book'),
+    gt(auditLog.createdAt, sql`now() - interval '1 hour'`),
+  ));
+  return result ?? { hotel: 0, source: 0 };
 }

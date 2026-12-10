@@ -10,9 +10,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   createCrmAccount,
   createCrmDeal,
+  createHotelReservation,
   getCrmPipelineMetrics,
   getDashboardMetrics,
   getHotelDashboardMetrics,
+  getHotelSettingsForUpdate,
+  getHotelWebBooking,
+  listAvailableHotelRooms,
   insertAuditEntry,
   listAuditLog,
   withTenant,
@@ -139,5 +143,41 @@ describeDb('dashboard and audit scoping — real database', () => {
     const foreign = await withTenant(tenantB, (db) => getHotelDashboardMetrics(db, tenantB));
     expect(foreign).toMatchObject({ requests: 0, pending: 0, confirmed: 1, rooms: 2 });
     expect(foreign.arrivals.map(({ title }) => title)).toEqual(['B private reservation']);
+  });
+
+  it('exposes only the tenant’s available room types and atomically claims the last room', async () => {
+    const [room] = await sql<{ id: string }[]>`
+      INSERT INTO hub.hotel_room (tenant_id, label, room_type)
+      VALUES (${tenantA}, 'Web Room A', 'Studio'), (${tenantB}, 'Web Room B', 'Studio') RETURNING id`;
+    const [guest] = await sql<{ id: string }[]>`
+      WITH contact AS (
+        INSERT INTO hub.crm_contact (tenant_id, first_name, last_name, name)
+        VALUES (${tenantA}, 'Booking', 'Test', 'Booking Test') RETURNING id
+      )
+      INSERT INTO hub.hotel_guest (tenant_id, contact_id)
+      SELECT ${tenantA}, id FROM contact RETURNING id`;
+    await sql`INSERT INTO hub.hotel_settings (tenant_id, pending_blocks_room, currency) VALUES (${tenantA}, true, 'EUR')`;
+    const checkIn = '2090-06-05';
+    const checkOut = '2090-06-08';
+    const reserve = (key: string) => withTenant(tenantA, async (db) => {
+      const settings = await getHotelSettingsForUpdate(db, tenantA);
+      const rooms = await listAvailableHotelRooms(db, tenantA, checkIn, checkOut, settings!.pendingBlocksRoom, ['Studio'], true);
+      if (!rooms[0]) return null;
+      expect(rooms.map(({ id }) => id)).toEqual([room!.id]);
+      return createHotelReservation(db, tenantA, {
+        status: 'confirmed', roomId: rooms[0].id, requestedRoomType: 'Studio',
+        title: 'Booking Test', guestId: guest!.id, checkIn, checkOut,
+      }, { key, quote: { pricingMode: 'nightly', currency: 'EUR', nightlyRateMinor: '15000', totalMinor: '45000' } });
+    });
+    const [first, second] = await Promise.all([reserve(randomUUID()), reserve(randomUUID())]);
+    expect([first, second].filter(Boolean)).toHaveLength(1);
+    const confirmed = first ?? second;
+    if (!confirmed?.webBookingKey) throw new Error('Expected a web booking');
+    const key = confirmed.webBookingKey;
+    expect(await withTenant(tenantA, (db) => getHotelWebBooking(db, tenantA, key)))
+      .toMatchObject({ id: confirmed.id, status: 'confirmed', totalMinor: '45000' });
+    expect(await withTenant(tenantB, (db) => getHotelWebBooking(db, tenantB, key))).toBeNull();
+    expect(await withTenant(tenantA, (db) => listAvailableHotelRooms(db, tenantA, checkOut, '2090-06-09', true, ['Studio'])))
+      .toEqual([{ id: room!.id, roomType: 'Studio' }]);
   });
 });

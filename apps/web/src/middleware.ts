@@ -9,6 +9,7 @@ import { GATE_COOKIE, deriveGateToken, constantTimeEqual } from '@/lib/gate';
  * Protects every route EXCEPT those excluded by the matcher below:
  *   /api/cron/*   — already authenticated by HMAC (migration 007)
  *   /api/health/* — intentionally public (uptime probe)
+ *   /book/*       — public hotel booking, only for hotels that opt in
  *   /gate, /api/gate — the unlock flow itself
  *   /_next, favicon — static assets
  *
@@ -45,5 +46,5 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|gate|login|register|setup|auth/callback|api/gate|api/cron|api/health).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|book(?:/|$)|gate|login|register|setup|auth/callback|api/gate|api/cron|api/health).*)'],
 };

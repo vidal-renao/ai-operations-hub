@@ -66,3 +66,7 @@ El resto de las funciones permanece en el plan hasta completar su definición, i
 ## Evidencia de aceptación
 
 Usuario de A intenta leer o modificar IDs de B y recibe NOT_FOUND. Un usuario sin permisos es rechazado antes de DB. Un contacto no puede apuntar a una empresa cliente de otro tenant. El fallo de auditoría revierte la mutación. Las pantallas permiten búsqueda, paginación, alta y edición mediante el API real del proyecto. Se prueban roles de lectura y gestión por separado. Las migraciones se validan en una base de desarrollo antes de aplicar al proyecto remoto compartido.
+
+### Reserva web del hotel (primera versión aprobada)
+
+Recepción conserva la reserva asistida. Un hotel que activa su página publica tarifas nocturnas por tipo de habitación en la moneda configurada. El huésped busca por fechas, ve los tipos disponibles y el precio total, elige uno y facilita nombre, apellidos y correo sin crearse una cuenta. Se confirma en pantalla y no se cobra en línea. El sistema asigna una habitación disponible, registra la tarifa confirmada y mantiene inventario y bloqueo compartidos con recepción. Si cambia el precio o se agota un tipo, el huésped vuelve a consultar y puede elegir uno de los tipos alternativos. La página no publica números de habitación, huéspedes ni reservas existentes.
