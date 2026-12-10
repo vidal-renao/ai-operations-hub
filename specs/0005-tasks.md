@@ -74,6 +74,7 @@
 - [x] T-0906 Live dashboard (FR-IMP-06): tickets/AI-spend/workflow/activity widgets from existing tables; per active module. [1c92964]
 - [x] T-0907 Design direction (FR-IMP-07): ADR-003 (palette/type/layout/motion) applied to shell + dashboard + one module; tokens only, quality floor met. [5fa7088]
 - [x] T-0908 Hotel dashboard: tenant-scoped reservation counts, upcoming arrivals and readable activity, verified in an authenticated browser and with PostgreSQL isolation tests. [8ded00b]
+- [x] T-0909 Hotel web booking: opt-in rates, guest checkout without an account, shared inventory and atomic confirmation. Verified in an anonymous browser and with PostgreSQL isolation and concurrency tests. [32ba128]
 
 ## M-HARD — Enterprise hardening wave  (see 0007-enterprise-hardening.md)
 - [x] T-1001 Security headers (FR-HARD-01/NFR-HARD-01): global CSP + HSTS + X-Frame-Options + nosniff + Referrer-Policy + Permissions-Policy via `next.config` `headers()`; header-contract test in `pnpm verify`. [977a196]
