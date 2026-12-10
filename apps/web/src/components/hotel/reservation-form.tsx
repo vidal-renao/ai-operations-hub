@@ -1,26 +1,89 @@
+'use client';
+
+import { useState, useTransition } from 'react';
+import type { FormEvent } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
+import { msg } from '@/lib/i18n-client';
+import { trpc } from '@/lib/trpc/client';
+import { TrpcProvider } from '@/lib/trpc/provider';
+import { HotelError } from './error';
 import type { HotelOptions, HotelReservation } from './types';
 
 const inputClass =
   'w-full rounded-md border border-hub-slate-300 bg-white px-3 py-2 text-body text-ink focus:outline-none focus:ring-2 focus:ring-primary/50';
 
-export function ReservationForm({
-  tenantSlug,
-  record,
-  options,
-  hasPolicy,
-  action,
-  t,
-}: {
+interface ReservationFormProps {
   tenantSlug: string;
   record?: HotelReservation;
   options: HotelOptions;
   hasPolicy: boolean;
   action: (formData: FormData) => Promise<void>;
-  t: (key: string) => string;
-}) {
+  submitAction: (formData: FormData) => Promise<{ path: string; error?: string }>;
+  messages: Record<string, unknown>;
+}
+
+export function ReservationForm(props: ReservationFormProps) {
+  return <TrpcProvider><ReservationFields {...props} /></TrpcProvider>;
+}
+
+function ReservationFields({
+  tenantSlug,
+  record,
+  options,
+  hasPolicy,
+  action,
+  submitAction,
+  messages,
+}: ReservationFormProps) {
+  const t = (key: string) => msg(messages, key);
+  const router = useRouter();
+  const [checkIn, setCheckIn] = useState(record?.checkIn ?? '');
+  const [checkOut, setCheckOut] = useState(record?.checkOut ?? '');
+  const [status, setStatus] = useState<string>(record?.status ?? '');
+  const [roomId, setRoomId] = useState(record?.roomId ?? '');
+  const [error, setError] = useState<string>();
+  const [saving, startSaving] = useTransition();
+  const canCheck = hasPolicy && checkIn !== '' && checkOut > checkIn;
+  const availability = useQuery(trpc.hotelCrm.rooms.availabilityForStay.queryOptions({
+    tenantSlug, checkIn, checkOut, ...(record ? { excludeId: record.id } : {}),
+  }, { enabled: canCheck, retry: false, refetchOnWindowFocus: false }));
+  const checked = canCheck ? availability.data : undefined;
+  const blocked = new Set(checked?.blockedRoomIds);
+  const blocksRoom = status === 'confirmed' || (status === 'pending' && checked?.pendingBlocksRoom);
+  const selectedUnavailable = !!blocksRoom && blocked.has(roomId);
+  const availabilityMessage = !canCheck ? 'availability.choose_dates'
+    : availability.isFetching ? 'availability.loading'
+    : availability.isError || !checked ? 'availability.failed'
+    : selectedUnavailable ? 'availability.choose_another'
+    : options.rooms.some((room) => !blocked.has(room.id)) ? 'availability.checked'
+    : 'availability.no_rooms';
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving || selectedUnavailable) return;
+    const values = new FormData(event.currentTarget);
+    setError(undefined);
+    startSaving(async () => {
+      try {
+        const result = await submitAction(values);
+        if (result.error) {
+          setError(result.error);
+          if (result.error === 'conflict' && canCheck) void availability.refetch();
+        } else if (record) {
+          router.refresh();
+        } else {
+          router.push(result.path);
+        }
+      } catch {
+        setError('save_failed');
+      }
+    });
+  }
+
   return (
-    <form action={action} className="space-y-4 max-w-3xl">
+    <form action={action} onSubmit={submit} className="space-y-4 max-w-3xl">
       <input type="hidden" name="tenantSlug" value={tenantSlug} />
       <input type="hidden" name="id" value={record?.id ?? ''} />
       <div>
@@ -64,7 +127,8 @@ export function ReservationForm({
             id="hotel-status"
             name="status"
             required
-            defaultValue={record?.status ?? ''}
+            value={status}
+            onChange={(event) => setStatus(event.target.value)}
             className={inputClass}
           >
             <option value="">{t('choose_status')}</option>
@@ -86,7 +150,8 @@ export function ReservationForm({
             id="hotel-check-in"
             name="checkIn"
             type="date"
-            defaultValue={record?.checkIn ?? ''}
+            value={checkIn}
+            onChange={(event) => setCheckIn(event.target.value)}
             className={inputClass}
           />
         </div>
@@ -98,7 +163,8 @@ export function ReservationForm({
             id="hotel-check-out"
             name="checkOut"
             type="date"
-            defaultValue={record?.checkOut ?? ''}
+            value={checkOut}
+            onChange={(event) => setCheckOut(event.target.value)}
             className={inputClass}
           />
         </div>
@@ -127,16 +193,24 @@ export function ReservationForm({
             id="hotel-room"
             name="roomId"
             disabled={!hasPolicy}
-            defaultValue={record?.roomId ?? ''}
+            value={roomId}
+            onChange={(event) => setRoomId(event.target.value)}
+            aria-describedby={hasPolicy ? 'hotel-room-availability' : undefined}
             className={inputClass}
           >
             <option value="">{t('no_room')}</option>
             {options.rooms.map((room) => (
-              <option key={room.id} value={room.id}>
+              <option key={room.id} value={room.id} disabled={!!blocksRoom && blocked.has(room.id) && room.id !== roomId}>
                 {room.label} · {room.roomType}
+                {checked && ` · ${t(blocked.has(room.id) ? 'availability.occupied' : 'availability.available')}`}
               </option>
             ))}
           </select>
+          {hasPolicy && (
+            <p id="hotel-room-availability" role="status" className="text-small text-hub-slate-600 mt-2">
+              {t(availabilityMessage)}
+            </p>
+          )}
           {!hasPolicy && (
             <>
               <input type="hidden" name="roomId" value={record?.roomId ?? ''} />
@@ -187,9 +261,10 @@ export function ReservationForm({
           />
         </div>
       ))}
+      <HotelError error={error} t={t} />
       <div className="flex gap-4 items-center">
-        <button type="submit" className="rounded-md bg-primary px-4 py-2 text-white font-semibold">
-          {t('save')}
+        <button type="submit" disabled={saving || selectedUnavailable} className="rounded-md bg-primary px-4 py-2 text-white font-semibold disabled:opacity-50">
+          {t(saving ? 'availability.saving' : 'save')}
         </button>
         <Link href={`/app/${tenantSlug}/hotel/reservations`} className="text-primary text-small">
           {t('cancel')}

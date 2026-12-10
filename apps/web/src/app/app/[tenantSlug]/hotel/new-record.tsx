@@ -1,11 +1,11 @@
 import Link from 'next/link';
-import { getTranslations } from '@/lib/i18n';
+import { getMessages, getTranslations } from '@/lib/i18n';
 import { GuestForm, RoomForm } from '@/components/hotel/profile-forms';
 import { ReservationForm } from '@/components/hotel/reservation-form';
 import { HotelError } from '@/components/hotel/error';
 import { crmPageQuery } from '../crm/data';
 import { getHotelCaller } from './data';
-import { saveGuestAction, saveRoomAction, saveReservationAction } from './actions';
+import { saveGuestAction, saveRoomAction, saveReservationAction, submitReservationAction } from './actions';
 
 export interface HotelNewProps {
   params: Promise<{ tenantSlug: string }>;
@@ -52,7 +52,8 @@ export async function HotelNewRecord({
         options={{ guests, rooms, accounts }}
         hasPolicy={settings !== null}
         action={saveReservationAction}
-        t={t}
+        submitAction={submitReservationAction}
+        messages={await getMessages('hotel')}
       />
     );
   }

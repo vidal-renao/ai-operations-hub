@@ -16,6 +16,7 @@ import {
   saveRoomAction,
   saveReservationAction,
   saveHotelQuoteAction,
+  submitReservationAction,
 } from './actions';
 
 export interface HotelDetailProps {
@@ -159,7 +160,8 @@ export async function HotelDetailRecord({
               options={options}
               hasPolicy={settings !== null}
               action={saveReservationAction}
-              t={t}
+              submitAction={submitReservationAction}
+              messages={messages}
             />
             {settings?.currency ? (
               <form action={saveHotelQuoteAction} className="space-y-4 max-w-2xl">

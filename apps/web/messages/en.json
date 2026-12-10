@@ -51,6 +51,17 @@
       "nightly_dates_help": "Saving changed dates recalculates the total using the recorded nightly rate.",
       "configure_policy": "Configure the hotel policy to assign rooms."
     },
+    "availability": {
+      "choose_dates": "Enter arrival and departure dates to see availability.",
+      "loading": "Checking room availability…",
+      "checked": "Availability for the selected dates.",
+      "failed": "Availability could not be checked. The room will be checked when you save.",
+      "no_rooms": "No rooms are available for the selected dates.",
+      "choose_another": "The selected room is unavailable. Choose another room or change the dates.",
+      "available": "Available",
+      "occupied": "Unavailable",
+      "saving": "Saving…"
+    },
     "status": {
       "request": "Request",
       "pending": "Pending",

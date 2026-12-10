@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   listHotelGuests: vi.fn(), listHotelGuestOptions: vi.fn(), getHotelGuest: vi.fn(), createHotelGuest: vi.fn(), updateHotelGuest: vi.fn(),
   listHotelRooms: vi.fn(), listHotelRoomOptions: vi.fn(), getHotelRoom: vi.fn(), createHotelRoom: vi.fn(), updateHotelRoom: vi.fn(),
   listHotelReservations: vi.fn(), getHotelReservation: vi.fn(), getHotelReservationForUpdate: vi.fn(),
-  createHotelReservation: vi.fn(), updateHotelReservation: vi.fn(), hasHotelRoomConflict: vi.fn(),
+  createHotelReservation: vi.fn(), updateHotelReservation: vi.fn(), hasHotelRoomConflict: vi.fn(), getHotelRoomAvailability: vi.fn(),
 }));
 vi.mock('@hub/db', async (importOriginal) => ({ ...await importOriginal<typeof import('@hub/db')>(), ...mocks }));
 
@@ -148,6 +148,17 @@ describe('hotel requests, assignment policy and audit', () => {
   it('checks room availability only in the authorized company', async () => {
     await expect(caller().rooms.availability({ tenantSlug: 'hotel-a', roomId, checkIn: '2026-12-01', checkOut: '2026-12-03' })).resolves.toEqual({ conflict: false });
     expect(mocks.hasHotelRoomConflict).toHaveBeenCalledWith(tx, tenant, roomId, '2026-12-01', '2026-12-03', undefined);
+  });
+
+  it('returns only room availability for a valid stay in the authorized company', async () => {
+    const stay = { tenantSlug: 'hotel-a', checkIn: '2026-12-01', checkOut: '2026-12-03', excludeId: id };
+    const availability = { pendingBlocksRoom: true, blockedRoomIds: [roomId] };
+    mocks.getHotelRoomAvailability.mockResolvedValue(availability);
+    const reader = caller(['crm.record.view']);
+    await expect(reader.rooms.availabilityForStay(stay)).resolves.toEqual(availability);
+    await expect(reader.rooms.availabilityForStay({ ...stay, tenantSlug: 'hotel-b' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(reader.rooms.availabilityForStay({ ...stay, checkOut: stay.checkIn })).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    expect(mocks.getHotelRoomAvailability).toHaveBeenCalledExactlyOnceWith(tx, tenant, stay.checkIn, stay.checkOut, id);
   });
 });
 

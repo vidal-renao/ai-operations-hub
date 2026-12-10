@@ -69,7 +69,7 @@ export {
   listHotelGuests, listHotelGuestOptions, getHotelGuest, createHotelGuest, updateHotelGuest,
   listHotelRooms, listHotelRoomOptions, getHotelRoom, createHotelRoom, updateHotelRoom,
   listHotelReservations, getHotelReservation, getHotelReservationForUpdate,
-  createHotelReservation, updateHotelReservation, hasHotelRoomConflict,
+  createHotelReservation, updateHotelReservation, hasHotelRoomConflict, getHotelRoomAvailability,
 } from './queries/hotel-crm.js';
 export type {
   HotelListFilters, HotelGuestFields, HotelRoomFields,

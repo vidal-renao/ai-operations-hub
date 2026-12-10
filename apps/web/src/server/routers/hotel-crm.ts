@@ -6,7 +6,7 @@ import {
   listHotelGuests, listHotelGuestOptions, getHotelGuest, createHotelGuest, updateHotelGuest,
   listHotelRooms, listHotelRoomOptions, getHotelRoom, createHotelRoom, updateHotelRoom,
   listHotelReservations, getHotelReservation, getHotelReservationForUpdate,
-  createHotelReservation, updateHotelReservation, hasHotelRoomConflict,
+  createHotelReservation, updateHotelReservation, hasHotelRoomConflict, getHotelRoomAvailability,
 } from '@hub/db';
 import type { HubDb, HotelGuestFields, HotelRoomFields, HotelReservationFields, HotelQuoteSnapshot } from '@hub/db';
 import { calculateHotelQuote } from '@/lib/hotel-money';
@@ -22,6 +22,9 @@ const List = Tenant.extend({
 const NullableText = z.string().max(10_000).nullable().optional();
 const NullableId = z.string().uuid().nullable().optional();
 const CalendarDate = z.string().refine(hotelDateIsValid, 'Invalid calendar date');
+const StayDates = Tenant.extend({
+  checkIn: CalendarDate, checkOut: CalendarDate, excludeId: z.string().uuid().optional(),
+});
 const Status = z.enum(['request', 'pending', 'confirmed', 'cancelled']);
 const Minor = z.string().regex(/^(0|[1-9][0-9]{0,19})$/);
 const GuestFields = z.object({ contactId: z.string().uuid(), preferences: NullableText });
@@ -198,9 +201,8 @@ export const hotelCrmRouter = router({
           return record;
         });
       }),
-    availability: permissionProcedure('crm.record.view').input(Tenant.extend({
-      roomId: z.string().uuid(), checkIn: CalendarDate, checkOut: CalendarDate, excludeId: z.string().uuid().optional(),
-    })).output(z.object({ conflict: z.boolean() }))
+    availability: permissionProcedure('crm.record.view').input(StayDates.extend({ roomId: z.string().uuid() }))
+      .output(z.object({ conflict: z.boolean() }))
       .query(async ({ input }) => hotelResult(async () => {
         validateHotelReservationDates({ status: 'confirmed', checkIn: input.checkIn, checkOut: input.checkOut });
         const tenant = await tenantId(input.tenantSlug);
@@ -208,6 +210,13 @@ export const hotelCrmRouter = router({
           if (!await getHotelRoom(db, tenant, input.roomId)) throw new TRPCError({ code: 'NOT_FOUND', message: 'Room not found' });
           return { conflict: await hasHotelRoomConflict(db, tenant, input.roomId, input.checkIn, input.checkOut, input.excludeId) };
         });
+      })),
+    availabilityForStay: permissionProcedure('crm.record.view').input(StayDates)
+      .output(z.object({ pendingBlocksRoom: z.boolean(), blockedRoomIds: z.array(z.string().uuid()) }).nullable())
+      .query(async ({ input }) => hotelResult(async () => {
+        validateHotelReservationDates({ status: 'confirmed', checkIn: input.checkIn, checkOut: input.checkOut });
+        const tenant = await tenantId(input.tenantSlug);
+        return withTenant(tenant, (db) => getHotelRoomAvailability(db, tenant, input.checkIn, input.checkOut, input.excludeId));
       })),
     create: permissionProcedure('crm.record.manage').input(Tenant.merge(RoomFields)).output(RoomOutput)
       .mutation(async ({ input, ctx }) => hotelResult(async () => {

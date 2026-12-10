@@ -6,6 +6,7 @@ import {
   saveGuestAction,
   saveRoomAction,
   saveReservationAction,
+  submitReservationAction,
   setHotelSettingsAction,
   saveHotelQuoteAction,
 } from './actions';
@@ -46,6 +47,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('./data', () => ({ getHotelCaller: mocks.getHotelCaller }));
 vi.mock('next/cache', () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
   redirect: (path: string) => {
     throw new Error(`redirect:${path}`);
   },
@@ -55,7 +57,10 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('@/lib/i18n', () => ({
   getTranslations: async () => (key: string) => key,
-  getMessages: async () => ({ quote: { title: 'Quote', manual: 'Manual', nightly: 'Nightly' } }),
+  getMessages: async () => ({
+    quote: { title: 'Quote', manual: 'Manual', nightly: 'Nightly' },
+    reservations: { configure_policy: 'reservations.configure_policy' },
+  }),
 }));
 
 const id = '11111111-1111-4111-8111-111111111111';
@@ -411,5 +416,16 @@ describe('hotel server action contracts', () => {
     await expect(saveReservationAction(form())).rejects.toThrow(
       'redirect:/app/hotel-demo/hotel/reservations/new?error=conflict',
     );
+  });
+
+  it('returns a room conflict inline so the reservation form can keep the entered values', async () => {
+    mocks.reservationsCreate.mockRejectedValue(
+      new TRPCError({ code: 'CONFLICT', message: 'sensitive room details' }),
+    );
+    await expect(submitReservationAction(form())).resolves.toEqual({
+      path: '/app/hotel-demo/hotel/reservations/new',
+      error: 'conflict',
+    });
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
 });

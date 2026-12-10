@@ -16,6 +16,8 @@ const CalendarDate = z
   .transform((value) => value || null);
 const Status = z.enum(['request', 'pending', 'confirmed', 'cancelled']);
 
+interface HotelSaveResult { path: string; error?: string }
+
 function errorReason(error: unknown): string {
   if (
     error instanceof z.ZodError ||
@@ -30,7 +32,7 @@ function errorReason(error: unknown): string {
 async function saveHotelRecord(
   kind: 'guests' | 'rooms' | 'reservations',
   formData: FormData,
-): Promise<void> {
+): Promise<HotelSaveResult> {
   const tenantSlug = z.string().min(1).parse(formData.get('tenantSlug'));
   const { session, caller } = await getHotelCaller(tenantSlug, 'crm.record.manage');
   const base = `/app/${session.tenantSlug}/hotel/${kind}`;
@@ -82,20 +84,29 @@ async function saveHotelRecord(
       savedId = saved.id;
     }
   } catch (error) {
-    redirect(`${base}/${back}?error=${errorReason(error)}`);
+    return { path: `${base}/${back}`, error: errorReason(error) };
   }
   revalidatePath(base);
-  redirect(`${base}/${savedId}`);
+  const path = `${base}/${savedId}`;
+  revalidatePath(path);
+  return { path };
+}
+
+function redirectToResult({ path, error }: HotelSaveResult): never {
+  redirect(error ? `${path}?error=${error}` : path);
 }
 
 export async function saveGuestAction(formData: FormData): Promise<void> {
-  await saveHotelRecord('guests', formData);
+  redirectToResult(await saveHotelRecord('guests', formData));
 }
 export async function saveRoomAction(formData: FormData): Promise<void> {
-  await saveHotelRecord('rooms', formData);
+  redirectToResult(await saveHotelRecord('rooms', formData));
 }
 export async function saveReservationAction(formData: FormData): Promise<void> {
-  await saveHotelRecord('reservations', formData);
+  redirectToResult(await saveHotelRecord('reservations', formData));
+}
+export async function submitReservationAction(formData: FormData): Promise<HotelSaveResult> {
+  return saveHotelRecord('reservations', formData);
 }
 
 export async function setHotelSettingsAction(formData: FormData): Promise<void> {

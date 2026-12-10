@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, getTableColumns, gt, ilike, inArray, lt, ne, or } from 'drizzle-orm';
+import { and, asc, desc, eq, getTableColumns, gt, ilike, inArray, isNotNull, lt, ne, or } from 'drizzle-orm';
 import type { HubDb } from '../client.js';
 import { crmContact } from '../schema/crm.js';
 import { hotelGuest, hotelReservation, hotelRoom, hotelSettings } from '../schema/hotel-crm.js';
@@ -219,6 +219,31 @@ export async function updateHotelReservation(db: HubDb, tenantId: string, id: st
   return rows[0] ?? null;
 }
 
+function overlappingHotelStays(checkIn: string, checkOut: string, pendingBlocksRoom: boolean, excludeId?: string) {
+  const conditions = [
+    lt(hotelReservation.checkIn, checkOut), gt(hotelReservation.checkOut, checkIn),
+    pendingBlocksRoom
+      ? inArray(hotelReservation.status, ['pending', 'confirmed'])
+      : eq(hotelReservation.status, 'confirmed'),
+  ];
+  if (excludeId !== undefined) conditions.push(ne(hotelReservation.id, excludeId));
+  return conditions;
+}
+
+/** Return only room IDs. The write-time SQL guard still makes the atomic decision. */
+export async function getHotelRoomAvailability(
+  db: HubDb, tenantId: string, checkIn: string, checkOut: string, excludeId?: string,
+): Promise<{ pendingBlocksRoom: boolean; blockedRoomIds: string[] } | null> {
+  validateHotelReservationDates({ status: 'confirmed', checkIn, checkOut });
+  const settings = await getHotelSettings(db, tenantId);
+  if (!settings) return null;
+  const rows = await db.selectDistinct({ roomId: hotelReservation.roomId }).from(hotelReservation).where(and(
+    eq(hotelReservation.tenantId, tenantId), isNotNull(hotelReservation.roomId),
+    ...overlappingHotelStays(checkIn, checkOut, settings.pendingBlocksRoom, excludeId),
+  ));
+  return { pendingBlocksRoom: settings.pendingBlocksRoom, blockedRoomIds: rows.flatMap(({ roomId }) => roomId === null ? [] : [roomId]) };
+}
+
 /** Informational availability. The write-time SQL guard makes the final atomic decision. */
 export async function hasHotelRoomConflict(
   db: HubDb, tenantId: string, roomId: string, checkIn: string, checkOut: string, excludeId?: string,
@@ -226,14 +251,9 @@ export async function hasHotelRoomConflict(
   validateHotelReservationDates({ status: 'confirmed', checkIn, checkOut });
   const settings = await getHotelSettings(db, tenantId);
   if (!settings) throw new RangeError('Hotel policy must be configured before checking room availability');
-  const conditions = [
+  const rows = await db.select({ id: hotelReservation.id }).from(hotelReservation).where(and(
     eq(hotelReservation.tenantId, tenantId), eq(hotelReservation.roomId, roomId),
-    lt(hotelReservation.checkIn, checkOut), gt(hotelReservation.checkOut, checkIn),
-    settings.pendingBlocksRoom
-      ? inArray(hotelReservation.status, ['pending', 'confirmed'])
-      : eq(hotelReservation.status, 'confirmed'),
-  ];
-  if (excludeId !== undefined) conditions.push(ne(hotelReservation.id, excludeId));
-  const rows = await db.select({ id: hotelReservation.id }).from(hotelReservation).where(and(...conditions)).limit(1);
+    ...overlappingHotelStays(checkIn, checkOut, settings.pendingBlocksRoom, excludeId),
+  )).limit(1);
   return rows.length > 0;
 }

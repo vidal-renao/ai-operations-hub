@@ -51,6 +51,17 @@
       "nightly_dates_help": "Al guardar cambios de fechas se recalcula el total con la tarifa por noche registrada.",
       "configure_policy": "Configura la política del hotel para asignar habitaciones."
     },
+    "availability": {
+      "choose_dates": "Indica las fechas de llegada y salida para consultar disponibilidad.",
+      "loading": "Comprobando la disponibilidad…",
+      "checked": "Disponibilidad para las fechas seleccionadas.",
+      "failed": "No se pudo consultar la disponibilidad. La habitación se comprobará al guardar.",
+      "no_rooms": "No hay habitaciones disponibles para las fechas seleccionadas.",
+      "choose_another": "La habitación elegida no está disponible. Selecciona otra o cambia las fechas.",
+      "available": "Disponible",
+      "occupied": "No disponible",
+      "saving": "Guardando…"
+    },
     "status": {
       "request": "Solicitud",
       "pending": "Pendiente",

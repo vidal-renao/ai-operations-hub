@@ -39,7 +39,7 @@ import { hotelGuest, hotelReservation, hotelRoom, hotelSettings } from '../schem
 import {
   getHotelGuest, getHotelRoom, getHotelReservation, getHotelReservationForUpdate,
   listHotelGuests, listHotelGuestOptions, listHotelRooms, listHotelRoomOptions, listHotelReservations,
-  updateHotelGuest, updateHotelRoom, updateHotelReservation, createHotelReservation, hasHotelRoomConflict,
+  updateHotelGuest, updateHotelRoom, updateHotelReservation, createHotelReservation, hasHotelRoomConflict, getHotelRoomAvailability,
 } from './hotel-crm.js';
 
 const TENANT = 'b9f19212-6146-46c5-9b3b-925f573667fd';
@@ -159,5 +159,18 @@ describe('hotel query tenant and relation boundaries', () => {
     expect(params).toContain('confirmed');
     expect(params.includes('pending')).toBe(pendingBlocksRoom);
     expect(params).toContain(ID);
+  });
+
+  it('returns distinct assigned room IDs for overlapping stays and excludes the reservation being edited', async () => {
+    execute.mockResolvedValueOnce({ rows: [[TENANT, true, null, '2026-11-29T00:00:00Z']] });
+    execute.mockResolvedValueOnce({ rows: [[ROOM]] });
+    await expect(getHotelRoomAvailability(db, TENANT, '2026-12-01', '2026-12-03', ID))
+      .resolves.toEqual({ pendingBlocksRoom: true, blockedRoomIds: [ROOM] });
+    const [query, params] = execute.mock.calls[1]!;
+    expect(query).toContain('select distinct "room_id"');
+    expect(query).toContain('"hotel_reservation"."room_id" is not null');
+    expect(query).toContain('"hotel_reservation"."check_in" <');
+    expect(query).toContain('"hotel_reservation"."check_out" >');
+    expect(params).toEqual([TENANT, '2026-12-03', '2026-12-01', 'pending', 'confirmed', ID]);
   });
 });
