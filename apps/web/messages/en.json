@@ -730,7 +730,30 @@
       "view_workflows": "View workflows",
       "recent_activity": "Recent activity",
       "full_audit": "Full audit log",
-      "nothing_yet": "Nothing has happened yet. Create a ticket or run a workflow to see it here."
+      "nothing_yet": "Nothing has happened yet. Create a ticket or run a workflow to see it here.",
+      "hotel": {
+        "title": "Hotel overview",
+        "requests": "Open requests",
+        "pending": "Pending stays",
+        "confirmed": "Confirmed stays",
+        "rooms": "Rooms registered",
+        "view_reservations": "View reservations",
+        "view_rooms": "View rooms",
+        "arrivals": "Upcoming arrivals",
+        "no_arrivals": "No pending or confirmed arrivals are scheduled.",
+        "no_activity": "New rooms, guest profiles and reservations will appear here.",
+        "status": { "pending": "Pending", "confirmed": "Confirmed" },
+        "activity": {
+          "settings_update": "Hotel settings updated",
+          "guest_create": "Guest added",
+          "guest_update": "Guest updated",
+          "room_create": "Room added",
+          "room_update": "Room updated",
+          "reservation_create": "Reservation created",
+          "reservation_update": "Reservation updated",
+          "reservation_quote": "Quote saved"
+        }
+      }
     },
     "audit": {
       "title": "Audit log",

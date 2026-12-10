@@ -87,6 +87,7 @@ async function saveHotelRecord(
     return { path: `${base}/${back}`, error: errorReason(error) };
   }
   revalidatePath(base);
+  revalidatePath(`/app/${session.tenantSlug}/dashboard`);
   const path = `${base}/${savedId}`;
   revalidatePath(path);
   return { path };
@@ -134,6 +135,7 @@ export async function setHotelSettingsAction(formData: FormData): Promise<void> 
     redirect(`${base}?error=${errorReason(error)}`);
   }
   revalidatePath(`/app/${session.tenantSlug}/hotel`);
+  revalidatePath(`/app/${session.tenantSlug}/dashboard`);
   redirect(base);
 }
 
@@ -173,5 +175,6 @@ export async function saveHotelQuoteAction(formData: FormData): Promise<void> {
     redirect(`${base}?error=${errorReason(error)}`);
   }
   revalidatePath(base);
+  revalidatePath(`/app/${session.tenantSlug}/dashboard`);
   redirect(base);
 }

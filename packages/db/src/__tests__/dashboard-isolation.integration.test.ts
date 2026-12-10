@@ -12,6 +12,7 @@ import {
   createCrmDeal,
   getCrmPipelineMetrics,
   getDashboardMetrics,
+  getHotelDashboardMetrics,
   insertAuditEntry,
   listAuditLog,
   withTenant,
@@ -73,6 +74,10 @@ describeDb('dashboard and audit scoping — real database', () => {
     await sql`DELETE FROM hub.workflow WHERE tenant_id IN (${tenantA}, ${tenantB})`;
     await sql`DELETE FROM hub.ai_cost_ledger WHERE tenant_id IN (${tenantA}, ${tenantB})`;
     await sql`DELETE FROM hub.itsm_ticket WHERE tenant_id IN (${tenantA}, ${tenantB})`;
+    await sql`DELETE FROM hub.hotel_reservation WHERE tenant_id IN (${tenantA}, ${tenantB})`;
+    await sql`DELETE FROM hub.hotel_guest WHERE tenant_id IN (${tenantA}, ${tenantB})`;
+    await sql`DELETE FROM hub.hotel_room WHERE tenant_id IN (${tenantA}, ${tenantB})`;
+    await sql`DELETE FROM hub.crm_contact WHERE tenant_id IN (${tenantA}, ${tenantB})`;
     await sql`DELETE FROM hub.crm_deal WHERE tenant_id IN (${tenantA}, ${tenantB})`;
     await sql`DELETE FROM hub.crm_account WHERE tenant_id IN (${tenantA}, ${tenantB})`;
     await sql`DELETE FROM hub.audit_log WHERE tenant_id IN (${tenantA}, ${tenantB})`;
@@ -108,5 +113,31 @@ describeDb('dashboard and audit scoping — real database', () => {
     expect(a.every((e) => e.tenantId === tenantA)).toBe(true);
     expect(a.map((e) => e.action)).toContain('test.a');
     expect(a.map((e) => e.action)).not.toContain('test.b');
+  });
+
+  it('counts hotel operations and upcoming arrivals without exposing another company or cancelled stays', async () => {
+    const [contactA, contactB] = await sql<{ id: string }[]>`
+      INSERT INTO hub.crm_contact (tenant_id, first_name, last_name, name)
+      VALUES (${tenantA}, 'Guest', 'A', 'Guest A'), (${tenantB}, 'Guest', 'B', 'Guest B') RETURNING id`;
+    const [guestA, guestB] = await sql<{ id: string }[]>`
+      INSERT INTO hub.hotel_guest (tenant_id, contact_id)
+      VALUES (${tenantA}, ${contactA!.id}), (${tenantB}, ${contactB!.id}) RETURNING id`;
+    await sql`INSERT INTO hub.hotel_room (tenant_id, label, room_type)
+      VALUES (${tenantA}, '101', 'Double'), (${tenantB}, '201', 'Double'), (${tenantB}, '202', 'Double')`;
+    await sql`INSERT INTO hub.hotel_reservation (tenant_id, guest_id, title, status, check_in, check_out)
+      VALUES (${tenantA}, ${guestA!.id}, 'A awaiting reply', 'request', NULL, NULL),
+             (${tenantA}, ${guestA!.id}, 'A arriving first', 'pending', current_date + 1, current_date + 2),
+             (${tenantA}, ${guestA!.id}, 'A arriving later', 'confirmed', current_date + 2, current_date + 3),
+             (${tenantA}, ${guestA!.id}, 'A cancelled', 'cancelled', current_date, current_date + 1),
+             (${tenantA}, ${guestA!.id}, 'A departed', 'confirmed', current_date - 2, current_date),
+             (${tenantB}, ${guestB!.id}, 'B private reservation', 'confirmed', current_date, current_date + 1)`;
+
+    const dashboard = await withTenant(tenantA, (db) => getHotelDashboardMetrics(db, tenantA));
+    expect(dashboard).toMatchObject({ requests: 1, pending: 1, confirmed: 1, rooms: 1 });
+    expect(dashboard.arrivals.map(({ title }) => title)).toEqual(['A arriving first', 'A arriving later']);
+    expect(dashboard.arrivals[0]?.checkIn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    const foreign = await withTenant(tenantB, (db) => getHotelDashboardMetrics(db, tenantB));
+    expect(foreign).toMatchObject({ requests: 0, pending: 0, confirmed: 1, rooms: 2 });
+    expect(foreign.arrivals.map(({ title }) => title)).toEqual(['B private reservation']);
   });
 });

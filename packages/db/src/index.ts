@@ -14,7 +14,7 @@ export type { TenantMember, TenantRole } from './queries/members.js';
 export { TenantRowNotFoundError } from './queries/errors.js';
 export { audit } from './audit.js';
 export type { AuditEntry } from './audit.js';
-export { getDashboardMetrics, getCrmPipelineMetrics } from './queries/dashboard.js';
+export { getDashboardMetrics, getCrmPipelineMetrics, getHotelDashboardMetrics } from './queries/dashboard.js';
 export type { DashboardMetrics, CrmPipelineMetrics } from './queries/dashboard.js';
 export { writeCostEntry, getDailyTokenUsage, upsertEmbedding, deleteEmbeddingsBeyond, retrieveContext } from './queries/ai.js';
 export { listDocuments, getDocument, createDocument, updateDocumentPipeline } from './queries/document.js';

@@ -730,7 +730,30 @@
       "view_workflows": "Ver flujos",
       "recent_activity": "Actividad reciente",
       "full_audit": "Registro de auditoría completo",
-      "nothing_yet": "Todavía no hay actividad. Crea un ticket o ejecuta un flujo para verla aquí."
+      "nothing_yet": "Todavía no hay actividad. Crea un ticket o ejecuta un flujo para verla aquí.",
+      "hotel": {
+        "title": "Resumen del hotel",
+        "requests": "Solicitudes abiertas",
+        "pending": "Estancias pendientes",
+        "confirmed": "Estancias confirmadas",
+        "rooms": "Habitaciones registradas",
+        "view_reservations": "Ver reservas",
+        "view_rooms": "Ver habitaciones",
+        "arrivals": "Próximas llegadas",
+        "no_arrivals": "No hay llegadas pendientes ni confirmadas.",
+        "no_activity": "Aquí aparecerán las nuevas habitaciones, los perfiles de huéspedes y las reservas.",
+        "status": { "pending": "Pendiente", "confirmed": "Confirmada" },
+        "activity": {
+          "settings_update": "Configuración del hotel actualizada",
+          "guest_create": "Huésped añadido",
+          "guest_update": "Huésped actualizado",
+          "room_create": "Habitación añadida",
+          "room_update": "Habitación actualizada",
+          "reservation_create": "Reserva creada",
+          "reservation_update": "Reserva actualizada",
+          "reservation_quote": "Presupuesto guardado"
+        }
+      }
     },
     "audit": {
       "title": "Registro de auditoría",
