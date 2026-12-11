@@ -70,6 +70,26 @@ test.describe('invitations UI (need E2E_ACCESS_KEY and database)', () => {
         await expect(page.getByRole('button', { name: /^(Suspend|Suspender) / }).first()).toBeVisible();
       });
 
+      test('keyboard: the invite form is operable without a mouse and confirmation takes focus', async ({ page }) => {
+        await page.goto(url);
+        await page.locator('#invite-email').focus();
+        await page.keyboard.type(`kb-${locale}-${Date.now()}@example.com`);
+        await page.keyboard.press('Tab');
+        await expect(page.locator('#invite-role')).toBeFocused();
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('Tab'); // tid
+        await page.keyboard.press('Tab'); // submit
+        await expect(page.getByRole('button', { name: u.invite.submit })).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(page.getByText(u.invite.created)).toBeVisible();
+
+        await page.getByRole('button', { name: /^(Suspend|Suspender) / }).first().focus();
+        await page.keyboard.press('Enter');
+        await expect(page.getByRole('button', { name: u.member.confirm })).toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(page.getByRole('button', { name: u.member.cancel })).toBeFocused();
+      });
+
       test('page keeps one h1 and no stray alert text on load', async ({ page }) => {
         await page.goto(url);
         await expect(page.locator('h1')).toHaveCount(1);

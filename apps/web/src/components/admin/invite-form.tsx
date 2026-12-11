@@ -83,7 +83,7 @@ export function InviteForm({ tenantSlug, roles, messages }: Props): React.ReactE
       {/* Rendered only on error, so the page has no role=alert on load (platform E2E contract). */}
       {alertText && (
         <div ref={alertRef} tabIndex={-1} role="alert" className="focus-visible:outline-none">
-          <p className="text-small text-red-600 bg-red-50 rounded-md px-3 py-2">{alertText}</p>
+          <p className="text-small text-red-700 bg-red-50 rounded-md px-3 py-2">{alertText}</p>
         </div>
       )}
       <div className="grid gap-4 sm:grid-cols-2">
@@ -99,14 +99,14 @@ export function InviteForm({ tenantSlug, roles, messages }: Props): React.ReactE
       <div role="status">
         {loginUrl && (
           <div className="rounded-md bg-hub-slate-50 border border-hub-slate-200 p-3 space-y-2">
-            <p className="text-small text-success">{t('users.invite.created')}</p>
+            <p className="text-small text-green-700">{t('users.invite.created')}</p>
             <p className="text-small text-hub-slate-600">{t('users.invite.login_link')}:</p>
             <p className="font-mono text-small text-ink break-all select-all">{loginUrl}</p>
             <button type="button" onClick={() => { void copy(); }} className={`px-3 py-1.5 rounded-md border border-hub-slate-300 text-small text-ink hover:bg-white ${FOCUS}`}>
               {t('users.invite.copy')}
             </button>
-            {copied === 'ok' && <p className="text-small text-success">{t('users.invite.copied')}</p>}
-            {copied === 'fail' && <p className="text-small text-red-600">{t('users.invite.copy_failed')}</p>}
+            {copied === 'ok' && <p className="text-small text-green-700">{t('users.invite.copied')}</p>}
+            {copied === 'fail' && <p className="text-small text-red-700">{t('users.invite.copy_failed')}</p>}
           </div>
         )}
       </div>

@@ -128,7 +128,7 @@ export default async function UsersAndRolesPage({ params }: Props): Promise<Reac
                     {all ? t('users.all_permissions') : t('users.permissions_count', { count: r.permissions.length })}
                   </p>
                   {!all && r.permissions.length > 0 && (
-                    <p className="text-small text-hub-slate-400 mt-2 font-mono break-words">{r.permissions.join(' · ')}</p>
+                    <p className="text-small text-hub-slate-600 mt-2 font-mono break-words">{r.permissions.join(' · ')}</p>
                   )}
                 </li>
               );

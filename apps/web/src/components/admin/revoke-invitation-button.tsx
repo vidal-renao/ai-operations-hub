@@ -37,7 +37,7 @@ export function RevokeInvitationButton({ tenantSlug, invitationId, email, messag
       >
         {m.isPending ? t('users.inv.revoking') : t('users.inv.revoke')}
       </button>
-      {errorKey && <p role="alert" className="text-small text-red-600 mt-1">{t(`users.errors.${errorKey}`)}</p>}
+      {errorKey && <p role="alert" className="text-small text-red-700 mt-1">{t(`users.errors.${errorKey}`)}</p>}
     </div>
   );
 }

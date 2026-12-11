@@ -84,8 +84,8 @@ export function MemberActions({ tenantSlug, membershipId, label, status, roleId,
         </div>
       )}
 
-      {errorKey && <p role="alert" className="text-small text-red-600">{t(`users.errors.${errorKey}`)}</p>}
-      {done && <p role="status" className="text-small text-success">{t(`users.member.${done}`)}</p>}
+      {errorKey && <p role="alert" className="text-small text-red-700">{t(`users.errors.${errorKey}`)}</p>}
+      {done && <p role="status" className="text-small text-green-700">{t(`users.member.${done}`)}</p>}
     </div>
   );
 }
