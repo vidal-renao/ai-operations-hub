@@ -1,8 +1,8 @@
 # 0011 — Invitaciones de usuarios y gestión de miembros (T-0701, parte 1)
 
-**Status:** DRAFT (2026-12-11) · **Owner:** CTO · **Depende de:** ADR-006, spec 0009, OQ-018/OQ-020 · **Decisiones abiertas:** OQ-021..OQ-025
+**Status:** APPROVED (decisiones OQ-021..OQ-025 aprobadas por el propietario 2026-12-11 con las recomendaciones) · **Plan:** `docs/plans/T-0701-invitations-plan.md` **pendiente de aprobación** · **Depende de:** ADR-006, spec 0009, OQ-018/OQ-020
 
-> **Los agentes NO deben implementar este spec mientras el estado sea DRAFT.** Pasa a APPROVED cuando el CTO resuelva OQ-021..OQ-025 (sección 9) y apruebe esta spec y el plan.
+> No se implementa hasta que el propietario apruebe el plan. Los agentes no amplían el alcance más allá de esta spec; lo no cubierto va a `OPEN-QUESTIONS.md`.
 
 ## 1. Contexto y alcance
 
@@ -24,6 +24,15 @@
 Tabla `hub.invitation` (`@tenant`, RLS FORCE + política `tenant_isolation` + test cross-tenant): `id`, `tenant_id`, `email` (minúsculas), `role_id`, `status` (`pending|accepted|revoked|expired`), `expected_entra_tid` (nullable, OQ-023), `invited_by`, `expires_at`, `accepted_by_user_id`, `created_at`, `updated_at`. Índice único parcial `(tenant_id, email) WHERE status='pending'`. Sin token secreto: la invitación se acepta autenticándose con Entra con ese email (OQ-022).
 Cambio en `decideSignIn` (código security-critical, requiere revisión del CTO): un email sin `hub.user` o sin membresía activa se admite **solo si** existe una invitación `pending` no caducada para ese email, el `tid` está en `AUTH_ALLOWED_ENTRA_TENANTS` y, si la invitación fija `expected_entra_tid`, coincide. La aceptación crea `hub.user` (si falta), `hub.membership` activa y marca la invitación `accepted`, todo en una transacción, con audit.
 
+### 2.1 Decisiones aprobadas
+OQ-021 A (tabla `hub.invitation`) · OQ-022 C (sin correo en el MVP; la UI muestra la URL `/login`) · OQ-023 A (`expected_entra_tid` opcional; cierra OQ-020 B) · OQ-024 A (sin escalada; solo Owner gestiona Owners; último Owner protegido) · OQ-025 A (este spec = T-0701a; el editor de roles será T-0701b con su propio spec).
+
+### 2.2 Aclaraciones de QA de la spec (2026-12-11)
+- La aceptación se evalúa en **cada** login, no solo en el primero: un usuario ya enlazado invitado a un segundo tenant lo recibe en su siguiente login.
+- Se aceptan todas las invitaciones vigentes del email cuyo `expected_entra_tid` esté vacío o coincida con el `tid` del token; las que no coinciden quedan `pending` (no se aceptan ni se revocan). Si el usuario no tiene ninguna membresía activa y ninguna invitación aplicable, el login se rechaza.
+- Suspender no borra sesiones: el acceso se corta porque los permisos se resuelven por request sobre membresías `active` (Verified en `findActiveMemberPermissions`).
+- Una invitación caducada se marca `expired` de forma perezosa (al consultarla o intentar aceptarla); no hay job.
+
 ## 3. Requisitos funcionales (EARS)
 | ID | Requisito | Criterios de aceptación |
 |---|---|---|
@@ -32,6 +41,7 @@ Cambio en `decideSignIn` (código security-critical, requiere revisión del CTO)
 | FR-INV-03 | Si el email ya tiene membresía activa en el tenant, el sistema deberá rechazar la invitación. | Error `CONFLICT`; no se revela membresías de otros tenants. |
 | FR-INV-04 | Cuando un administrador revoque una invitación `pending`, el sistema deberá pasarla a `revoked` y dejar de admitir el login por esa invitación. | Login posterior con ese email rechazado (`no_membership`); audit `iam.invitation.revoke`. |
 | FR-INV-05 | Cuando el invitado se autentique con Entra (tenant permitido) y tenga invitación vigente, el sistema deberá crear usuario y membresía activa en una transacción y marcar la invitación `accepted`. | Idempotente ante doble clic/carrera (una sola membresía); audit `iam.invitation.accept`; aterriza en el tenant (selector A7). |
+| FR-INV-05b | Cuando un usuario ya enlazado se autentique y tenga invitaciones vigentes de otros tenants, el sistema deberá aceptarlas (aclaración 2.2). | Dos tenants, un usuario: tras el login tiene las dos membresías; la de `tid` distinto sigue `pending`. |
 | FR-INV-06 | Si la invitación está caducada, revocada o fija otro `tid`, el sistema deberá rechazar el login. | Razón registrada (`invitation_expired`, `invitation_revoked`, `tid_mismatch`) sin PII; sin crear filas. |
 | FR-INV-07 | Cuando un administrador cambie el rol de un miembro, el sistema deberá actualizar la membresía y auditar el cambio (rol anterior y nuevo). | Efecto en el siguiente request; las sesiones existentes no necesitan reiniciarse (los permisos se resuelven por request). |
 | FR-INV-08 | Cuando un administrador suspenda o reactive a un miembro, el sistema deberá cambiar `membership.status` y auditarlo. | Un miembro suspendido recibe 404/403 en el tenant; sus sesiones no se borran pero no dan acceso (comprobado). |
@@ -58,5 +68,5 @@ TDD: planificación pura (reglas de FR-INV-02/03/09/10 y decisión de sign-in) c
 ## 8. Plan técnico (boceto, se detalla tras aprobar; ≤ 10 tareas)
 1 Migración `hub_023_invitation` + RLS + test cross-tenant · 2 Zod + planificador puro + tests · 3 Repositorio `@hub/db` + audit · 4 Cambio de `decideSignIn`/aceptación transaccional · 5 Router tRPC · 6 UI invitar/lista/revocar · 7 UI cambiar rol/suspender/reactivar + último Owner · 8 i18n y a11y · 9 E2E · 10 Documentación (ADR-007, 0003-data-model, AGENTS.md, runbook, CTO-GUIDE).
 
-## 9. Decisiones abiertas
-Ver `specs/OPEN-QUESTIONS.md`: OQ-021 (modelo), OQ-022 (entrega), OQ-023 (pre-vinculación de `tid`), OQ-024 (privilegios), OQ-025 (reparto de T-0701).
+## 9. Decisiones
+Resueltas: OQ-021..OQ-025 (ver 2.1). Sin decisiones abiertas para esta spec; la entrega por correo y el editor de roles quedan fuera de alcance.
