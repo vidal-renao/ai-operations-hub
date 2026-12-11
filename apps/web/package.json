@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "verify:index-demo": "tsx --env-file-if-exists ../../.env.local --env-file-if-exists .env.local scripts/verify-index-demo-tickets.ts"
+    "verify:index-demo": "tsx --env-file-if-exists ../../.env.local --env-file-if-exists .env.local scripts/verify-index-demo-tickets.ts",
+    "auth:preflight": "tsx --env-file-if-exists ../../.env.local scripts/auth-preflight.ts"
   },
   "dependencies": {
     "@hub/ai": "workspace:*",
