@@ -61,3 +61,8 @@ export const handlers: {
 export async function signInWithEntra(redirectTo: string): Promise<void> {
   await nextAuth.signIn('microsoft-entra-id', { redirectTo });
 }
+
+/** Server action target for "Sign out": deletes the hub.session row (by token hash) and clears the cookie. */
+export async function signOutOfEntra(redirectTo: string): Promise<void> {
+  await nextAuth.signOut({ redirectTo });
+}

@@ -556,6 +556,11 @@
       "documents": "Inteligencia documental",
       "ai_agents": "Agentes de IA",
       "automation": "Automatización de flujos"
+    },
+    "account": {
+      "aria": "Cuenta",
+      "switch_org": "Cambiar de organización",
+      "sign_out": "Cerrar sesión"
     }
   },
   "auth": {

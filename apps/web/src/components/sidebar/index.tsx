@@ -2,6 +2,8 @@ import Link from 'next/link';
 import type { NavSection } from '@hub/modules';
 import { NavIcon } from './nav-icon';
 import { MobileNav } from './mobile-nav';
+import { AccountMenu } from './account-menu';
+import type { AccountMenuProps } from './account-menu';
 import { makeT, navLabel, sectionLabel } from '@/lib/platform-text';
 
 interface SidebarProps {
@@ -10,6 +12,8 @@ interface SidebarProps {
   tenantName: string;
   /** Messages of the `platform` namespace (server-resolved for the request locale). */
   messages: Record<string, unknown>;
+  /** Present only in AUTH_MODE=entra: switch organisation / sign out. */
+  account?: Pick<AccountMenuProps, 'canSwitch' | 'signOut'> | undefined;
 }
 
 function NavList({ sections, tenantSlug, messages }: Pick<SidebarProps, 'sections' | 'tenantSlug' | 'messages'>) {
@@ -38,13 +42,22 @@ function NavList({ sections, tenantSlug, messages }: Pick<SidebarProps, 'section
   );
 }
 
-export function Sidebar({ sections, tenantSlug, tenantName, messages }: SidebarProps) {
+export function Sidebar({ sections, tenantSlug, tenantName, messages, account }: SidebarProps) {
   const t = makeT(messages);
+  const accountMenu = (position: 'top' | 'bottom') => account && (
+    <AccountMenu
+      canSwitch={account.canSwitch}
+      signOut={account.signOut}
+      position={position}
+      labels={{ aria: t('account.aria'), switchOrg: t('account.switch_org'), signOut: t('account.sign_out') }}
+    />
+  );
   const navLabelText = t('nav.aria') || 'Main navigation';
   return (
     <>
       {/* Small screens: top bar with a collapsible menu */}
       <MobileNav tenantName={tenantName} menuLabel={t('nav.menu') || 'Menu'} closeLabel={t('nav.close') || 'Close menu'}>
+        {accountMenu('top')}
         <nav aria-label={navLabelText} className="pt-2">
           <NavList sections={sections} tenantSlug={tenantSlug} messages={messages} />
         </nav>
@@ -64,6 +77,7 @@ export function Sidebar({ sections, tenantSlug, tenantName, messages }: SidebarP
         <div className="flex-1 py-3 overflow-y-auto">
           <NavList sections={sections} tenantSlug={tenantSlug} messages={messages} />
         </div>
+        {accountMenu('bottom')}
       </nav>
     </>
   );

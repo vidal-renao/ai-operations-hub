@@ -556,6 +556,11 @@
       "documents": "Document Intelligence",
       "ai_agents": "AI Agents",
       "automation": "Workflow Automation"
+    },
+    "account": {
+      "aria": "Account",
+      "switch_org": "Switch organisation",
+      "sign_out": "Sign out"
     }
   },
   "auth": {

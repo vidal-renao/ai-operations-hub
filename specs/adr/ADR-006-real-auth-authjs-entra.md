@@ -154,3 +154,9 @@ The sign-in redirect lands on `/`. In `entra` mode that page lists the user's ow
 memberships only, name/slug/industry): none → notice, one → redirect to its dashboard, several → picker (ES/EN). The list is
 a convenience, not an authorization: every tenant page and procedure re-checks the membership. Without a session `/` redirects
 to `/login`. In `demo` mode `/` is unchanged (fixed demo tenants).
+
+### A8. Sign-out and tenant switch (2026-12-11)
+In `entra` mode the sidebar (desktop: bottom; mobile panel: top, so it needs no scrolling) shows an account menu. "Sign out"
+is a server action that calls Auth.js `signOut`, which deletes the `hub.session` row (hashed token) and clears the cookie;
+the old cookie no longer opens any page. "Switch organisation" links to `/` (A7 picker) and appears only when the user has
+more than one ACTIVE membership. In `demo` mode there is no menu content change: sign-out just returns to `/`.
