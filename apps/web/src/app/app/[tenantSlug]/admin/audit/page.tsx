@@ -21,7 +21,7 @@ export default async function AuditLogPage({ params, searchParams }: Props): Pro
   const page = Math.min(MAX_PAGE, Math.max(0, Number.parseInt(pageRaw ?? '0', 10) || 0));
 
   const { t, locale } = await getPlatformText();
-  const session = getSession({ tenantSlug });
+  const session = await getSession({ tenantSlug });
   if (!hasPermission(session.permissions, 'platform.audit.view')) {
     return <NoAccess title={t('common.no_access')} body={t('audit.forbidden')} />;
   }

@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic';
 export default async function AssetsPage({ params }: Props): Promise<React.ReactElement> {
   const { tenantSlug } = await params;
   const { t } = await getPlatformText();
-  const session = getSession({ tenantSlug });
+  const session = await getSession({ tenantSlug });
   if (!hasPermission(session.permissions, 'itsm.asset.manage')) {
     return <NoAccess title={t('common.no_access')} body={t('assets.forbidden')} />;
   }

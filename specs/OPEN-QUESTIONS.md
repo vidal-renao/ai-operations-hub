@@ -170,7 +170,7 @@
 - Question: ¿Cómo se vincula la identidad (`tid` + `oid`) con un `hub.user`?
 - Options: A) Solo usuarios preexistentes: el login se rechaza si no hay `hub.user` con membresía; el primer login enlaza `provider`/`provider_account_id` solo si el email coincide Y existe una invitación/membresía previa (M7, sin alta automática). B) Alta automática de `hub.user` sin membresía (deny-all) y un administrador asigna el rol después. C) Enlace automático por email sin más comprobación.
 - Recommendation: A para el MVP (cierra el riesgo de toma de cuenta y de alta de desconocidos; coherente con "deny by default"). C queda descartada.
-- Status: OPEN (bloquea el adaptador/`signIn` callback de la tarea 4; no bloquea el hash de token, la validación `iss`/`tid` ni el wrapper ya implementados).
+- Status: RESOLVED — Aprobado por el propietario 2026-12-11: opción A (solo usuarios preexistentes con membresía; sin alta automática; enlace `provider`/`provider_account_id` en el primer login solo si el email coincide y ya existe membresía).
 
 ---
 
@@ -179,4 +179,4 @@
 - Question: ¿Se acepta que `getSession()` pase a `Promise<Session>` (cambio de todos los llamadores, tipado y verificable) y se introduce un interruptor `AUTH_MODE=demo|entra` con valor por defecto `demo` para que desplegar el código no cambie el comportamiento de producción antes de la Fase D?
 - Options: A) Sí a ambos: `AUTH_MODE` por defecto `demo` (comportamiento actual, `['*']` tras la puerta); `entra` activa la resolución real, deny-by-default. B) Cambiar directamente a real sin interruptor (corte en el despliegue). C) Mantener síncrono con una caché de sesión poblada por el middleware (más complejo, menos verificable).
 - Recommendation: A. Evita el corte sorpresa (riesgo R4 del plan) y permite probar el modo real en local/preview.
-- Status: OPEN (bloquea la tarea 5 y la 7; el resto del plan no depende de esto).
+- Status: RESOLVED — Aprobado por el propietario 2026-12-11: opción A (`getSession()` async; `AUTH_MODE=demo|entra`, por defecto `demo`). La Fase D (T-1054) sigue requiriendo confirmación explícita del CTO.

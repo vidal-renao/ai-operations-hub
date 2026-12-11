@@ -22,17 +22,41 @@ const mapTenantNotFound = middleware(async ({ ctx, next }) => {
   return result;
 });
 
-/** Checks a required itsm.* permission against the current user's permission set. */
+/**
+ * Checks a required permission (e.g. `itsm.ticket.view`).
+ *
+ * When the context carries `sessionFor` (the HTTP route in AUTH_MODE=entra), the tenant is NOT
+ * taken from the client-chosen header or trusted from the input: the session is resolved for the
+ * `tenantSlug` named in the input, a caller without membership there is rejected before the
+ * handler runs, and user id + permissions come from that membership (T-1053 task 6, OQ-012).
+ * Without `sessionFor` (demo mode, in-process callers that already hold a resolved session)
+ * behaviour is unchanged.
+ */
 export function permissionProcedure(required: string) {
   return t.procedure.use(
-    middleware(({ ctx, next }) => {
-      if (!hasPermission(ctx.userPermissions, required)) {
+    middleware(async ({ ctx, next, getRawInput }) => {
+      let effective = ctx;
+      if (ctx.sessionFor) {
+        const raw: unknown = await getRawInput();
+        const slug = typeof raw === 'object' && raw !== null && 'tenantSlug' in raw && typeof raw.tenantSlug === 'string'
+          ? raw.tenantSlug
+          : '';
+        const session = await ctx.sessionFor(slug);
+        if (!session.authenticated) {
+          throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Authentication required' });
+        }
+        if (!session.member) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'No access to this tenant' });
+        }
+        effective = { ...ctx, tenantSlug: slug, userPermissions: session.permissions, actorId: session.actorId };
+      }
+      if (!hasPermission(effective.userPermissions, required)) {
         throw new TRPCError({
           code: 'FORBIDDEN',
           message: `Missing permission: ${required}`,
         });
       }
-      return next({ ctx });
+      return next({ ctx: effective });
     }),
   ).use(mapTenantNotFound);
 }

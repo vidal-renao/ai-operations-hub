@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { Sidebar } from '@/components/sidebar';
 import { resolveNavigation } from '@hub/modules';
 import { hubConfig } from '@hub/core';
@@ -22,8 +22,12 @@ export default async function TenantLayout({ children, params }: TenantLayoutPro
 
   if (!tenant) notFound();
 
-  // Authorization comes from the single getSession() seam (demo owner until T-0105 SSO).
-  const { permissions: userPermissions } = getSession({ tenantSlug });
+  // Authorization comes from the single getSession() seam (AUTH_MODE: demo owner, or the real
+  // session + membership in entra mode). A non-member gets the same 404 as an unknown tenant.
+  const session = await getSession({ tenantSlug });
+  if (!session.authenticated) redirect('/login');
+  if (!session.member) notFound();
+  const userPermissions = session.permissions;
 
   const messages = await getMessages('platform');
   const { t } = await getPlatformText();
