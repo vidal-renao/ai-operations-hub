@@ -5,6 +5,7 @@ import { getSession } from '@/lib/auth';
 import { getPlatformText } from '@/lib/platform';
 import { TrpcProvider } from '@/lib/trpc/provider';
 import { InviteForm } from '@/components/admin/invite-form';
+import { MemberActions } from '@/components/admin/member-actions';
 import { RevokeInvitationButton } from '@/components/admin/revoke-invitation-button';
 import { EMPTY_BOX, NoAccess, PageHeader, TABLE_HEAD, TABLE_WRAP, TH_CELL } from '@/components/page';
 
@@ -34,6 +35,7 @@ export default async function UsersAndRolesPage({ params }: Props): Promise<Reac
   const fmt = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Zurich' });
 
   return (
+    <TrpcProvider>
     <div className="p-6 max-w-5xl">
       <PageHeader title={t('users.title')} subtitle={t('users.subtitle_manage', { org: org.name })} />
 
@@ -51,6 +53,7 @@ export default async function UsersAndRolesPage({ params }: Props): Promise<Reac
                   <th scope="col" className={TH_CELL}>{t('users.email')}</th>
                   <th scope="col" className={TH_CELL}>{t('users.role')}</th>
                   <th scope="col" className={TH_CELL}>{t('users.status')}</th>
+                  <th scope="col" className={TH_CELL}><span className="sr-only">{t('users.member.actions')}</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-hub-slate-200">
@@ -60,6 +63,10 @@ export default async function UsersAndRolesPage({ params }: Props): Promise<Reac
                     <td className="px-4 py-3 text-hub-slate-600 break-all">{m.email}</td>
                     <td className="px-4 py-3 text-hub-slate-600">{m.roleName ?? t('users.no_role')}</td>
                     <td className="px-4 py-3 text-hub-slate-600">{t(`users.status_${m.status}`) || m.status}</td>
+                    <td className="px-4 py-3">
+                      <MemberActions tenantSlug={tenantSlug} membershipId={m.membershipId} label={m.name ?? m.email} status={m.status}
+                        roleId={m.roleId} roles={roles.map((r) => ({ id: r.id, name: r.name }))} messages={messages} />
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -70,11 +77,8 @@ export default async function UsersAndRolesPage({ params }: Props): Promise<Reac
 
       <section aria-labelledby="invitations-h" className="mt-10">
         <h2 id="invitations-h" className="text-body font-semibold text-ink uppercase tracking-wide mb-3">{t('users.invitations')}</h2>
-        <TrpcProvider>
-          <InviteForm tenantSlug={tenantSlug} roles={roles.map((r) => ({ id: r.id, name: r.name }))} messages={messages} />
-        </TrpcProvider>
+        <InviteForm tenantSlug={tenantSlug} roles={roles.map((r) => ({ id: r.id, name: r.name }))} messages={messages} />
         <div className="mt-4">
-          <TrpcProvider>
           {invitations.length === 0 ? (
             <p className={EMPTY_BOX}>{t('users.inv.none')}</p>
           ) : (
@@ -106,7 +110,6 @@ export default async function UsersAndRolesPage({ params }: Props): Promise<Reac
               </table>
             </div>
           )}
-          </TrpcProvider>
         </div>
       </section>
 
@@ -134,5 +137,6 @@ export default async function UsersAndRolesPage({ params }: Props): Promise<Reac
         )}
       </section>
     </div>
+    </TrpcProvider>
   );
 }

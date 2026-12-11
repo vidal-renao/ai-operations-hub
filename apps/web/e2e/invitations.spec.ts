@@ -54,6 +54,22 @@ test.describe('invitations UI (need E2E_ACCESS_KEY and database)', () => {
         await expect(page.getByRole('button', { name: u.inv.revoke_for.replace('{email}', email) })).toHaveCount(0);
       });
 
+      test('member actions: suspension needs confirmation; the last Owner is protected', async ({ page }) => {
+        await page.goto(url);
+        const suspend = page.getByRole('button', { name: /^(Suspend|Suspender) / }).first();
+        await suspend.click();
+        const group = page.getByRole('group', { name: u.member.confirm_title });
+        await expect(group).toBeVisible();
+        await group.getByRole('button', { name: u.member.cancel }).click();
+        await expect(group).toHaveCount(0);
+
+        await suspend.click();
+        await page.getByRole('group', { name: u.member.confirm_title }).getByRole('button', { name: u.member.confirm }).click();
+        await expect(page.getByText(u.errors.last_owner)).toBeVisible();
+        // nothing changed: the seeded sole Owner is still active and can still be suspended (button present)
+        await expect(page.getByRole('button', { name: /^(Suspend|Suspender) / }).first()).toBeVisible();
+      });
+
       test('page keeps one h1 and no stray alert text on load', async ({ page }) => {
         await page.goto(url);
         await expect(page.locator('h1')).toHaveCount(1);

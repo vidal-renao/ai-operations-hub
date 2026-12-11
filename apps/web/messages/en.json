@@ -567,6 +567,23 @@
         "invalid_email": "Enter a valid email address.",
         "invalid_role": "Choose a role.",
         "invalid_tid": "Enter a valid tenant ID (UUID) or leave it empty."
+      },
+      "member": {
+        "actions": "Actions",
+        "role_for": "Role of {name}",
+        "change_role": "Change role",
+        "change_role_for": "Change role of {name}",
+        "suspend": "Suspend",
+        "suspend_for": "Suspend {name}",
+        "reactivate": "Reactivate",
+        "reactivate_for": "Reactivate {name}",
+        "confirm_title": "Confirm suspension",
+        "confirm_suspend": "Suspend {name}? They will lose access to this organization until reactivated.",
+        "confirm": "Yes, suspend",
+        "cancel": "Cancel",
+        "role_changed": "Role updated.",
+        "suspended": "Member suspended.",
+        "reactivated": "Member reactivated."
       }
     },
     "assets": {

@@ -567,6 +567,23 @@
         "invalid_email": "Introduce un correo válido.",
         "invalid_role": "Elige un rol.",
         "invalid_tid": "Introduce un ID de tenant válido (UUID) o déjalo vacío."
+      },
+      "member": {
+        "actions": "Acciones",
+        "role_for": "Rol de {name}",
+        "change_role": "Cambiar rol",
+        "change_role_for": "Cambiar el rol de {name}",
+        "suspend": "Suspender",
+        "suspend_for": "Suspender a {name}",
+        "reactivate": "Reactivar",
+        "reactivate_for": "Reactivar a {name}",
+        "confirm_title": "Confirmar suspensión",
+        "confirm_suspend": "¿Suspender a {name}? Perderá el acceso a esta organización hasta que se reactive.",
+        "confirm": "Sí, suspender",
+        "cancel": "Cancelar",
+        "role_changed": "Rol actualizado.",
+        "suspended": "Miembro suspendido.",
+        "reactivated": "Miembro reactivado."
       }
     },
     "assets": {
