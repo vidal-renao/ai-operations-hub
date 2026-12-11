@@ -25,7 +25,7 @@ END $$;
 SQL
 
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f supabase/baseline/hub_structure.sql
-for migration in supabase/migrations/hub_0{23,24,25,26,27,28,29,30}_*.sql; do
+for migration in supabase/migrations/hub_0{23..31}_*.sql; do
   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "$migration"
 done
 
