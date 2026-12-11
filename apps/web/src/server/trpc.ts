@@ -2,8 +2,23 @@ import { initTRPC, TRPCError } from '@trpc/server';
 import { hasPermission } from '@hub/core';
 import { TenantRowNotFoundError } from '@hub/db';
 import type { TrpcContext } from './context.js';
+import { containsQueryText } from '../lib/public-error';
 
-const t = initTRPC.context<TrpcContext>().create();
+const t = initTRPC.context<TrpcContext>().create({
+  /**
+   * What a client may see of a failure. Unexpected errors (a 500 with a cause) and messages that
+   * carry a database query are replaced; the stack, which repeats the message, is never sent.
+   * Server-side logging happens before this, in the route's `onError`.
+   */
+  errorFormatter({ shape, error }) {
+    const unexpected = error.code === 'INTERNAL_SERVER_ERROR' && error.cause !== undefined;
+    return {
+      ...shape,
+      message: unexpected || containsQueryText(error.message) ? 'Internal server error' : shape.message,
+      data: { ...shape.data, stack: undefined },
+    };
+  },
+});
 
 export const router    = t.router;
 export const mergeRouters = t.mergeRouters;

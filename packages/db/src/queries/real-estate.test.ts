@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { drizzle } from 'drizzle-orm/pg-proxy';
+import { recordTableQualified } from '../test-support/sql.js';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import type { HubDb } from '../client.js';
 import {
@@ -49,7 +50,7 @@ let rows: unknown[][] = [];
 const execute = vi
   .fn<(query: string, params: unknown[]) => Promise<{ rows: unknown[][] }>>()
   .mockImplementation(async () => ({ rows }));
-const db = drizzle(execute) as unknown as HubDb;
+const db = drizzle(recordTableQualified(execute)) as unknown as HubDb;
 beforeEach(() => {
   rows = [];
   execute.mockClear();

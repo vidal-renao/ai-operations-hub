@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { drizzle } from 'drizzle-orm/pg-proxy';
+import { recordTableQualified } from '../test-support/sql.js';
 import { getSupabaseMembership } from './auth.js';
 
 const state = vi.hoisted(() => ({ rows: [] as unknown[][] }));
 const execute = vi.fn<(query: string, params: unknown[]) => Promise<{ rows: unknown[][] }>>()
   .mockImplementation(async () => ({ rows: state.rows }));
 
-vi.mock('../client.js', () => ({ getServiceDb: () => drizzle(execute) }));
+vi.mock('../client.js', () => ({ getServiceDb: () => drizzle(recordTableQualified(execute)) }));
 
 const AUTH_USER_ID = 'e2c76b32-3912-4e58-b0f6-4c9ef6b7b5b4';
 const ACTOR_ID = '71c8d886-04c8-40db-aa57-de14cbe787d3';
@@ -105,6 +106,7 @@ describe('Supabase identity membership resolution', () => {
   it('propagates DB failures instead of treating them as an authorized membership', async () => {
     const failure = new Error('database unavailable');
     execute.mockRejectedValueOnce(failure);
-    await expect(getSupabaseMembership(AUTH_USER_ID)).rejects.toBe(failure);
+    // drizzle >=0.45 wraps driver failures in DrizzleQueryError; the original stays in `cause`.
+    await expect(getSupabaseMembership(AUTH_USER_ID)).rejects.toMatchObject({ cause: failure });
   });
 });

@@ -48,7 +48,8 @@ export function serializeErrorMetadata(err: unknown): Record<string, unknown> | 
     const name = err.name;
     const metadata: Record<string, unknown> = { name: ERROR_NAMES.has(name) ? name : 'Error' };
     const diagnostic = err as Error & { code?: unknown; status?: unknown };
-    const code = diagnostic.code;
+    // drizzle >=0.45 wraps the driver failure; its SQLSTATE is on `cause`.
+    const code = diagnostic.code ?? (err.cause as { code?: unknown } | null | undefined)?.code;
     // SQLSTATE is a five-character diagnostic code, beginning with a numeric class.
     if (typeof code === 'string' && (ERROR_CODES.has(code) || /^[0-9]{2}[0-9A-Z]{3}$/.test(code))) {
       metadata['code'] = code;

@@ -2,9 +2,15 @@ import { AsyncLocalStorage } from 'async_hooks';
 import postgres from 'postgres';
 import { sql as drizzleSql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
+import type { PostgresJsQueryResultHKT } from 'drizzle-orm/postgres-js';
+import type { PgDatabase } from 'drizzle-orm/pg-core';
 import * as schema from './schema/index.js';
 
-export type HubDb = ReturnType<typeof drizzle<typeof schema>>;
+/**
+ * A database handle or an open transaction. Since drizzle 0.45 the handle returned by `drizzle()`
+ * also carries `$client`, which transactions do not have, so the shared base class is the contract.
+ */
+export type HubDb = PgDatabase<PostgresJsQueryResultHKT, typeof schema>;
 
 const tenantStorage = new AsyncLocalStorage<string>();
 

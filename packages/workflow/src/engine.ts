@@ -42,6 +42,12 @@ export interface RunResult {
   error?: string;
 }
 
+/** Database query errors (drizzle >=0.45) put the SQL and its parameters in the message. */
+function stepErrorMessage(err: unknown): string {
+  const message = err instanceof Error ? err.message : String(err);
+  return message.includes('Failed query:') ? 'database query failed' : message;
+}
+
 /** Resolve a dot-path like 'outputs.classify-1.label' against the context. */
 export function resolvePath(ctx: RunContext, path: string): unknown {
   let cur: unknown = { trigger: ctx.trigger, outputs: ctx.outputs };
@@ -190,7 +196,7 @@ export async function executeWorkflow(
         status: 'ok', startedAt, finishedAt: new Date().toISOString(), output,
       });
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
+      const message = stepErrorMessage(err);
       await record({
         nodeId: node.id, nodeType: node.type, name: node.name,
         status: 'error', startedAt, finishedAt: new Date().toISOString(), error: message,

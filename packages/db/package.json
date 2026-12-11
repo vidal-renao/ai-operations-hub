@@ -15,12 +15,12 @@
     "seed": "tsx --env-file-if-exists ../../.env.local src/seed.ts"
   },
   "dependencies": {
-    "drizzle-orm": "^0.33.0",
+    "drizzle-orm": "^0.45.2",
     "dotenv": "^16.4.0",
     "postgres": "^3.4.0"
   },
   "devDependencies": {
-    "drizzle-kit": "^0.24.0",
+    "drizzle-kit": "^0.31.11",
     "tsx": "^4.19.0",
     "@types/node": "^22.0.0"
   }

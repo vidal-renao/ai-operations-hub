@@ -118,14 +118,14 @@ describe('FR-CRMSEC-03 — single-company self registration', () => {
 
   it('propagates an email uniqueness failure and never links by email', async () => {
     state.failure = 'insert into "hub"."user"';
-    await expect(provisionOrganizationForUser(input)).rejects.toThrow('database rejected operation');
+    await expect(provisionOrganizationForUser(input)).rejects.toMatchObject({ cause: { message: 'database rejected operation' } });
     expect(state.queries.some(({ query }) => query.startsWith('insert into "hub"."organization"'))).toBe(false);
     expect(state.queries.some(({ query }) => query.includes('"email" ='))).toBe(false);
   });
 
   it('propagates audit failure through the transaction without reporting success', async () => {
     state.failure = 'insert into "hub"."audit_log"';
-    await expect(provisionOrganizationForUser(input)).rejects.toThrow('database rejected operation');
+    await expect(provisionOrganizationForUser(input)).rejects.toMatchObject({ cause: { message: 'database rejected operation' } });
     expect(transaction).toHaveBeenCalledOnce();
   });
 });

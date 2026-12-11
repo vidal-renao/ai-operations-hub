@@ -108,4 +108,13 @@ describe('document processing validates the downloaded bytes before extraction',
       status: 'failed', error: 'indexing unavailable',
     });
   });
+
+  it('never stores the SQL or parameters of a failed database query', async () => {
+    const failure = new Error('Failed query: insert into "hub"."ai_embedding" values ($1)\nparams: confidential chunk');
+    mocks.upsertEmbedding.mockRejectedValueOnce(failure);
+    await expect(processDocument(TENANT, DOCUMENT, deps)).rejects.toBe(failure);
+    expect(mocks.updateDocumentPipeline).toHaveBeenLastCalledWith(transaction, TENANT, DOCUMENT, {
+      status: 'failed', error: 'processing failed',
+    });
+  });
 });

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { drizzle } from 'drizzle-orm/pg-proxy';
+import { recordTableQualified } from '../test-support/sql.js';
 import type { HubDb } from '../client.js';
 import {
   getMspTicketForUpdate, listMspAssets, listMspMaintenance, setMspTicketContract,
@@ -10,7 +11,7 @@ const tenant = 'b9f19212-6146-46c5-9b3b-925f573667fd';
 const id = '745adfe9-f700-4366-8718-fbe72e841b58';
 const execute = vi.fn<(query: string, params: unknown[]) => Promise<{ rows: unknown[][] }>>()
   .mockResolvedValue({ rows: [] });
-const db = drizzle(execute) as unknown as HubDb;
+const db = drizzle(recordTableQualified(execute)) as unknown as HubDb;
 
 beforeEach(() => execute.mockClear());
 

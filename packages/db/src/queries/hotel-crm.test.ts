@@ -33,6 +33,7 @@ describe('hotel dates preserve requests without dates and validate booking range
 // The SQL tests use Drizzle's real PostgreSQL query builder with a simulated driver.
 import { beforeEach, vi } from 'vitest';
 import { drizzle } from 'drizzle-orm/pg-proxy';
+import { recordTableQualified } from '../test-support/sql.js';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import type { HubDb } from '../client.js';
 import { hotelGuest, hotelReservation, hotelRoom, hotelSettings } from '../schema/hotel-crm.js';
@@ -47,7 +48,7 @@ const ID = '745adfe9-f700-4366-8718-fbe72e841b58';
 const ROOM = 'dfdf7d65-a0b7-46a0-b21a-643097f29c7e';
 const execute = vi.fn<(query: string, params: unknown[]) => Promise<{ rows: unknown[][] }>>()
   .mockImplementation(async () => ({ rows: [] }));
-const db = drizzle(execute) as unknown as HubDb;
+const db = drizzle(recordTableQualified(execute)) as unknown as HubDb;
 
 beforeEach(() => execute.mockReset().mockResolvedValue({ rows: [] }));
 

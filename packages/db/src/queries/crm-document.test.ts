@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { drizzle } from 'drizzle-orm/pg-proxy';
+import { recordTableQualified } from '../test-support/sql.js';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import type { HubDb } from '../client.js';
 import { crmDocumentLink } from '../schema/crm-document.js';
@@ -15,7 +16,7 @@ const DOCUMENT = 'dfdf7d65-a0b7-46a0-b21a-643097f29c7e';
 let rows: unknown[][] = [];
 const execute = vi.fn<(query: string, params: unknown[]) => Promise<{ rows: unknown[][] }>>()
   .mockImplementation(async () => ({ rows }));
-const db = drizzle(execute) as unknown as HubDb;
+const db = drizzle(recordTableQualified(execute)) as unknown as HubDb;
 
 beforeEach(() => {
   rows = [];

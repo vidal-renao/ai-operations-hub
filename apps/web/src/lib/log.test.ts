@@ -42,6 +42,18 @@ describe('structured logger (FR-HARD-04)', () => {
     expect(JSON.parse(line).err).not.toHaveProperty('stack');
   });
 
+  it('reports the SQLSTATE of a wrapped query failure without its SQL or parameters', () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const err = new Error('Failed query: select 1 where email = $1\nparams: alice@example.invalid', {
+      cause: Object.assign(new Error('duplicate'), { code: '23505' }),
+    });
+    logError('database operation failed', { err });
+    const line = spy.mock.calls[0]![0] as string;
+    expect(JSON.parse(line).err).toEqual({ name: 'Error', code: '23505' });
+    expect(line).not.toContain('alice@example.invalid');
+    expect(line).not.toContain('Failed query');
+  });
+
   it('does not stringify arbitrary thrown values or leak sensitive error names and codes', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const throwing = { toString: () => { throw new Error('must not stringify'); } };
