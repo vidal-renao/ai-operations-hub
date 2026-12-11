@@ -1,26 +1,28 @@
 # 0005 — Tasks
 
-**Status:** APPROVED · **Owner:** CTO · **Last updated:** 2026-07-06
+**Status:** APPROVED · **Owner:** CTO · **Last updated:** 2026-12-11
 
+> **2026-12-11 sync:** M0/M1 boxes below were reconciled against the repo at HEAD `0195ec4` (evidence = files/tests present and `pnpm verify` green locally on PG16, see `MEMORY.md`). Their original commit SHAs are not recoverable from this (shallow) clone, so they carry an *evidence* note instead of a SHA. "Verified" here means local verification; GitHub Actions status is Unknown (no free minutes).
+>
 > Atomic, checkable. Take the top unchecked task **in the current milestone**. Reference the requirement ID it satisfies. Check off with the commit SHA. Run `pnpm verify` before checking off.
 
 ## M0 — Foundations
-- [ ] T-0001 Init pnpm monorepo (`apps/web`, `packages/*`) with TS strict base config.
-- [ ] T-0002 ESLint + Prettier + import-boundary rule (a module package may not import another module's internals).
-- [ ] T-0003 Vitest + example test; `pnpm verify` = `typecheck && lint && test`.
-- [ ] T-0004 Provision Supabase project (Postgres 16 + `vector` extension); wire `DATABASE_URL` / pooled URL; `supabase link`.
-- [ ] T-0005 Drizzle setup + first migration runner; `pnpm db:migrate`.
-- [ ] T-0006 `@hub/core` config loader: load `config/*.json`, validate with Zod, fail boot on invalid. (NFR: config validated)
-- [ ] T-0007 GitHub Actions CI running `pnpm verify` on PR.
+- [x] T-0001 Init pnpm monorepo (`apps/web`, `packages/*`) with TS strict base config. — _evidence: `pnpm-workspace.yaml`, `tsconfig.base.json` (strict), `apps/web` + `packages/*`._
+- [x] T-0002 ESLint + Prettier + import-boundary rule (a module package may not import another module's internals). — _evidence: `eslint.config.mjs` (`no-restricted-imports` boundary rules), Prettier; `pnpm lint` green._
+- [x] T-0003 Vitest + example test; `pnpm verify` = `typecheck && lint && test`. — _evidence: `vitest.workspace.ts`; `pnpm verify` = typecheck + lint + test + rls-check._
+- [x] T-0004 Provision Supabase project (Postgres 16 + `vector` extension); wire `DATABASE_URL` / pooled URL; `supabase link`. — _evidence: shared project `focgfmhgfmhmcbywwsej` in use (migrations hub_020–022 applied, see MEMORY); `supabase link` not verified here._
+- [x] T-0005 Drizzle setup + first migration runner; `pnpm db:migrate`. — _evidence: `packages/db/src/migrate.ts`, `supabase/migrations/`, `pnpm db:migrate`._
+- [x] T-0006 `@hub/core` config loader: load `config/*.json`, validate with Zod, fail boot on invalid. (NFR: config validated) — _evidence: `packages/core/src/config` loader + `loader.test.ts` (7 tests)._
+- [x] T-0007 GitHub Actions CI running `pnpm verify` on PR. — _evidence: `.github/workflows/ci.yml` (push/PR on main, runs `pnpm verify` on ephemeral PG); Actions run status Unknown._
 
 ## M1 — Tenancy & auth  (NFR-SEC-01/02)
-- [ ] T-0101 Tables: `organization`, `user`, `membership`, `role` (Drizzle).
-- [ ] T-0102 RLS helper: generate `ENABLE/FORCE RLS` + `tenant_isolation` policy for every `@tenant` table.
-- [ ] T-0103 DB request wrapper: open tx + `SET LOCAL app.tenant_id`; forbid tenant queries outside it (lint + runtime guard).
-- [ ] T-0104 `rls-check` script: assert every `@tenant` table has RLS; red-team cross-tenant read returns 0 rows. Add to `pnpm verify`.
-- [ ] T-0105 ~~Auth.js + WorkOS SSO~~ **Auth.js v5 + Microsoft Entra ID SSO** (ADR-006, `0009-real-auth.md`); session persisted in `hub.session`, carries real `userId` resolved via `hub.membership`. See M6.5 section below for the task breakdown.
-- [ ] T-0106 Org switcher UI + `setActiveOrg`; resolves `tenant_id` for the request.  (FR-PLAT-02)
-- [ ] T-0107 Seed script: tenants Hotel / IT / Legal + users + roles.  (Acceptance §1)
+- [x] T-0101 Tables: `organization`, `user`, `membership`, `role` (Drizzle). — _evidence: `packages/db/src/schema/{organization,user,membership,role}.ts`._
+- [x] T-0102 RLS helper: generate `ENABLE/FORCE RLS` + `tenant_isolation` policy for every `@tenant` table. — _evidence: `packages/db/src/rls/apply.ts`; `rls-check` verifies ENABLE+FORCE RLS and `tenant_isolation` on every @tenant table._
+- [x] T-0103 DB request wrapper: open tx + `SET LOCAL app.tenant_id`; forbid tenant queries outside it (lint + runtime guard). — _evidence: `withTenant()` in `packages/db/src/client.ts` (`SET LOCAL app.tenant_id` + runtime guard outside the tx)._
+- [x] T-0104 `rls-check` script: assert every `@tenant` table has RLS; red-team cross-tenant read returns 0 rows. Add to `pnpm verify`. — _evidence: `packages/db/src/rls/check.ts`; part of `pnpm verify`; passed 2026-12-11 (local PG16)._
+- [ ] T-0105 ~~Auth.js + WorkOS SSO~~ **Auth.js v5 + Microsoft Entra ID SSO** (ADR-006, `0009-real-auth.md`); session persisted in `hub.session`, carries real `userId` resolved via `hub.membership`. See M6.5 section below for the task breakdown. **Status 2026-12-11:** NOT done — `getSession()` still returns demo owner `['*']`; groundwork only (spec/ADR, `hub_012`, pinned Auth.js, validated config).
+- [ ] T-0106 Org switcher UI + `setActiveOrg`; resolves `tenant_id` for the request.  (FR-PLAT-02) — _no implementation found in repo 2026-12-11; tenant still comes from the URL slug (OQ-012/OQ-017)._
+- [x] T-0107 Seed script: tenants Hotel / IT / Legal + users + roles.  (Acceptance §1) — _evidence: `packages/db/src/seed.ts`; `pnpm db:seed` → 3 tenants (grand-vista-hotel, novatech-msp, lex-partners-legal) with membership/Owner role; idempotent._
 
 ## M2 — Module registry & dynamic menu  (FR-PLAT-01/03, FR-NAV-*)  ✓ GATE D ea88b90
 
@@ -98,23 +100,32 @@
   **Disposition: fixed (trivial, self-contained)** — `resolveGrounding` now has separate failure domains: retrieve failure preserves `emb.usage` (both run-tx paths already ledger it) and records a distinct step `skipped: 'retrieval failed'` instead of mislabeling it as provider unavailability. Contract test updated to pin the billable-usage survival.
 
 ## M6.5 — Real Authentication (T-0105, ADR-006)  — see 0009-real-auth.md
-- [ ] T-1051 Fase A: repo audit (auth code, `demo-user` sites, spec conflicts) + confirmed prod exposure probe. Reported to CTO before any architecture decision.
-- [ ] T-1052 Fase B: spec 0009 + ADR-006 (Auth.js v5 + Entra ID on existing `hub.user`/`membership`/`role`) + migration 012 (`hub.session`, `hub.account`, `user.provider`/`provider_account_id`) + Entra ID app registration instructions.
+- [x] T-1051 Fase A: repo audit (auth code, `demo-user` sites, spec conflicts) + confirmed prod exposure probe. Reported to CTO before any architecture decision. _Evidence: "Confirmed exposure" section of `specs/0009-real-auth.md` [1927d32]._
+- [x] T-1052 Fase B: spec 0009 + ADR-006 (Auth.js v5 + Entra ID on existing `hub.user`/`membership`/`role`) + migration 012 (`hub.session`, `hub.account`, `user.provider`/`provider_account_id`) + Entra ID app registration instructions. [1927d32 + 5f0c281] _(migration versioned as `supabase/migrations/hub_012_real_auth.sql`; PG17 verified, PG16 pending per plan; `hub_022` revokes `authenticated` on session/account, applied live 2026-12-07.)_
 - [ ] T-1053 Fase C: Auth.js login flow (Entra ID OIDC) + `getSession()` rewritten to resolve real permissions via `hub.membership`, deny-by-default; every `actorId`/`created_by` write repointed from `demo-user`; cross-tenant rejection test (closes the Fase A exposure).
+  **Progress 2026-12-11 (plan `docs/plans/T-1053-auth-plan.md` §4): tasks 1–3 done** — 1 `hub_012` [5f0c281], 2 pinned `next-auth@5.0.0-beta.32` + `@auth/drizzle-adapter@1.11.3` [ea9977d], 3 Zod-validated config `apps/web/src/lib/auth-config.ts` [c0c94d8, 260568f]. **Pending: 4–8** (route handler + Entra login, real `getSession()`, cross-tenant rejection, replace `demo-user`, docs). Blocked by Entra ID credentials and CTO security review.
 - [ ] T-1054 Fase D: cutover plan + rollback plan presented — **executed only after explicit CTO confirmation**.
 - [ ] T-1055 Fase E: RUNBOOK (add tenant/IdP, diagnose broken login, emergency rollback) + `pnpm verify` green with `hub.session`/`hub.account` in rls-check (documented non-`@tenant`).
 
+## M-CRM — CRM module  (spec `0010-crm.md`, APPROVED 2026-12-05)
+- [x] T-1101 Schema, migration, RLS and cross-tenant tests (NFR-CRM-01). [7386b70, 38bae99, 63a94d6] — `hub_020_crm_schema.sql` applied to the shared project 2026-12-06 (owner-authorized).
+- [x] T-1102 Repositories, Zod schemas, tRPC router with `permissionProcedure`, audit. [e6e233e, 74d1abf]
+- [x] T-1103 Account/contact/deal screens + ES/EN i18n. [e3817a0, e4d7693, 39297e4]
+- [x] T-1104 Deal stage change on detail page (FR-CRM-07). [d3bb008]
+- [x] T-1105 Demo seed, E2E and real routes replacing the CRM ComingSoon. [2206bac, 3cdcbbe, 618647c]
+  _Verified locally (2026-12-11 `pnpm verify` green, 3 cross-tenant integration files pass; E2E 40/40 on local PG17 per MEMORY). Pending: PG17 re-run of `rls-check`, manual browser check against the shared DB, CI. Backend follow-ups (a)–(d) of spec 0010 §8 and NFR-CRM-07 indexes/`pg_trgm` remain open._
+
 ## M7 — Admin / settings / billing / integrations
-- [ ] T-0701 Users & Roles & Permissions admin UI (RBAC editor).
-- [ ] T-0702 Company / branding / security settings.
+- [ ] T-0701 Users & Roles & Permissions admin UI (RBAC editor). — _read-only page shipped [30fa0bf]; editing pending._
+- [ ] T-0702 Company / branding / security settings. — _read-only org profile page shipped [30fa0bf]; editing pending._
 - [ ] T-0703 API keys (hashed, scoped) + external REST `/api/v1` + OpenAPI.
 - [ ] T-0704 Billing (Stripe) + plan → module entitlements.
 - [ ] T-0705 Connectors: SharePoint, Confluence, Notion, Drive, OneDrive via `KnowledgeSource`.
 
 ## M8 — Responsive / a11y / i18n / hardening
-- [ ] T-0801 Tablet slide-over Copilot; mobile bottom-bar + drawer nav.  (NFR-A11Y-01)
+- [ ] T-0801 Tablet slide-over Copilot; mobile bottom-bar + drawer nav.  (NFR-A11Y-01) — _partial: responsive nav (`MobileNav`, Escape to close) [980bda9, bd6ea35]; tablet slide-over Copilot not verified._
 - [ ] T-0802 WCAG 2.2 AA audit + fixes.
-- [ ] T-0803 Complete ES/EN localization sweep.  (NFR-I18N-01)
+- [ ] T-0803 Complete ES/EN localization sweep.  (NFR-I18N-01) — _partial: `platform` namespace (shell, dashboard, users, assets, settings, audit, coming-soon) + CRM, with parity test [980bda9]; full sweep not verified._
 - [ ] T-0804 Load test → NFR-PERF-01 / NFR-SCALE-01; fix hotspots.
 - [ ] T-0805 Observability: OTel traces (tenantId+traceId), per-tenant cost dashboard.
 - [ ] T-0806 Run full v1 acceptance suite (spec §6); all green.
