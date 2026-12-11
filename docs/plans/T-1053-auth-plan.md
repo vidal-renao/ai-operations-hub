@@ -97,7 +97,7 @@ flowchart LR
 | ID | Riesgo | Impacto | Mitigación |
 |---|---|---|---|
 | R1 | Auth.js v5 sigue en beta | Alto | Versión exacta, revisión de cambios antes de actualizar, adaptador aislado detrás del seam. |
-| R2 | Validación de `iss` en multi-tenant (`common`) | Alto (aceptar tokens de tenants ajenos) | Validar `iss` contra `tid` del token y rechazar cualquier `tid` sin membresía. Prueba específica con dos tenants Entra simulados. |
+| R2 | Validación de `iss` en multi-tenant (`common`) | Alto (aceptar tokens de tenants ajenos) | Validar `iss` contra `tid` del token y rechazar cualquier `tid` sin membresía. Prueba específica con dos tenants Entra simulados. **2026-12-11 (OQ-020 A):** además, lista de tenants Entra permitidos (`AUTH_ALLOWED_ENTRA_TENANTS`), obligatoria y fail-closed, en cada login. |
 | R3 | `hub.user.auth_user_id` viene del link con Supabase Auth (`hub_013`, commit `816e484`), que ADR-006 rechaza | Medio | Decisión del CTO (§7, punto 3): eliminarlo o documentarlo. `hub_012` lo redeclara solo para reproducir el vivo. |
 | R7 | `hub.session.session_token` sin hash en la base. La spec 0009 pide "unique, hashed" | Alto si se guarda en claro | Decidir: hashear en un wrapper del adaptador (§7, punto 6) o enmendar la spec. |
 | R8 | Reproducir desde `supabase/migrations/` solo no funciona: faltan `hub_013`..`hub_019` y las migraciones que crean `hub."user"` | Medio | Reproducir desde `supabase/baseline/hub_structure.sql`. Unificar la cadena de migraciones es una tarea aparte. |

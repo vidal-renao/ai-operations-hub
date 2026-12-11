@@ -20,8 +20,8 @@ function fake(o: { byAccount?: string; user?: { id: string }; hasIdentity?: bool
     linkIdentity: async (i) => { linked.push({ userId: i.userId, providerAccountId: i.providerAccountId }); },
   };
 }
-const run = (store: SignInStore, c: Record<string, unknown> = claims()) =>
-  decideSignIn({ claims: c, provider: PROVIDER, providerAccountId: 'sub-1', store });
+const run = (store: SignInStore, c: Record<string, unknown> = claims(), allowed: readonly string[] = [TID]) =>
+  decideSignIn({ claims: c, provider: PROVIDER, providerAccountId: 'sub-1', store, allowedTenantIds: allowed });
 
 describe('decideSignIn (OQ-018 option A: pre-existing users only)', () => {
   it('allows an identity that is already linked, without touching anything', async () => {
@@ -69,7 +69,32 @@ describe('decideSignIn (OQ-018 option A: pre-existing users only)', () => {
   });
 
   it('rejects an empty provider account id', async () => {
-    const r = await decideSignIn({ claims: claims(), provider: PROVIDER, providerAccountId: '', store: fake({ user: { id: 'u1' } }) });
+    const r = await decideSignIn({ claims: claims(), provider: PROVIDER, providerAccountId: '', store: fake({ user: { id: 'u1' } }), allowedTenantIds: [TID] });
     expect(r).toEqual({ allow: false, reason: 'missing_claims' });
+  });
+
+  describe('Entra tenant allowlist (OQ-020 A)', () => {
+    it('rejects a valid token from a tenant that is not allowed, before any lookup or link', async () => {
+      const s = fake({ user: { id: 'u1' } });
+      expect(await run(s, claims(), ['11111111-2222-4333-8444-555555555555'])).toEqual({ allow: false, reason: 'tenant_not_allowed' });
+      expect(s.linked).toEqual([]);
+    });
+
+    it('an empty allowlist rejects everyone (fail-closed)', async () => {
+      expect(await run(fake({ byAccount: 'u1' }), claims(), [])).toEqual({ allow: false, reason: 'tenant_not_allowed' });
+    });
+
+    it('also blocks an already-linked identity whose tenant was removed from the allowlist', async () => {
+      expect(await run(fake({ byAccount: 'u1' }), claims(), ['11111111-2222-4333-8444-555555555555'])).toEqual({ allow: false, reason: 'tenant_not_allowed' });
+    });
+
+    it('matches the tenant id case-insensitively', async () => {
+      expect((await run(fake({ byAccount: 'u1' }), claims({ iss: `https://login.microsoftonline.com/${TID.toUpperCase()}/v2.0`, tid: TID.toUpperCase() }))).allow).toBe(true);
+    });
+
+    it('a forged issuer is still reported as an issuer mismatch, not as an allowlist miss', async () => {
+      const forged = claims({ iss: 'https://login.microsoftonline.com/11111111-2222-4333-8444-555555555555/v2.0' });
+      expect(await run(fake({ byAccount: 'u1' }), forged)).toEqual({ allow: false, reason: 'issuer_tid_mismatch' });
+    });
   });
 });

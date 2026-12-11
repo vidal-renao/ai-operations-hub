@@ -41,6 +41,7 @@ const nextAuth = NextAuth(() => {
           claims: profile as Record<string, unknown>,
           provider: account.provider,
           providerAccountId: account.providerAccountId,
+          allowedTenantIds: cfg.allowedEntraTenants,
           store: { findUserIdByAccount, findUserByEmail, hasLinkedIdentity, hasActiveMembership: hasAnyActiveMembership, linkIdentity },
         });
         if (!decision.allow) logWarn('sign-in rejected', { reason: decision.reason });

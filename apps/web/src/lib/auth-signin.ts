@@ -5,8 +5,10 @@
  * pre-existing user links the IdP identity to their `hub.user` when the email matches, they
  * have an active membership and no other identity is linked. Everything else is rejected.
  *
- * Residual risk (OQ-020): the `email` claim of a multi-tenant Entra directory is not proof of
- * ownership, so first-link-by-email is trust-on-first-use.
+ * OQ-020 A: the `email` claim of a multi-tenant Entra directory is not proof of ownership, so
+ * first-link-by-email would be trust-on-first-use. Mitigation: only tokens from an explicitly allowed
+ * Entra tenant (`allowedTenantIds`) are accepted at all, fail-closed (empty list = nobody). This is
+ * checked on EVERY sign-in, so removing a tenant from the list also cuts off already-linked identities.
  */
 import { validateEntraIssuer } from './auth-entra.js';
 
@@ -23,7 +25,7 @@ export type SignInDecision =
   | {
       readonly allow: false;
       readonly reason:
-        | 'missing_claims' | 'invalid_tid' | 'issuer_tid_mismatch'
+        | 'missing_claims' | 'invalid_tid' | 'issuer_tid_mismatch' | 'tenant_not_allowed'
         | 'missing_email' | 'unknown_user' | 'no_membership' | 'already_linked';
     };
 
@@ -32,13 +34,16 @@ export interface SignInInput {
   provider: string;
   providerAccountId: string;
   store: SignInStore;
+  /** Lowercase Entra tenant ids allowed to sign in (OQ-020 A). */
+  allowedTenantIds: readonly string[];
 }
 
-export async function decideSignIn({ claims, provider, providerAccountId, store }: SignInInput): Promise<SignInDecision> {
+export async function decideSignIn({ claims, provider, providerAccountId, store, allowedTenantIds }: SignInInput): Promise<SignInDecision> {
   if (!providerAccountId) return { allow: false, reason: 'missing_claims' };
 
   const issuer = validateEntraIssuer(claims);
   if (!issuer.ok) return { allow: false, reason: issuer.reason };
+  if (!allowedTenantIds.includes(issuer.entraTenantId)) return { allow: false, reason: 'tenant_not_allowed' };
 
   if (await store.findUserIdByAccount(provider, providerAccountId)) return { allow: true, reason: 'linked' };
 

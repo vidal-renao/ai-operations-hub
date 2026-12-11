@@ -6,6 +6,7 @@ const VALID = {
   AUTH_SECRET: SECRET,
   AUTH_MICROSOFT_ENTRA_ID_ID: 'client-id-value',
   AUTH_MICROSOFT_ENTRA_ID_SECRET: 'client-secret-value',
+  AUTH_ALLOWED_ENTRA_TENANTS: '8f6a2c1e-3b4d-4e5f-9a7b-1c2d3e4f5a6b',
 };
 
 describe('loadAuthConfig (T-1053 task 3)', () => {
@@ -14,6 +15,29 @@ describe('loadAuthConfig (T-1053 task 3)', () => {
       authSecret: SECRET,
       entraClientId: 'client-id-value',
       entraClientSecret: 'client-secret-value',
+      allowedEntraTenants: ['8f6a2c1e-3b4d-4e5f-9a7b-1c2d3e4f5a6b'],
+    });
+  });
+
+  describe('AUTH_ALLOWED_ENTRA_TENANTS (OQ-020 A, fail-closed)', () => {
+    const T1 = '8f6a2c1e-3b4d-4e5f-9a7b-1c2d3e4f5a6b';
+    const T2 = '11111111-2222-4333-8444-555555555555';
+    const names = (v: string | undefined) =>
+      (catchError(() => loadAuthConfig({ ...VALID, AUTH_ALLOWED_ENTRA_TENANTS: v })) as AuthConfigError).invalidVariables;
+
+    it('parses a comma-separated list, trimming spaces and lowercasing', () => {
+      const cfg = loadAuthConfig({ ...VALID, AUTH_ALLOWED_ENTRA_TENANTS: ` ${T1.toUpperCase()} , ${T2} ` });
+      expect(cfg.allowedEntraTenants).toEqual([T1, T2]);
+    });
+    it('is required: unset or empty fails (no implicit "allow all")', () => {
+      expect(names(undefined)).toEqual(['AUTH_ALLOWED_ENTRA_TENANTS']);
+      expect(names('')).toEqual(['AUTH_ALLOWED_ENTRA_TENANTS']);
+      expect(names(' , ')).toEqual(['AUTH_ALLOWED_ENTRA_TENANTS']);
+    });
+    it('rejects any entry that is not a tenant UUID (e.g. "common", wildcards)', () => {
+      expect(names('common')).toEqual(['AUTH_ALLOWED_ENTRA_TENANTS']);
+      expect(names(`${T1},*`)).toEqual(['AUTH_ALLOWED_ENTRA_TENANTS']);
+      expect(names(`${T1},organizations`)).toEqual(['AUTH_ALLOWED_ENTRA_TENANTS']);
     });
   });
 
