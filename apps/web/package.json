@@ -10,7 +10,6 @@
     "verify:index-demo": "tsx --env-file-if-exists ../../.env.local --env-file-if-exists .env.local scripts/verify-index-demo-tickets.ts"
   },
   "dependencies": {
-    "@auth/drizzle-adapter": "1.11.3",
     "@hub/ai": "workspace:*",
     "@hub/core": "workspace:*",
     "@hub/db": "workspace:*",

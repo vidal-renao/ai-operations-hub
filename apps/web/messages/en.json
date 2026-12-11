@@ -557,5 +557,15 @@
       "ai_agents": "AI Agents",
       "automation": "Workflow Automation"
     }
+  },
+  "auth": {
+    "title": "Sign in",
+    "subtitle": "Use your organisation's Microsoft account to access AI Operations Hub.",
+    "button": "Sign in with Microsoft",
+    "errors": {
+      "AccessDenied": "This account is not authorised for AI Operations Hub. Ask an administrator to add you to your organisation.",
+      "Configuration": "Sign-in is not configured correctly. Contact your administrator.",
+      "default": "Sign-in failed. Please try again."
+    }
   }
 }

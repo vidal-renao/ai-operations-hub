@@ -557,5 +557,15 @@
       "ai_agents": "Agentes de IA",
       "automation": "Automatización de flujos"
     }
+  },
+  "auth": {
+    "title": "Iniciar sesión",
+    "subtitle": "Usa la cuenta Microsoft de tu organización para acceder a AI Operations Hub.",
+    "button": "Iniciar sesión con Microsoft",
+    "errors": {
+      "AccessDenied": "Esta cuenta no está autorizada en AI Operations Hub. Pide a un administrador que te añada a tu organización.",
+      "Configuration": "El inicio de sesión no está configurado correctamente. Contacta con tu administrador.",
+      "default": "No se pudo iniciar sesión. Inténtalo de nuevo."
+    }
   }
 }

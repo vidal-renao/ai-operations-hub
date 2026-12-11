@@ -7,7 +7,7 @@
 
 - **Fecha:** 2026-12-11 — **Verified**
 - **Rama:** `claude/practical-darwin-srlktt`, igual que `origin/main` (0 por delante, 0 por detrás) — **Verified** (árbol limpio al verificar)
-- **HEAD:** `0195ec4` — `docs: improve README (#4)` (versión 0.2.0) — **Verified**
+- **HEAD de código verificado:** `0195ec4` (versión 0.2.0); trabajo T-1053 posterior en la rama de trabajo, ver sección T-1053 — **Verified**
 - **Auth:** sigue en modo demo; `apps/web/src/lib/auth.ts` usa `actorId: 'demo-user'` (línea 33) — **Verified**
 - **Spec CRM** `specs/0010-crm.md`: APPROVED por el propietario el 2026-12-05 con las recomendaciones de OQ-003..OQ-011 — **Verified**
 
@@ -19,7 +19,7 @@
   3. Pantallas de cuentas, contactos y deals + i18n ES/EN (`e3817a0`, `e4d7693`, `39297e4`): auditada, fixes aplicados; **navegador NO verificado** — **Verified** (repo) · **Pending** (navegador)
   4. Cambio de etapa en el detalle del deal (`d3bb008`, FR-CRM-07): auditada, fixes aplicados; **navegador NO verificado** — **Verified** (repo) · **Pending** (navegador)
   5. Semilla demo, E2E y sustitución del ComingSoon de CRM — semilla y E2E **Verified** en local sobre una base PostgreSQL 16 efímera (21/21 E2E, `db:seed` idempotente, `rls-check` en verde). Sin job de CI con BD: los minutos gratuitos de Actions bloquean el job, así que la verificación se ejecuta en local. **Pending**: validar en PostgreSQL 17 y en navegador contra la base compartida.
-- **Pendiente general:** M6.5 · T-1053 (Fase C: flujo Auth.js + Entra ID y `getSession()` real, deny-by-default). Sin marcar en `specs/0005-tasks.md` — **Verified**
+- **T-1053 (Fase C) — en curso:** tareas 1–7 del plan implementadas tras `AUTH_MODE` (por defecto `demo`, producción sin cambios). Ver sección "T-1053 (2026-12-11)". Casilla abierta en `specs/0005-tasks.md` — **Verified**
 - **Bloqueada por:** credenciales y configuración de Entra ID, y revisión del CTO sobre el trabajo de auth crítico (security-critical) — **Pending** (reportado)
 
 ## Decisiones recientes
@@ -61,6 +61,14 @@
 - `rls-check`: OK (esquema, tablas service-role-only y prueba cruzada entre tenants). `pnpm verify` completo con exit 0 — **Verified** (local)
 - Entorno: PostgreSQL **16** efímero + `postgresql-16-pgvector` (apt), baseline aplicado con `scripts/ci-db-init.sh` y `DATABASE_URL=...?sslmode=disable` (sin esa opción los tests de integración fallan por TLS). `rls-check` exige `pnpm db:seed` previo (≥2 tenants). No se tocó la base compartida; el clúster se eliminó al terminar.
 - **Pending:** PostgreSQL 17 (el CI usa `pgvector/pgvector:pg17`); E2E Playwright y navegador no ejecutados en esta sesión; **Unknown:** GitHub Actions (sin minutos).
+
+### T-1053 (2026-12-11, sin desplegar)
+- **Decisiones del propietario:** OQ-018 A (solo usuarios preexistentes, sin alta automática) y OQ-019 A (`getSession()` async + `AUTH_MODE=demo|entra`, `demo` por defecto) — **Verified** (`specs/OPEN-QUESTIONS.md`)
+- **Implemented:** hash SHA-256 del token de sesión (`auth-session-token.ts`, `auth-adapter.ts`), validación `iss`/`tid` (`auth-entra.ts`), resolución de sesión pura (`auth-session.ts`), consultas `@hub/db` (`queries/auth.ts`), `permissionProcedure` con `sessionFor`, Copilot protegido, adaptador propio (`auth-hub-adapter.ts`; sustituye a `@auth/drizzle-adapter`, retirado), decisión de login (`auth-signin.ts`), ruta `/api/auth/*` y `/login` ES/EN — commits `80c1de1`, `f4ac07d` y el de esta tarea 4
+- **Verified (local, PG16 efímero):** `pnpm verify` en verde (tests de integración reales incluidos: cross-tenant por tRPC con sesión real, 9 casos; consultas de sesión/identidad). Con la regla de membresía por tenant mutada, el test de BD falla — **Verified**
+- **Verified (humo HTTP, build de producción, `AUTH_MODE=entra`, credenciales Entra ficticias):** `/login` 200; `/api/auth/providers` lista Entra; sin sesión → 307 `/login`; miembro → 200; otro tenant → 404 (páginas) y 403 (tRPC y Copilot); sesión caducada → 307; Auth.js lee la sesión vía el adaptador con hash. Con `AUTH_MODE` sin definir: `/login` y `/api/auth/*` → 404 y el comportamiento es el de antes; E2E Playwright 40/40 — **Verified**
+- **Pending:** login OIDC contra una app real de Entra ID (credenciales del propietario); selector de tenant (>1 membresía) y cierre de sesión; OQ-020 (primer enlace por email, TOFU) antes de la Fase D; revisión de seguridad del CTO; tarea 8 (ADR-006, `0003-data-model.md`); PG17; CI — **Pending** · **Unknown** (Actions)
+- **Supuestos no cubiertos por la spec:** sesión `database` de 8 h con refresco cada hora; el enlace del primer login exige membresía activa en cualquier tenant (consulta entre tenants que devuelve solo un booleano)
 
 ## Bloqueos
 
