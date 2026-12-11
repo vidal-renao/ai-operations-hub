@@ -149,3 +149,7 @@ El corte queda bloqueado por la compatibilidad con el CRM ya desplegado, la falt
 - `pnpm install --frozen-lockfile --offline`, `pnpm db:baseline`, `pnpm verify` y `pnpm build` terminaron con código cero. `verify` incluyó TypeScript, ESLint, RLS y 850 pruebas correctas con una omitida entre 72 archivos. Se habilitaron las pruebas de integración PostgreSQL con las conexiones verificadas del laboratorio.
 - `node apps/web/scripts/e2e-crm-rehearsal.mjs` terminó con código cero sobre el build de Next. Las ocho comprobaciones pasaron con Chrome, Supabase Auth y Mailpit. Cubrieron registro, confirmación PKCE, alta de empresas, sesión y logout, CRM común y los tres sectores, acceso cruzado en UI y API, subida firmada a Storage y escritura denegada para roles de solo lectura. La salud de cron devolvió 200 con estado `down`. Quedaron fuera el scheduler externo, la indexación y proveedores de IA.
 - El preflight y el rechazo de colisiones están en `00067b9`. Los hashes del código SQL de migración y el build de aplicación corresponden al mismo árbol de código validado. El commit de documentación añade únicamente evidencia y el contrato de transición pendiente.
+
+## Cambio de contrato: alta de oportunidad (2026-12-11)
+
+El procedimiento `crm.createDeal` ahora exige `stage`, `amount` y `currency` explícitos; ya no aplica los valores `lead`, `0` ni `CHF`. Un cliente que llame sin esos campos recibe BAD_REQUEST. Los clientes del repo (formulario común y router sectorial) ya los envían. Debe comprobarse en el ensayo con ambos SHA antes del corte (OQ-004).

@@ -82,7 +82,7 @@ export default async function DealDetailPage({ params, searchParams }: Props): P
               accountHint={truncatedHint(messages, options[0].truncated, options[0].options.length)}
               contactHint={truncatedHint(messages, options[1].truncated, options[1].options.length)} deal={{
               id: deal.id, title: deal.title, accountId: deal.accountId, contactId: deal.contactId ?? '',
-              amount: deal.amount, currency: deal.currency, expectedCloseDate: deal.expectedCloseDate ?? '',
+              stage: deal.stage, amount: deal.amount, currency: deal.currency, expectedCloseDate: deal.expectedCloseDate ?? '',
             }} />
           </TrpcProvider>
         </section>

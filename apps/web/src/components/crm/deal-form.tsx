@@ -7,6 +7,7 @@ import { trpc } from '@/lib/trpc/client';
 import { msg } from '@/lib/i18n-client';
 import { mapMutationError } from '@/lib/crm/form-errors';
 import { createDealPayload, updateDealPayload, DEAL_FIELDS } from '@/lib/crm/form-payload';
+import { DEAL_STAGES } from '@/lib/crm/schemas';
 import type { DealFormValues } from '@/lib/crm/form-payload';
 import { CrmFormShell, SelectField, TextField, fieldError, useCrmErrors } from './fields';
 import type { Option } from './fields';
@@ -24,13 +25,15 @@ interface Props {
   defaultAccountId?: string;
 }
 
-const EMPTY: DealFormValues = { title: '', accountId: '', contactId: '', amount: '0', currency: 'CHF', expectedCloseDate: '' };
+/** Creation requires explicit stage, amount and currency: nothing is inferred (OQ-004, 2026-12-09). */
+const EMPTY: DealFormValues = { title: '', accountId: '', contactId: '', stage: '', amount: '', currency: '', expectedCloseDate: '' };
 
-/** Stage is intentionally absent: new deals start at `lead`; stage editing is task 4 (FR-CRM-07). */
+/** Stage is shown only on creation; changing it on an existing deal uses the stage-only control (FR-CRM-07). */
 export function DealForm({ tenantSlug, messages, accountOptions, contactOptions, accountHint, contactHint, deal, defaultAccountId }: Props): React.ReactElement {
   const router = useRouter();
   const base = `/app/${tenantSlug}/crm/deals`;
   const [values, setValues] = useState<DealFormValues>(deal ?? { ...EMPTY, accountId: defaultAccountId ?? '' });
+  const stageOptions: readonly Option[] = DEAL_STAGES.map((s) => ({ value: s, label: msg(messages, `stage.${s}`) }));
   const [saved, setSaved] = useState(false);
   const { errors, token, setErrors, clear } = useCrmErrors();
   const set = (k: keyof DealFormValues) => (v: string): void => setValues((s) => ({ ...s, [k]: v }));
@@ -72,6 +75,9 @@ export function DealForm({ tenantSlug, messages, accountOptions, contactOptions,
       <TextField id="deal-title" label={t('deals.fields.title')} required maxLength={200} value={values.title} onChange={set('title')} error={err('title')} />
       <SelectField id="deal-account" label={t('deals.fields.account')} required value={values.accountId} onChange={set('accountId')} options={accountOptions} emptyLabel={t('common.select_account')} error={err('accountId')} hint={accountHint} />
       <SelectField id="deal-contact" label={t('deals.fields.contact')} value={values.contactId} onChange={set('contactId')} options={contactOptions} emptyLabel={t('deals.no_contact')} error={err('contactId')} hint={contactHint} />
+      {deal === undefined && (
+        <SelectField id="deal-stage" label={t('deals.fields.stage')} required value={values.stage} onChange={set('stage')} options={stageOptions} emptyLabel={t('deals.form.select_stage')} error={err('stage')} />
+      )}
       <div className="flex gap-4 flex-wrap">
         <div className="flex-1 min-w-40">
           <TextField id="deal-amount" label={t('deals.fields.amount')} required inputMode="decimal" value={values.amount} onChange={set('amount')} error={err('amount')} hint={t('deals.form.amount_hint')} />

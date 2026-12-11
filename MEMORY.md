@@ -2,7 +2,7 @@
 
 ## Decisión de compatibilidad CRM del 2026-12-09
 
-El propietario aprobó OQ-004, opción A: evolución aditiva que permita operar durante el corte al CRM de Production y al CRM sectorial. Confirmó nombre y apellidos separados para contactos y empresa, etapa, importe y moneda explícitos para oportunidades. El inventario de diferencias de `crm_account`, `crm_contact` y `crm_deal`, y las pruebas exigidas para ambos SHAs, constan en `docs/plan/crm-reconciliation.md`. Las reglas de borrado, la implementación aditiva y el ensayo con ambos SHAs siguen pendientes. No se ha aplicado SQL remoto ni promovido Production; Gate 0, Gate 1 y T-1054 siguen abiertos.
+El propietario aprobó OQ-004, opción A: evolución aditiva que permita operar durante el corte al CRM de Production y al CRM sectorial. Confirmó nombre y apellidos separados para contactos y empresa, etapa, importe y moneda explícitos para oportunidades. Aplicado localmente: `CreateDealInput` y el formulario de alta ya no infieren etapa (`lead`) ni importe (`0`); ambos son obligatorios en la creación. Suite web completa: 656 pruebas correctas, 6 omitidas. Sin commit. El inventario de diferencias de `crm_account`, `crm_contact` y `crm_deal`, y las pruebas exigidas para ambos SHAs, constan en `docs/plan/crm-reconciliation.md`. Las reglas de borrado, la implementación aditiva y el ensayo con ambos SHAs siguen pendientes. No se ha aplicado SQL remoto ni promovido Production; Gate 0, Gate 1 y T-1054 siguen abiertos.
 
 ## Validación gratuita y preparación de corte CRM
 

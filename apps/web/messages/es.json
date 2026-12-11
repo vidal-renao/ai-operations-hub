@@ -497,6 +497,7 @@
       "form": {
         "submit_create": "Crear negocio",
         "submit_update": "Guardar negocio",
+        "select_stage": "Selecciona una etapa",
         "amount_hint": "Hasta 2 decimales, por ejemplo 1500.50",
         "currency_hint": "Código ISO 4217, por ejemplo CHF"
       },
