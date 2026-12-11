@@ -5,9 +5,9 @@
 
 ## Estado actual
 
-- **Fecha:** 2026-12-05 — **Verified**
-- **Rama:** `ccr-f9386f64-1bc2wv` — **Verified** (árbol limpio al verificar)
-- **HEAD:** `39297e4` — `fix(crm): stage form audit findings H1-H7 (announce errors, no empty option, no false "saved")` — **Verified**
+- **Fecha:** 2026-12-11 — **Verified**
+- **Rama:** `claude/practical-darwin-srlktt`, igual que `origin/main` (0 por delante, 0 por detrás) — **Verified** (árbol limpio al verificar)
+- **HEAD:** `0195ec4` — `docs: improve README (#4)` (versión 0.2.0) — **Verified**
 - **Auth:** sigue en modo demo; `apps/web/src/lib/auth.ts` usa `actorId: 'demo-user'` (línea 33) — **Verified**
 - **Spec CRM** `specs/0010-crm.md`: APPROVED por el propietario el 2026-12-05 con las recomendaciones de OQ-003..OQ-011 — **Verified**
 
@@ -55,6 +55,13 @@
 - **Verified:** auditoría independiente (Sonnet 5.5 medium) sin críticos; endurecimiento aplicado (permiso dashboard, tope de página en audit, Escape en menú, pie © VIDAL ECOSYSTEM + versión 0.2.0). E2E 40/40, verify OK.
 - **Pending:** merge y despliegue (requieren autorización); test de acceso denegado (getSession devuelve `["*"]` hasta T-1053).
 
+### Verificación `pnpm verify` (2026-12-11, HEAD `0195ec4`)
+- `pnpm install --frozen-lockfile`, `typecheck`, `lint` (`--max-warnings 0`): OK — **Verified**
+- `pnpm test` con BD local: 441 pasados, 1 omitido (de 442), incluidos los 3 ficheros de integración cross-tenant. Sin `DATABASE_URL` pasan 421 y se omiten 21 — **Verified** (local)
+- `rls-check`: OK (esquema, tablas service-role-only y prueba cruzada entre tenants). `pnpm verify` completo con exit 0 — **Verified** (local)
+- Entorno: PostgreSQL **16** efímero + `postgresql-16-pgvector` (apt), baseline aplicado con `scripts/ci-db-init.sh` y `DATABASE_URL=...?sslmode=disable` (sin esa opción los tests de integración fallan por TLS). `rls-check` exige `pnpm db:seed` previo (≥2 tenants). No se tocó la base compartida; el clúster se eliminó al terminar.
+- **Pending:** PostgreSQL 17 (el CI usa `pgvector/pgvector:pg17`); E2E Playwright y navegador no ejecutados en esta sesión; **Unknown:** GitHub Actions (sin minutos).
+
 ## Bloqueos
 
 - **Auth en modo demo:** la protección real llega con T-0105 / T-1053 — **Verified**
@@ -72,4 +79,4 @@
 1. **Propietario:** decidir (a) aplicar la migración hub_020 en una branch de Supabase, no en `main`; (b) aprobar Playwright como dependencia de desarrollo y un job de CI separado (OQ-009).
 2. **CTO:** decidir si arranca T-1053 y aprobar la revisión de seguridad de auth antes de tocar `getSession()`.
 3. **CTO:** resolver OQ-005 (plazo de retención) y OQ-006 (rol por defecto); decidir OQ-012 y OQ-013.
-4. **Antes de cualquier merge:** ejecutar `pnpm verify` completo, incluido `rls-check` con `DATABASE_URL` — **Pending**.
+4. **Antes de cualquier merge:** ejecutar `pnpm verify` completo, incluido `rls-check` con `DATABASE_URL` — **Verified** en local (PG16, 2026-12-11); **Pending** en PG17 y CI.
