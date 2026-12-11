@@ -2,7 +2,7 @@ import type { NextRequest } from 'next/server';
 import NextAuth from 'next-auth';
 import MicrosoftEntraID from 'next-auth/providers/microsoft-entra-id';
 import {
-  createSessionRow, deleteSessionByTokenHash, findUserByEmail, findUserById, findUserIdByAccount,
+  acceptInvitationsForSignIn, createSessionRow, deleteSessionByTokenHash, findUserByEmail, findUserById, findUserIdByAccount,
   getSessionAndUserByTokenHash, hasAnyActiveMembership, hasLinkedIdentity, linkIdentity, updateSessionExpiry,
 } from '@hub/db';
 import { withHashedSessionTokens } from './auth-adapter';
@@ -42,7 +42,11 @@ const nextAuth = NextAuth(() => {
           provider: account.provider,
           providerAccountId: account.providerAccountId,
           allowedTenantIds: cfg.allowedEntraTenants,
-          store: { findUserIdByAccount, findUserByEmail, hasLinkedIdentity, hasActiveMembership: hasAnyActiveMembership, linkIdentity },
+          store: {
+            findUserIdByAccount, findUserByEmail, hasLinkedIdentity, hasActiveMembership: hasAnyActiveMembership, linkIdentity,
+            findUserEmail: async (userId) => (await findUserById(userId))?.email ?? null,
+            acceptInvitations: acceptInvitationsForSignIn,
+          },
         });
         if (!decision.allow) logWarn('sign-in rejected', { reason: decision.reason });
         return decision.allow;

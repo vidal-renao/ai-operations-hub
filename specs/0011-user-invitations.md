@@ -31,6 +31,7 @@ OQ-021 A (tabla `hub.invitation`) · OQ-022 C (sin correo en el MVP; la UI muest
 - La aceptación se evalúa en **cada** login, no solo en el primero: un usuario ya enlazado invitado a un segundo tenant lo recibe en su siguiente login.
 - Se aceptan todas las invitaciones vigentes del email cuyo `expected_entra_tid` esté vacío o coincida con el `tid` del token; las que no coinciden quedan `pending` (no se aceptan ni se revocan). Si el usuario no tiene ninguna membresía activa y ninguna invitación aplicable, el login se rechaza.
 - Suspender no borra sesiones: el acceso se corta porque los permisos se resuelven por request sobre membresías `active` (Verified en `findActiveMemberPermissions`).
+- La aceptación nunca modifica una membresía existente (p. ej. suspendida): la invitación se deja `pending` y el motivo es `membership_exists`. Si la identidad Entra ya pertenece a otro usuario, o el usuario ya tiene otra identidad enlazada, no se acepta nada (`identity_conflict`) y no se crea ningún usuario. Dos pestañas simultáneas: la perdedora encuentra la invitación ya aceptada por esa misma identidad y entra igualmente.
 - Una invitación caducada se marca `expired` de forma perezosa (al consultarla o intentar aceptarla); no hay job.
 
 ## 3. Requisitos funcionales (EARS)

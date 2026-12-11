@@ -63,3 +63,5 @@ export {
 export type {
   InvitationActor, CreateInvitationOptions, InvitationListItem, MemberChangeInput, ChangedMember,
 } from './queries/invitations.js';
+export { acceptInvitationsForSignIn } from './queries/invitation-accept.js';
+export type { AcceptBlocked, AcceptInvitationsInput, AcceptInvitationsResult } from './queries/invitation-accept.js';
