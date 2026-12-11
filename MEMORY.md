@@ -92,7 +92,8 @@
 ### T-0701a invitaciones (2026-12-11)
 - **Aprobado:** spec `0011` (OQ-021..025: A, C, A, A, A) y plan `docs/plans/T-0701-invitations-plan.md` — **Verified** (decisión del propietario)
 - **Tarea 1 hecha:** `supabase/migrations/hub_023_invitation.sql` (tabla `hub.invitation`, RLS ENABLE+FORCE + `tenant_isolation`, índice único parcial pendiente por tenant+email, CHECKs, sin token), `schema/invitation.ts`, `invitation` en `rls-check`, y `scripts/ci-db-init.sh` aplica las migraciones aún no vivas tras el baseline. 9 tests de integración con BD real (RLS con rol `authenticated`, restricciones, SET NULL del rol, CASCADE); `pnpm verify` 567 tests + `rls-check` en PG16 efímero. Con la política eliminada, `rls-check` falla y un test falla — **Verified** (local)
-- **No aplicada al Supabase compartido** (requiere aprobación expresa); CI/PG17: **Unknown**. Tareas 2–10: **Pending**
+- **No aplicada al Supabase compartido** (requiere aprobación expresa); CI/PG17: **Unknown**. Tarea 2 hecha (abajo); tareas 3–10: **Pending**
+- **Tarea 2 hecha:** `packages/db/src/invitations/plan.ts` (puro, sin E/S): `InviteInputSchema` (Zod), `permissionsCover` (misma semántica que `hasPermission`; repetida porque `@hub/core` depende de `@hub/db`), `planInvite`, `planRevoke`, `planMemberChange`, `invitationState` (caducidad perezosa). Reglas: FR-INV-02/03/04/07/08/09/10/11, límite de pendientes (100), sin escalada (un Admin no invita ni toca a un Owner), último Owner activo protegido, el permiso se comprueba antes de revelar nada del tenant. 27 tests unitarios escritos antes; 4 mutaciones (último Owner, alcance sobre el objetivo, alcance del rol, límite) los hacen fallar; suite 539 pasados — **Verified** (local; tests unitarios sin BD)
 
 ## Siguiente paso
 

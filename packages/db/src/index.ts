@@ -50,3 +50,9 @@ export type {
 } from './queries/crm.js';
 export { REDACTED, buildCreateAuditPayload, buildUpdateAuditPayload } from './crm-audit.js';
 export type { CrmAuditEntity, AuditFields, AuditFieldMap, AuditScalar } from './crm-audit.js';
+export {
+  InviteInputSchema, permissionsCover, planInvite, planRevoke, planMemberChange, invitationState,
+} from './invitations/plan.js';
+export type {
+  Actor, RoleRef, DenyCode, Decision, InviteInput, InviteContext, MemberChange, InvitationState,
+} from './invitations/plan.js';
