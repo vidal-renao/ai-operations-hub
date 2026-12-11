@@ -1,3 +1,4 @@
+import { requireTenantAccess } from '@/app/app/[tenantSlug]/authorize';
 import { notFound } from 'next/navigation';
 import { getOrganizationBySlug } from '@hub/db';
 import { getTranslations } from '@/lib/i18n';
@@ -9,6 +10,7 @@ interface Props {
 
 export default async function CopilotPage({ params }: Props) {
   const { tenantSlug } = await params;
+  await requireTenantAccess(tenantSlug, 'ai.copilot.use');
   const [t, org] = await Promise.all([
     getTranslations('copilot'),
     getOrganizationBySlug(tenantSlug),
@@ -35,6 +37,7 @@ export default async function CopilotPage({ params }: Props) {
           groundedLabel={t('grounded')}
           emptyLabel={t('empty')}
           limitLabel={t('limit_reached')}
+          requestFailedLabel={t('request_failed')}
         />
       </div>
     </div>

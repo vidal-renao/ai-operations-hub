@@ -7,7 +7,8 @@ import {
   CrmReferenceNotFoundError, buildCreateAuditPayload, buildUpdateAuditPayload,
 } from '@hub/db';
 import type { AuditFieldMap, CrmAuditEntity, CrmAccount, CrmContact, CrmDeal, HubDb } from '@hub/db';
-import { router, permissionProcedure } from '../trpc.js';
+import { router, permissionProcedure, mergeRouters } from '../trpc.js';
+import { sectorCrmRouter } from './crm-sector.js';
 import {
   ListAccountsInput, GetByIdInput, CreateAccountInput, UpdateAccountInput,
   ListContactsInput, CreateContactInput, UpdateContactInput,
@@ -92,7 +93,7 @@ async function auditUpdate<E extends CrmAuditEntity>(
 
 // ── router ───────────────────────────────────────────────────────────────────
 
-export const crmRouter = router({
+const legacyCrmRouter = router({
 
   // accounts
   listAccounts: permissionProcedure(VIEW)
@@ -233,4 +234,5 @@ export const crmRouter = router({
     }),
 });
 
+export const crmRouter = mergeRouters(legacyCrmRouter, sectorCrmRouter);
 export type CrmRouter = typeof crmRouter;

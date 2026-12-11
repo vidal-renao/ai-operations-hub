@@ -19,6 +19,7 @@ interface Props {
   groundedLabel: string;
   emptyLabel:    string;
   limitLabel:    string;
+  requestFailedLabel: string;
 }
 
 export function CopilotPanel({
@@ -28,6 +29,7 @@ export function CopilotPanel({
   groundedLabel,
   emptyLabel,
   limitLabel,
+  requestFailedLabel,
 }: Props) {
   const [messages,   setMessages]   = useState<Message[]>([]);
   const [input,      setInput]      = useState('');
@@ -114,15 +116,15 @@ export function CopilotPanel({
                 return copy;
               });
             } else if (event.type === 'error') {
-              setError(event.message);
+              setError(requestFailedLabel);
             }
           } catch {
             // ignore parse errors on partial lines
           }
         }
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unknown error');
+    } catch {
+      setError(requestFailedLabel);
       setMessages((prev) => prev.slice(0, -1));
     } finally {
       setStreaming(false);

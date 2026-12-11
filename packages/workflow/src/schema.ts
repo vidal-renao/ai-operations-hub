@@ -34,7 +34,7 @@ export const ActionNodeSchema = NodeBase.extend({
       'doc.process',
     ]),
     /** Handler params. String values support {{dot.path}} interpolation. */
-    params: z.record(z.unknown()).default({}),
+    params: z.record(z.string(), z.unknown()).default({}),
   }),
 });
 
@@ -47,7 +47,7 @@ export const AiNodeSchema = NodeBase.extend({
     /** classify: allowed labels. */
     labels: z.array(z.string().min(1)).optional(),
     /** extract: JSON schema (properties/required) for structured output. */
-    schema: z.record(z.unknown()).optional(),
+    schema: z.record(z.string(), z.unknown()).optional(),
     model: z.string().optional(),
   }),
 });

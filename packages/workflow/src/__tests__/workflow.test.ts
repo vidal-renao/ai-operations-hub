@@ -185,6 +185,16 @@ describe('executeWorkflow', () => {
     expect(result.steps.at(-1)?.status).toBe('error');
   });
 
+  it('keeps the SQL and parameters of a failed query out of the step and run errors', async () => {
+    const h = stubHandlers({
+      notify: async () => { throw new Error('Failed query: select * from "hub"."itsm_ticket" where $1\nparams: confidential'); },
+    });
+    const result = await executeWorkflow(minimalGraph, ctx(), h);
+    expect(result.status).toBe('failed');
+    expect(JSON.stringify([result, h.recorded])).not.toMatch(/Failed query|confidential|itsm_ticket/);
+    expect(result.steps.at(-1)?.error).toBe('database query failed');
+  });
+
   it('branch true path executes assign; false path skips it', async () => {
     for (const [label, expectAssign] of [['incident', 'ok'], ['question', 'skipped']] as const) {
       const h = stubHandlers({ ai: async () => ({ label }) });

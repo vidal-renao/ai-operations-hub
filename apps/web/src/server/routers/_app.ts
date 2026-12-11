@@ -5,6 +5,12 @@ import { workflowRouter } from './workflow.js';
 import { agentRouter } from './agent.js';
 import { documentRouter } from './document.js';
 import { crmRouter } from './crm.js';
+import { crmActivityRouter } from './crm-activity.js';
+import { crmDocumentRouter } from './crm-document.js';
+import { mspCrmRouter } from './msp-crm.js';
+import { mspServiceRouter } from './msp-service.js';
+import { realEstateCrmRouter } from './real-estate-crm.js';
+import { hotelCrmRouter } from './hotel-crm.js';
 
 export const appRouter = router({
   itsm:     itsmRouter,
@@ -12,7 +18,13 @@ export const appRouter = router({
   workflow: workflowRouter,
   agent:    agentRouter,
   document: documentRouter,
-  crm:      crmRouter,
+  crm: crmRouter,
+  crmActivity: crmActivityRouter,
+  crmDocument: crmDocumentRouter,
+  mspCrm: mspCrmRouter,
+  mspService: mspServiceRouter,
+  realEstateCrm: realEstateCrmRouter,
+  hotelCrm: hotelCrmRouter,
 });
 
 export type AppRouter = typeof appRouter;

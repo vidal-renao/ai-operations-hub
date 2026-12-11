@@ -45,10 +45,31 @@ export type {
   Document, NewDocument,
 } from './document.js';
 
-export { crmAccount, crmContact, crmDeal, CRM_DEAL_STAGES, CRM_DEAL_AMOUNT_MAX } from './crm.js';
+export { crmAccount, crmContact, crmDeal, crmTask, CRM_DEAL_STAGES, CRM_DEAL_AMOUNT_MAX } from './crm.js';
 export type {
   CrmAccount, NewCrmAccount,
   CrmContact, NewCrmContact,
   CrmDeal, NewCrmDeal,
-  CrmDealStage,
+  CrmDealStage, CrmTask, NewCrmTask,
 } from './crm.js';
+export { crmDocumentLink } from './crm-document.js';
+export type { CrmDocumentLink, NewCrmDocumentLink } from './crm-document.js';
+export { mspSettings, mspContract, mspQuote, mspQuoteLine } from './msp-crm.js';
+export type {
+  MspSettings, MspContract, MspQuote, MspQuoteLine,
+  MspSlaMode, MspQuoteStatus, MspPricingMode,
+} from './msp-crm.js';
+export {
+  realEstateSettings, realEstateProperty, realEstateProspect,
+  realEstateVisit, realEstateOffer, realEstateOperation,
+} from './real-estate.js';
+export type {
+  RealEstateSettings, RealEstateProperty, RealEstateProspect,
+  RealEstateVisit, RealEstateOffer, RealEstateOperation,
+} from './real-estate.js';
+export { hotelSettings, hotelGuest, hotelRoom, hotelReservation } from './hotel-crm.js';
+export type {
+  HotelSettings, HotelGuest, HotelRoom, HotelReservation, HotelReservationStatus,
+} from './hotel-crm.js';
+export { mspMaintenance } from './msp-service.js';
+export type { MspMaintenance } from './msp-service.js';

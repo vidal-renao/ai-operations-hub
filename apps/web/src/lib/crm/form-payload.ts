@@ -18,19 +18,19 @@ export interface ContactFormValues {
   firstName: string; lastName: string; email: string; phone: string; jobTitle: string; accountId: string;
 }
 export interface DealFormValues {
-  title: string; accountId: string; contactId: string; amount: string; currency: string; expectedCloseDate: string;
+  title: string; accountId: string; contactId: string; stage: string; amount: string; currency: string; expectedCloseDate: string;
 }
 
 export const ACCOUNT_FIELDS = ['name', 'industry', 'website', 'phone', 'notes'] as const;
 export const CONTACT_FIELDS = ['firstName', 'lastName', 'email', 'phone', 'jobTitle', 'accountId'] as const;
 export const DEAL_STAGE_FIELDS = ['stage'] as const;
-export const DEAL_FIELDS = ['title', 'accountId', 'contactId', 'amount', 'currency', 'expectedCloseDate'] as const;
+export const DEAL_FIELDS = ['title', 'accountId', 'contactId', 'stage', 'amount', 'currency', 'expectedCloseDate'] as const;
 
 /** Empty / whitespace-only text means "no value". */
 const orNull = (v: string): string | null => (v.trim() === '' ? null : v.trim());
 
 /** Empty required text reaches Zod as '' (-> too_small -> "required"), never as undefined. */
-function run<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, raw: unknown, fields: readonly string[]): PayloadResult<T> {
+function run<T>(schema: z.ZodType<T, unknown>, raw: unknown, fields: readonly string[]): PayloadResult<T> {
   const parsed = schema.safeParse(raw);
   if (parsed.success) return { ok: true, data: parsed.data };
   return { ok: false, errors: issuesToFieldErrors(parsed.error.issues, fields).fields };
@@ -72,20 +72,22 @@ export function updateContactPayload(v: ContactFormValues, tenantSlug: string, i
   return run(UpdateContactInput, { ...contactRaw(v, tenantSlug), id }, CONTACT_FIELDS);
 }
 
-/** The deal form never sends `stage`: creation defaults to `lead`; stage editing is task 4 (FR-CRM-07). */
+/** Stage is not part of the edit form: it changes through the stage-only control (FR-CRM-07). */
 function dealRaw(v: DealFormValues, tenantSlug: string): Record<string, unknown> {
   return {
     tenantSlug, title: v.title, accountId: v.accountId, contactId: orNull(v.contactId),
     amount: v.amount, currency: v.currency, expectedCloseDate: orNull(v.expectedCloseDate),
   };
 }
-/** The amount regex reports '' as malformed; to the user an empty amount is "required". */
+/** An empty amount reaches Zod as '' and is reported as "required"; amounts are never inferred (OQ-004). */
 function emptyAmountIsRequired<T>(result: PayloadResult<T>, v: DealFormValues): PayloadResult<T> {
   if (!result.ok && v.amount.trim() === '') result.errors['amount'] = 'required';
   return result;
 }
 export function createDealPayload(v: DealFormValues, tenantSlug: string): PayloadResult<CreateDeal> {
-  return emptyAmountIsRequired(run(CreateDealInput, dealRaw(v, tenantSlug), DEAL_FIELDS), v);
+  const result = run(CreateDealInput, { ...dealRaw(v, tenantSlug), stage: v.stage }, DEAL_FIELDS);
+  if (!result.ok && v.stage === '') result.errors['stage'] = 'required';
+  return emptyAmountIsRequired(result, v);
 }
 export function updateDealPayload(v: DealFormValues, tenantSlug: string, id: string): PayloadResult<UpdateDeal> {
   return emptyAmountIsRequired(run(UpdateDealInput, { ...dealRaw(v, tenantSlug), id }, DEAL_FIELDS), v);

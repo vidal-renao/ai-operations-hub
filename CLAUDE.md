@@ -64,3 +64,11 @@ shipped architecture (Postgres queue + pg_cron per ADR-001, not BullMQ/Railway).
 ## When you are unsure
 
 Stop. Add the question to `specs/OPEN-QUESTIONS.md` with context and your recommended option. Do not silently pick. The human CTO reviews that file.
+
+## Harness VIDAL adaptado al proyecto
+
+La revisión solicitada por el propietario usa el harness de `vidal-renao/vidal-harness-template`. Leer `MEMORY.md`, `docs/spec/ears.md`, `docs/plan/architecture.md` y `docs/tasks/phase-1.md` al continuar esta revisión. `/specs` y sus ADR mantienen los contratos del producto. Trabajar sobre una tarea de la revisión cada vez y vincularla a su requisito original. Para correcciones de comportamiento, reproducir el fallo con una prueba, implementar el cambio mínimo y verificar la regresión. Actualizar MEMORY.md con resultados y bloqueos reales. Mantener pendientes Gate 0 hasta validar casos reales y Gate 1 hasta la revisión humana del MVP y pruebas. La producción requiere Gate 1 y los gates específicos existentes, incluido T-1054. Usar modelos y herramientas disponibles en la sesión. La configuración MCP de la plantilla requiere activación y credenciales propias.
+
+## Alcance actual confirmado por el propietario
+
+Supabase Auth sustituye a Microsoft Entra en la primera versión. Cada usuario pertenece a una sola empresa. Los sectores iniciales son hoteles, inmobiliarias y servicios informáticos/MSP. Leer `specs/0010-sector-crm.md` y `specs/adr/ADR-007-supabase-auth-sector-crm.md` antes de implementar autenticación o CRM. El propietario confirmó autorregistro y proyecto Supabase compartido. El alcance ampliado está en `specs/0011-crm-delivery.md`. Las reglas de negocio pendientes deben consultarse al propietario. Registrar respuestas inequívocas antes de cambiar comportamiento.

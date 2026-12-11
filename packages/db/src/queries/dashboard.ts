@@ -72,3 +72,55 @@ export async function getCrmPipelineMetrics(db: HubDb, tenantId: string): Promis
     openAmountByCurrency: byCurrency.map((x) => ({ currency: String(x['currency']), amount: Number(x['amount']) })),
   };
 }
+
+interface HotelArrival {
+  id: string;
+  title: string;
+  checkIn: string;
+  checkOut: string;
+  status: 'pending' | 'confirmed';
+}
+
+export interface HotelDashboardMetrics {
+  requests: number;
+  pending: number;
+  confirmed: number;
+  rooms: number;
+  arrivals: HotelArrival[];
+}
+
+/** Room counts and the next five dated arrivals for the current tenant. */
+export async function getHotelDashboardMetrics(db: HubDb, tenantId: string): Promise<HotelDashboardMetrics> {
+  const [snapshot] = await db.execute<{
+    requests: string;
+    pending: string;
+    confirmed: string;
+    rooms: string;
+    arrivals: HotelArrival[];
+  }>(sql`
+    WITH counts AS (
+      SELECT count(*) FILTER (WHERE status = 'request') AS requests,
+             count(*) FILTER (WHERE status = 'pending' AND check_out > current_date) AS pending,
+             count(*) FILTER (WHERE status = 'confirmed' AND check_out > current_date) AS confirmed
+      FROM hub.hotel_reservation
+      WHERE tenant_id = ${tenantId}::uuid
+    ), next_arrivals AS (
+      SELECT id, title, check_in::text AS "checkIn", check_out::text AS "checkOut", status
+      FROM hub.hotel_reservation
+      WHERE tenant_id = ${tenantId}::uuid AND status IN ('pending', 'confirmed') AND check_in >= current_date
+      ORDER BY check_in, id
+      LIMIT 5
+    )
+    SELECT counts.*,
+           (SELECT count(*) FROM hub.hotel_room WHERE tenant_id = ${tenantId}::uuid) AS rooms,
+           (SELECT coalesce(jsonb_agg(a ORDER BY a."checkIn", a.id), '[]'::jsonb) FROM next_arrivals a) AS arrivals
+    FROM counts
+  `);
+  return {
+    requests: Number(snapshot?.requests ?? 0),
+    pending: Number(snapshot?.pending ?? 0),
+    confirmed: Number(snapshot?.confirmed ?? 0),
+    rooms: Number(snapshot?.rooms ?? 0),
+    arrivals: snapshot?.arrivals ?? [],
+  };
+}

@@ -2,19 +2,18 @@
  * rls-check — T-0104 (OQ-001 RESOLVED in Phase C)
  *
  * Hard-fail (process.exit 1) when:
- *   - DATABASE_URL is missing
+ *   - DATABASE_URL or DATABASE_SERVICE_URL is missing
  *   - Any @tenant table in hub.* is missing ENABLE or FORCE RLS
  *   - Any @tenant table is missing the tenant_isolation policy
  *   - Cross-tenant red-team read returns > 0 rows
  *
- * Cross-tenant test: connects as postgres (superuser), then SET LOCAL ROLE authenticated
- * within a transaction so RLS applies. Reads tenant-A roles while pretending to be
- * tenant-B. Must return 0 rows.
+ * Schema and fixture checks use the explicit service connection. The red-team uses
+ * the actual runtime role, first proves own-tenant visibility, then attempts a
+ * tenant-A read in tenant-B context. The cross-tenant read must return 0 rows.
  */
-// DATABASE_URL loaded via tsx --env-file-if-exists (local) or env secret (CI)
-import { sslOptionFor } from '../ssl.js';
+// Database URLs are loaded via tsx --env-file-if-exists (local) or CI secrets.
 import { setDefaultResultOrder } from 'dns';
-import postgres from 'postgres';
+import { getSql, getServiceSql } from '../client.js';
 
 // Force IPv4: GitHub Actions runners resolve Supabase hosts to IPv6 which is unreachable.
 setDefaultResultOrder('ipv4first');
@@ -22,6 +21,12 @@ setDefaultResultOrder('ipv4first');
 const SCHEMA = 'hub';
 const TENANT_TABLES = [
   'role', 'membership',
+  'crm_account', 'crm_contact', 'crm_deal', 'crm_task', 'crm_document_link',
+  'msp_settings', 'msp_contract', 'msp_quote', 'msp_quote_line',
+  'real_estate_settings', 'real_estate_property', 'real_estate_prospect',
+  'real_estate_visit', 'real_estate_offer', 'real_estate_operation',
+  'hotel_settings', 'hotel_guest', 'hotel_room', 'hotel_reservation',
+  'msp_maintenance',
   'itsm_ticket', 'itsm_asset', 'itsm_comment', 'audit_log',
   'ai_cost_ledger', 'embedding',
   'workflow', 'workflow_run',
@@ -38,29 +43,14 @@ const TENANT_TABLES = [
  */
 const SERVICE_ROLE_ONLY_TABLES = ['account', 'session'] as const;
 
-const DATABASE_URL = process.env['DATABASE_URL'];
-
-if (!DATABASE_URL) {
-  console.error('');
-  console.error('╔══════════════════════════════════════════════════════════════════╗');
-  console.error('║  ✗  FAIL: rls-check requires DATABASE_URL                       ║');
-  console.error('║                                                                  ║');
-  console.error('║  Phase A graceful skip has been removed (OQ-001 resolved).      ║');
-  console.error('║  Set DATABASE_URL in .env.local for local runs, or add it       ║');
-  console.error('║  as a GitHub Actions secret (OQ-002) for CI.                    ║');
-  console.error('║  See specs/OPEN-QUESTIONS.md — both OQs are now RESOLVED.       ║');
-  console.error('╚══════════════════════════════════════════════════════════════════╝');
-  console.error('');
+const missingVariables = ['DATABASE_URL', 'DATABASE_SERVICE_URL'].filter((name) => !process.env[name]);
+if (missingVariables.length > 0) {
+  console.error(`[rls-check] Required configuration missing: ${missingVariables.join(', ')}.`);
   process.exit(1);
 }
 
-// prepare false: Supavisor transaction mode (6543) — no named prepared statements.
-const sql = postgres(DATABASE_URL, {
-  max: 1,
-  prepare: false,
-  onnotice: () => {},
-  ssl: sslOptionFor(DATABASE_URL),
-});
+const sql = getServiceSql();
+const runtimeSql = getSql();
 
 let failed = false;
 
@@ -79,8 +69,8 @@ async function checkSchema(): Promise<void> {
   for (const table of TENANT_TABLES) {
     const rows = await sql<{ relrowsecurity: boolean; relforcerowsecurity: boolean }[]>`
       SELECT relrowsecurity, relforcerowsecurity
-      FROM   pg_class c
-      JOIN   pg_namespace n ON n.oid = c.relnamespace
+      FROM   pg_catalog.pg_class c
+      JOIN   pg_catalog.pg_namespace n ON n.oid = c.relnamespace
       WHERE  n.nspname = ${SCHEMA}
       AND    c.relname = ${table}
     `;
@@ -101,7 +91,7 @@ async function checkSchema(): Promise<void> {
 
     const policies = await sql<{ policyname: string }[]>`
       SELECT policyname
-      FROM   pg_policies
+      FROM   pg_catalog.pg_policies
       WHERE  schemaname = ${SCHEMA}
       AND    tablename  = ${table}
       AND    policyname = 'tenant_isolation'
@@ -121,8 +111,8 @@ async function checkServiceRoleOnly(): Promise<void> {
   for (const table of SERVICE_ROLE_ONLY_TABLES) {
     const rows = await sql<{ relrowsecurity: boolean; relforcerowsecurity: boolean }[]>`
       SELECT relrowsecurity, relforcerowsecurity
-      FROM   pg_class c
-      JOIN   pg_namespace n ON n.oid = c.relnamespace
+      FROM   pg_catalog.pg_class c
+      JOIN   pg_catalog.pg_namespace n ON n.oid = c.relnamespace
       WHERE  n.nspname = ${SCHEMA}
       AND    c.relname = ${table}
     `;
@@ -141,7 +131,7 @@ async function checkServiceRoleOnly(): Promise<void> {
 
     const policies = await sql<{ policyname: string; qual: string | null }[]>`
       SELECT policyname, qual::text
-      FROM   pg_policies
+      FROM   pg_catalog.pg_policies
       WHERE  schemaname = ${SCHEMA}
       AND    tablename  = ${table}
       AND    policyname = 'service_role_only'
@@ -185,16 +175,32 @@ async function crossTenantRedTeam(): Promise<void> {
 
   pass(`Tenant A confirmed: ${countA} role(s) exist in hub.role`);
 
-  // Red-team: authenticated role + tenant-B context tries to read tenant-A data.
-  // SET LOCAL ROLE drops superuser privilege → RLS applies.
-  // SET LOCAL app.tenant_id scopes the policy to tenant B.
-  const leaked = await sql.begin(async (tx) => {
-    await tx`SET LOCAL ROLE authenticated`;
+  // Use the application's real connection, without switching to another role.
+  const { visible, leaked } = await runtimeSql.begin(async (tx) => {
+    const roles = await tx<{ rolsuper: boolean; rolbypassrls: boolean }[]>`
+      SELECT rolsuper, rolbypassrls FROM pg_catalog.pg_roles WHERE rolname = current_user
+    `;
+    const role = roles[0];
+    if (roles.length !== 1 || role?.rolsuper !== false || role.rolbypassrls !== false) {
+      throw new Error('DATABASE_URL must use a verified role without SUPERUSER or BYPASSRLS.');
+    }
+
+    await tx`SELECT set_config('app.tenant_id', ${tenantA}, true)`;
+    const visible = await tx<{ count: string }[]>`
+      SELECT count(*)::text AS count FROM hub.role WHERE tenant_id = ${tenantA}
+    `;
     await tx`SELECT set_config('app.tenant_id', ${tenantB}, true)`;
-    return tx<{ id: string }[]>`
+    const leaked = await tx<{ id: string }[]>`
       SELECT id FROM hub.role WHERE tenant_id = ${tenantA} LIMIT 1
     `;
+    return { visible, leaked };
   });
+
+  if (Number(visible[0]?.count ?? 0) <= 0) {
+    fail('Runtime role cannot read its own tenant roles — check grants, RLS and seed data.');
+    return;
+  }
+  pass('Runtime role can read its own tenant roles');
 
   if (leaked.length > 0) {
     fail(
@@ -214,12 +220,13 @@ async function main(): Promise<void> {
     await checkServiceRoleOnly();
     await crossTenantRedTeam();
   } finally {
-    await sql.end();
+    await Promise.all([sql.end(), runtimeSql.end()]);
   }
 
   if (failed) {
     console.error('\n✗ rls-check FAILED — fix the issues above before merging\n');
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
 
   console.log('\n✓ rls-check passed — all @tenant tables isolated correctly\n');
@@ -227,5 +234,5 @@ async function main(): Promise<void> {
 
 main().catch((err: Error) => {
   console.error('rls-check crashed:', err.message);
-  process.exit(1);
+  process.exitCode = 1;
 });

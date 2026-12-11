@@ -18,8 +18,7 @@
 - **Resolved:** Phase C. CI workflow updated — `DATABASE_URL` wired as env secret.
 - URL type: **pooled (Supavisor, port 6543)** per CTO instruction (overrides original recommendation of direct URL).
 - `pnpm db:seed` runs before `pnpm verify` in CI so rls-check has tenant data for the red-team test.
-- To use: add `DATABASE_URL` secret in GitHub repo settings → Actions secrets, value =
-  `postgresql://postgres.focgfmhgfmhmcbywwsej:[PASSWORD]@aws-0-eu-west-1.pooler.supabase.com:6543/postgres`
+- Configura `DATABASE_URL` como secreto de GitHub Actions con el login runtime sometido a RLS. Las tareas privilegiadas requieren su propia conexión.
 
 ---
 
@@ -33,132 +32,30 @@
 - Status: OPEN
 ```
 
----
+## OQ-003 — Alcance de revisión humana al adaptar el harness
 
-## OQ-003 — CRM: etapas del pipeline fijas o configurables
-- Context: `specs/0010-crm.md` (DRAFT), FR-CRM-07. El MVP propone un enum cerrado (`lead`, `qualified`, `proposal`, `negotiation`, `won`, `lost`). La regla "configuración sobre personalización" sugiere que las industrias podrían necesitar etapas distintas.
-- Question: ¿Las etapas son un enum global fijo o se configuran por tenant/plantilla de industria?
-- Options: A) Enum global fijo en código + `CHECK` en DB. B) Etapas definidas en `config/industry.templates.json` y validadas por Zod/config (sin tabla). C) Tabla `crm_pipeline_stage` por tenant, editable.
-- Recommendation: A para el MVP (menor riesgo, sin ramas por industria); migrar a B cuando exista un caso real, evitando abstracción prematura.
-- Status: RESOLVED — Aprobado por el propietario 2026-12-05: opción A (enum global fijo + CHECK en DB) para el MVP.
----
+- Contexto. La plantilla VIDAL exige intervención humana antes de consolidar o exportar. FR-AI-03 y el flujo de referencia aprobado automatizan creación, asignación y respuesta de tickets.
+- Pregunta. Qué acciones deben requerir confirmación individual y cuáles podrán ejecutarse mediante automatizaciones previamente aprobadas.
+- Opciones. A) Confirmar cada mutación. B) Aprobar previamente flujos acotados y confirmar acciones sensibles. C) Aplicar confirmación solo a funcionalidades nuevas.
+- Recomendación. B, con permisos, límites y registro de auditoría por acción definidos en una especificación de producto.
+- Estado. OPEN. La revisión técnica continúa sobre contratos aprobados existentes. La aprobación humana de producción sigue pendiente de Gate 1 y T-1054 cuando corresponda.
 
-## OQ-004 — CRM: modelo de importe y moneda de los deals
-- Context: `specs/0010-crm.md` (DRAFT), FR-CRM-08 y FR-CRM-04 AC2. Mercado objetivo con CHF/EUR/USD; los totales por cuenta no pueden sumar monedas distintas sin conversión.
-- Question: ¿Cómo se almacena y se agrega el importe?
-- Options: A) `amount numeric(14,2)` + `currency` ISO 4217 por deal; totales agrupados por moneda, sin conversión. B) Una moneda por tenant (`organization`), sin campo por deal. C) Importe en céntimos (`bigint`) + moneda, con conversión futura.
-- Recommendation: A (flexible y sin conversión que exigiría tipos de cambio); revisar C si aparecen problemas de redondeo.
-- Status: RESOLVED — Aprobado por el propietario 2026-12-05: opción A (importe y moneda simples, sin conversión).
----
+## OQ-004 — Transición del CRM presente en Production al CRM sectorial
 
-## OQ-005 — CRM: borrado, retención y supresión de datos personales
-- Context: `specs/0010-crm.md` (DRAFT), secciones 1.2 y 2. Los contactos contienen PII (nombre, email, teléfono). El MVP no incluye borrado; no hay política de retención ni de derecho de supresión (nDSG/GDPR), y el `audit_log` es inmutable (no admite UPDATE/DELETE).
-- Question: ¿Cómo se gestiona el borrado y la supresión sin romper la inmutabilidad de la auditoría?
-- Options: A) Sin borrado en el MVP; supresión manual por operaciones. B) Soft delete (`deleted_at`) con filtro en repositorios y purga posterior. C) Borrado duro + anonimización de contactos (campos PII nulos) y `audit_log` sin PII en claro (marcador `[redacted]`).
-- Recommendation: C para contactos, con retención documentada en un ADR; mantener A solo mientras no haya clientes reales. Requiere decidir el plazo de retención.
-- Status: RESOLVED (parcial) — Aprobado 2026-12-05: opción C para contactos, con ADR de retención. Pending: plazo de retención (decisión del CTO).
----
+- Contexto. El SHA de Production usa tres tablas CRM que ya existen en el Supabase compartido. Los consumidores de esa versión y del candidato esperan campos, estados, nulabilidad y reglas de borrado distintos. El catálogo se inspeccionó en solo lectura.
+- Pregunta. Qué campos y estados se preservan durante la transición y qué regla de borrado aplica al desvincular empresas y contactos en cada versión.
+- Opciones. A) Evolución aditiva compatible con ambos SHAs durante el corte, con eliminación posterior de la compatibilidad en otra ventana. B) Sustitución coordinada en una ventana que detenga las escrituras y compruebe una recuperación completa antes de reabrir el servicio.
+- Recomendación. A, con mapeo de campos y estados aprobado, comprobaciones de ambos SHAs y garantías de reversión web.
+- Decisión del propietario (2026-12-09). A: evolución aditiva compatible con el SHA actual de Production y el CRM sectorial durante el corte; retirar compatibilidad solo en otra ventana. Esta aprobación autoriza preparar el mapeo y ensayar ambos contratos, no presupone que ya estén resueltos los campos, estados ni la regla de borrado.
+- Decisión funcional del propietario (2026-12-09). Durante la transición, solicitar nombre y apellidos por separado en contactos y empresa, etapa, importe y moneda explícitos en oportunidades. Conservar esos datos para ambos contratos; no inferir apellidos ni valores comerciales.
+- Estado. ESTRATEGIA Y CAMPOS OBLIGATORIOS APROBADOS. La rama `feat/crm-integration` implementa un puente aditivo local y preserva las acciones de borrado del contrato desplegado (`SET NULL` al quitar empresa de contacto o contacto de oportunidad; `RESTRICT` para la empresa de una oportunidad). La prueba local ejercita escrituras del router desplegado y lecturas del router sectorial sobre las mismas filas. La regla definitiva de borrado y la comprobación con ambos SHAs desplegados siguen pendientes. El lote compartido y la promoción siguen bloqueados hasta disponer de backup recuperable, conexiones verificadas, Preview autenticada y gates.
 
-## OQ-006 — CRM: granularidad de permisos y propiedad de registros
-- Context: `specs/0010-crm.md` (DRAFT), FR-CRM-11 y sección 6. `config/rbac.json` solo define `crm.record.view` y `crm.record.manage`. El rol `Agent` tiene solo `view`; `Admin` tiene `crm.*`. El campo `owner_id` de deal existe pero no condiciona el acceso.
-- Question: ¿Basta con view/manage por módulo, o se necesitan permisos separados (create/edit/delete) y acceso por propietario?
-- Options: A) Mantener view/manage; `owner_id` solo informativo. B) Dividir en `crm.record.create/edit/delete` (cambio en `rbac.json` + roles). C) Añadir permisos por registro (solo el propietario o roles superiores edita).
-- Recommendation: A para el MVP; documentar B/C como evolución. Confirmar además qué rol por defecto (aparte de Admin) recibe `crm.record.manage`.
-- Status: RESOLVED — Aprobado por el propietario 2026-12-05: opción A para el MVP. Pending: confirmar rol por defecto con `crm.record.manage`.
----
+## OQ-005 — Precio y confirmación de la reserva hotelera desde la web
 
-## OQ-007 — CRM: vínculo entre tickets ITSM y contactos CRM
-- Context: `specs/0003-data-model.md` indica `itsm_ticket *─1 crm_contact (client)` y `client_id` en `itsm_ticket`, pero el esquema ITSM implementado no tiene `client_id`. `specs/0010-crm.md` lo deja fuera de alcance.
-- Question: ¿Se implementa el vínculo en este hito, en otro posterior, o se corrige el spec de datos?
-- Options: A) Fuera del MVP CRM; corregir 0003 para marcar `client_id` como futuro. B) Añadir `client_id` nullable (fk `crm_contact`) a `itsm_ticket` en una tarea separada tras el CRM. C) Incluirlo en este spec.
-- Recommendation: B tras completar el CRM, evitando acoplar ITSM con un módulo opcional (los tenants sin CRM no tendrían el dato).
-- Status: RESOLVED — Aprobado por el propietario 2026-12-05: opción B, tras completar el CRM.
----
-
-## OQ-008 — CRM: unicidad y deduplicación de contactos por email
-- Context: `specs/0010-crm.md` (DRAFT), sección 5. El MVP permite emails duplicados dentro del tenant; la deduplicación/fusión está fuera de alcance.
-- Question: ¿Se impone unicidad de email por tenant?
-- Options: A) Sin restricción (duplicados permitidos). B) Índice único parcial `(tenant_id, lower(email))` donde email no sea nulo. C) Aviso no bloqueante en la UI al detectar un posible duplicado.
-- Recommendation: C para el MVP (no bloquea casos legítimos como un correo compartido) y valorar B cuando exista importación.
-- Status: RESOLVED — Aprobado por el propietario 2026-12-05: opción C para el MVP.
----
-
-## OQ-009 — CRM: herramienta de pruebas E2E
-- Context: `specs/0010-crm.md` (DRAFT), sección 7. El spec exige Playwright E2E, pero no hay Playwright instalado en el repo y `pnpm verify` no ejecuta E2E (typecheck + eslint + vitest + `rls-check`).
-- Question: ¿Se introduce Playwright como dependencia y job de CI, y se incluye en `pnpm verify`?
-- Options: A) Añadir Playwright (devDependency en `apps/web`) con un job de CI separado y semilla de dos tenants. B) Mantener solo vitest + pruebas de integración y marcar el E2E como manual. C) Otra herramienta ya aprobada por el CTO.
-- Recommendation: A en un job de CI independiente, sin bloquear `pnpm verify` local; requiere tarea propia y entorno con `DATABASE_URL`.
-- Status: RESOLVED — Opción A aplicada: job de CI separado (`.github/workflows/e2e.yml`, solo `workflow_dispatch` y push a main, no es check requerido de `ci.yml`), Playwright `@playwright/test@1.65.2` fijado como devDependency en `apps/web`; fuera de `pnpm verify` local.
----
-
-## OQ-010 — Alinear 0003-data-model con el esquema real de `audit_log`
-- Context: `specs/0010-crm.md` (DRAFT) sigue el esquema implementado de `audit_log` (`packages/db/src/schema/itsm.ts`: `actor_id`, `payload`). `specs/0003-data-model.md` describe otras columnas (`actor_user_id`, `diff`, `ip`, `trace_id`), por lo que divergen.
-- Question: ¿Se alinea 0003 con el código o se migra el código a 0003?
-- Options: A) Corregir 0003 para reflejar el esquema implementado (`actor_id`, `payload`). B) Migrar `audit_log` a las columnas de 0003. C) Mantener ambos y documentar la divergencia como deuda.
-- Recommendation: A (spec-wins no aplica aquí porque el código está en uso y auditado); registrar `ip`/`trace_id` como evolución futura si se necesitan.
-- Status: RESOLVED — Aprobado por el propietario 2026-12-05: opción A, `specs/0003` se alinea con el esquema implementado.
----
-
-## OQ-011 — Control de acceso por módulo activo (transversal)
-- Context: `specs/0010-crm.md` (DRAFT), sección 5. Ningún spec define qué ocurre cuando un tenant sin el módulo activo accede a sus rutas o procedimientos (p. ej. `crm` desactivado). Afecta a todos los módulos, no solo a CRM.
-- Question: ¿Las rutas y procedimientos de un módulo no activo para el tenant deben rechazarse (404/`FORBIDDEN`) o basta con ocultar la navegación?
-- Options: A) Solo ocultar nav (comportamiento actual). B) Rechazar en backend y rutas con 404 uniforme. C) Rechazar en backend con `FORBIDDEN` y 404 en rutas.
-- Recommendation: B, aplicado de forma transversal mediante un guard común de módulos, en un spec propio; fuera de 0010.
-- Status: RESOLVED — Aprobado por el propietario 2026-12-05: opción B, en spec propio. Pending: redactar ese spec.
-
----
-
-## OQ-012 — `input.tenantSlug` no está ligado al tenant del contexto en los procedimientos tRPC (transversal)
-- Context: auditoría de la tarea 2 de CRM (`specs/0010-crm.md` §8). Los procedimientos de ITSM y CRM resuelven el tenant a partir de `input.tenantSlug` sin compararlo con `ctx.tenantSlug`. Mientras no exista RBAC por tenant (T-0105) es latente; una vez aterrice, un usuario autenticado en un tenant podría operar sobre otro cambiando el slug de la entrada (P0 de aislamiento multi-tenant).
-- Question: ¿Cómo se garantiza que el tenant de la petición es el del contexto autenticado?
-- Options: A) Middleware que rechaza `input.tenantSlug !== ctx.tenantSlug`. B) Derivar el tenant solo de `ctx` y eliminar `tenantSlug` de los inputs.
-- Recommendation: B.
-- Status: OPEN
-- Nota (auditoría de pantallas CRM): la opción A rompería las mutaciones CRM desde el navegador, porque `ctx.tenantSlug` llega vacío en el cliente (el contexto solo se rellena en el caller en proceso del servidor); el middleware rechazaría toda mutación legítima. Se prefiere B, atada a T-0105 (cuando exista sesión real, el tenant se deriva de `ctx`).
-- Verificación (2026-12-07, código en `main` de la rama de trabajo): **B no aporta aislamiento hoy**. `createContext` toma `tenantSlug` de la cabecera `x-tenant-slug`, que controla el cliente, y `getSession()` (`apps/web/src/lib/auth.ts`) devuelve `permissions: ['*']` y `actorId: 'demo-user'` para cualquier petición. Derivar el tenant de `ctx` sería igual de manipulable que `input.tenantSlug`. Ningún procedimiento ITSM, CRM, documentos, agente ni workflow compara input y contexto.
-- Consecuencia: el riesgo P0 es real en cuanto la puerta de acceso compartida no sea la única barrera. Solo se cierra con sesión real que ate usuario y tenant (T-0105). Hasta entonces, cualquier cambio en código sería cosmético.
-- Propuesta de decisión para el CTO: (1) aceptar que el aislamiento depende de T-0105 y mantener el riesgo documentado, o (2) adelantar un mínimo viable: resolver el tenant en el servidor desde una membresía verificada, en lugar de la cabecera. Sin decisión, no se modifica autorización. Estado: **OPEN** (bloqueada por T-0105).
-- Referencia: `specs/0009-real-auth.md` (APPROVED, CTO, 2026-07-16) ya define la opción 2: el tenant se resuelve en servidor desde `hub.membership`, nunca desde cabecera ni input, y un `tenantSlug` sin membresía se rechaza. Incluye la prueba de rechazo cross-tenant a nivel de procedimiento. Falta implementar la Fase C (T-1053), que requiere credenciales de Entra ID y revisión del CTO.
-
----
-
-## OQ-013 — El `errorFormatter` de tRPC no sanea los mensajes de `INTERNAL_SERVER_ERROR` (transversal)
-- Context: auditoría de la tarea 2 de CRM. Los errores inesperados (p. ej. violaciones de constraint de Postgres, códigos 23503/23514) llegan al cliente con el texto original de la base de datos, que expone nombres de tablas/constraints y potencialmente valores.
-- Question: ¿Cómo se evita filtrar mensajes internos al cliente?
-- Options: A) Mensaje genérico para `INTERNAL_SERVER_ERROR` más `traceId` para correlación en logs. B) Mapear 23503/23514 a `BAD_REQUEST` en los repositorios/routers.
-- Recommendation: A, más B para CRM.
-- Status: OPEN
-
----
-
-## OQ-014 — CI ejecuta db:seed contra la base compartida en cada pull_request
-- Context: `ci.yml` ejecuta `db:seed` en `pull_request` y en `push` contra el proyecto Supabase compartido; el seed escribe datos demo antes de la revisión o el merge.
-- Question: ¿Debe CI sembrar la base compartida en pull requests, o solo en push a la rama por defecto / en un entorno dedicado?
-- Options: A) Sembrar solo en push a main. B) Mantener en todas las ejecuciones con una base de datos demo dedicada. C) Mantener como está y aceptar el riesgo.
-- Recommendation: A.
-- Status: RESOLVED — ver OQ-016 (CI ya no usa la base compartida).
-
----
-
-## OQ-015 — Índices únicos de clave natural en CRM
-- Context: `hub_020` no define restricciones únicas sobre `(tenant_id, name)` en cuentas ni `(tenant_id, email)` en contactos; los duplicados son posibles desde la UI de CRM y el seed solo puede mitigarlos a nivel de aplicación.
-- Question: ¿Se añaden índices únicos y cómo se tratan los duplicados existentes?
-- Options: A) Añadir índices únicos en una migración nueva tras limpiar duplicados. B) Mantener solo comprobaciones a nivel de aplicación.
-- Recommendation: A, tras una auditoría de duplicados de solo lectura.
-- Status: OPEN
-
----
-
-## OQ-016 — Tests de integración y seed contra la base compartida (ampliación de OQ-014)
-- Context: auditoría de 512124e..30fa0bf. `ci.yml` ejecuta `pnpm verify` (incluye los tests `*.integration.test.ts`, que crean y borran organizaciones temporales con slug aleatorio) y `db:seed` con el secreto `DATABASE_URL` del proyecto compartido. El seed no tiene ninguna guarda de entorno. Además, `db:seed` hace `ON CONFLICT (slug) DO UPDATE SET active_modules`, que restablece las activaciones del Marketplace en cada push, y reescribe los permisos de los roles Owner/Admin.
-- Question: ¿Se ejecutan tests de integración y seed contra una base efímera en CI y se añade una guarda (`ALLOW_SEED=1` o lista de proyectos permitidos) al seed?
-- Options: A) Postgres efímero como servicio en CI (coste cero) para tests de integración; seed solo manual o con guarda. B) Mantener la base compartida con guarda de seed. C) Dejar como está.
-- Recommendation: A. Los tests de aislamiento ya exigen un rol BYPASSRLS y fallan con un mensaje claro si no lo es.
-- Status: RESOLVED (A, aprobado por el propietario 2026-12-07): `ci.yml` y `e2e.yml` usan un servicio `pgvector/pgvector:pg17` efímero, `scripts/ci-db-init.sh` (rechaza hosts no locales) aplica el baseline, y `sslmode=disable` es el único opt-out de TLS. Ningún workflow usa ya `secrets.DATABASE_URL`. Verificado en local; **Unknown** la ejecución en GitHub Actions (minutos gratuitos bloqueados).
-
----
-
-## OQ-017 — El tenant lo elige el cliente y la sesión demo concede `['*']`
-- Context: `getSession()` devuelve `permissions: ['*']` y el tenant se resuelve desde `tenantSlug`/ruta. Los filtros por `tenant_id` impiden cruzar tenants por id dentro de un contexto, pero cualquiera que supere la puerta de acceso puede elegir el tenant cambiando el slug. Ya recogido en OQ-012.
-- Question: Sin cambio nuevo: se resuelve con T-1053 (sesión real y membresía). Se registra aquí para que ningún despliegue de estos commits se presente como "multi-tenant seguro".
-- Status: OPEN (bloqueado por T-1053)
+- Contexto. El propietario pidió mantener la reserva por teléfono gestionada por recepción y añadir una página para que el huésped reserve desde casa. La automatización con agentes de IA se revisará más adelante.
+- Flujo previsto. Cada hotel habilita su página. El huésped elige fechas, ve tipos de habitación disponibles y facilita sus datos al terminar, sin crear una cuenta. Si el tipo elegido se agota, la página muestra alternativas disponibles para esas fechas. La confirmación debe volver a comprobar el inventario en la misma transacción que registra la reserva, con el bloqueo que ya usa recepción. La página muestra datos de disponibilidad y precios del hotel, sin exponer fichas de huéspedes ni reservas existentes.
+- Pregunta. ¿Se confirma al instante con una tarifa por noche configurada por tipo de habitación y sin cobro web en esta primera versión?
+- Opciones. Confirmación al precio publicado o solicitud en línea para que recepción cotice y confirme.
+- Recomendación. Confirmación inmediata con tarifa explícita y total visible. Una habitación solo se ofrece para reserva directa cuando tiene una tarifa configurada.
+- Decisión del propietario (2026-12-10). Confirmación inmediata, con total visible calculado a partir de la tarifa por noche que configure el hotel y sin cobro en línea en la primera versión.
+- Estado. APROBADA. Primera validación en el Preview aislado con Grand Vista Hotel.

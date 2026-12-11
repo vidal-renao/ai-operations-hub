@@ -1,3 +1,4 @@
+import { requireTenantAccess } from '@/app/app/[tenantSlug]/authorize';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getOrganizationBySlug, withTenant, listTickets } from '@hub/db';
@@ -24,6 +25,7 @@ const PRIORITY_COLORS: Record<string, string> = {
 
 export default async function TicketListPage({ params, searchParams }: Props) {
   const { tenantSlug } = await params;
+  await requireTenantAccess(tenantSlug, 'itsm.ticket.view');
   const { status, priority } = await searchParams;
 
   const [t, org] = await Promise.all([

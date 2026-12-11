@@ -24,9 +24,10 @@ import { downloadObject } from './storage';
 import { extractContent } from './extract';
 import type { ExtractDeps, ExtractInput } from './extract';
 import { chunkText } from './chunk';
-import { ALLOWED_FILE_TYPES } from './types';
+import { ALLOWED_FILE_TYPES, validateUpload } from './types';
 import type { ExtractionResult } from './types';
 import { embedBreaker } from '../workflow/llm-guard';
+import { storableErrorMessage } from '../public-error';
 
 const PIPELINE_ACTOR = 'doc-pipeline';
 
@@ -66,7 +67,7 @@ export async function processDocument(
     return d;
   });
 
-  const fileType = ALLOWED_FILE_TYPES.find((t) => t.mime === doc.mime);
+  const fileType = ALLOWED_FILE_TYPES.find((t) => t.mime === doc.mime.toLowerCase());
   if (!fileType) throw new Error(`document '${documentId}' has non-whitelisted mime '${doc.mime}'`);
 
   await withTenant(tenantId, (db) =>
@@ -80,10 +81,12 @@ export async function processDocument(
   try {
     // ── extract (AI call outside any tx) ─────────────────────────────────────
     const bytes = await download(doc.storageKey);
+    const validation = validateUpload(doc.filename, doc.mime, bytes.byteLength);
+    if (!validation.ok) throw new Error(`document upload rejected: ${validation.reason}`);
     const extractDeps: ExtractDeps = { guard: deps.guard };
     const { result, usage: extractUsage } = await doExtract(
       {
-        kind: fileType.kind, mime: doc.mime, bytes,
+        kind: fileType.kind, mime: fileType.mime, bytes,
         filename: doc.filename, tenantId, costTag: extractCostTag,
       },
       extractDeps,
@@ -160,7 +163,7 @@ export async function processDocument(
       embedTokens:   embedUsage.totalTokens,
     };
   } catch (err) {
-    const reason = err instanceof Error ? err.message : 'processing failed';
+    const reason = storableErrorMessage(err, 'processing failed');
     // Mark failed + persist any billable usage already incurred, then rethrow
     // (the queue's retry/backoff owns what happens next).
     await withTenant(tenantId, async (db) => {

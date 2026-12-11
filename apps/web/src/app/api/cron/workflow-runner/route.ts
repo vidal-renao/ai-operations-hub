@@ -1,5 +1,5 @@
 import {
-  getDb, withTenant, getWorkflow, claimPendingRuns, markRunFinished, appendRunStep,
+  getServiceDb, withTenant, getWorkflow, claimPendingRuns, markRunFinished, appendRunStep,
   requeueRun, touchCronHeartbeat, findRunningRuns, reapStaleRun, audit,
 } from '@hub/db';
 import { executeWorkflow } from '@hub/workflow';
@@ -8,6 +8,7 @@ import { verifyCronRequest } from '@/lib/workflow/cron-auth';
 import { retryBackoffSeconds, isFinalAttempt } from '@/lib/workflow/retry';
 import { classifyRun, visibilityTimeoutMs } from '@/lib/workflow/reaper';
 import { runnerLog } from '@/lib/workflow/log';
+import { sanitizeWorkflowStep, WORKFLOW_RUN_FAILED } from '@/lib/workflow/public-errors';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -23,7 +24,7 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   // 2. Heartbeat — /api/health/cron reports 'down' when this stops advancing.
-  const db = getDb();
+  const db = getServiceDb();
   await touchCronHeartbeat(db);
 
   // 3. Reap zombies: runs left in 'running' by a dead lambda, past the visibility
@@ -43,7 +44,7 @@ export async function POST(req: Request): Promise<Response> {
         const handlers = buildHandlers(
           run.tenantId,
           run.id,
-          (step) => appendRunStep(tenantDb, run.tenantId, run.id, step),
+          (step) => appendRunStep(tenantDb, run.tenantId, run.id, sanitizeWorkflowStep(step)),
         );
 
         const result = await executeWorkflow(
@@ -70,27 +71,26 @@ export async function POST(req: Request): Promise<Response> {
         });
       });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
       if (isFinalAttempt(run.attempts, run.maxAttempts)) {
-        await markRunFinished(db, run.tenantId, run.id, 'failed', msg);
+        await markRunFinished(db, run.tenantId, run.id, 'failed', WORKFLOW_RUN_FAILED);
         runnerLog('error', 'run failed permanently', {
           runId: run.id,
           tenantId: run.tenantId,
           status: 'failed',
           attempt: run.attempts,
           durationMs: Date.now() - startedMs,
-          error: msg,
+          err,
         });
       } else {
         const delay = retryBackoffSeconds(run.attempts);
-        await requeueRun(db, run.tenantId, run.id, msg, delay);
+        await requeueRun(db, run.tenantId, run.id, WORKFLOW_RUN_FAILED, delay);
         runnerLog('warn', 'run requeued with backoff', {
           runId: run.id,
           tenantId: run.tenantId,
           status: 'queued',
           attempt: run.attempts,
           retryInSeconds: delay,
-          error: msg,
+          err,
         });
       }
     }
@@ -104,7 +104,7 @@ export async function POST(req: Request): Promise<Response> {
  * Each transition is guarded by status='running' (concurrency-safe) and audited
  * in the same tenant transaction.
  */
-async function reapStaleRuns(db: ReturnType<typeof getDb>): Promise<void> {
+async function reapStaleRuns(db: ReturnType<typeof getServiceDb>): Promise<void> {
   const timeoutMs = visibilityTimeoutMs();
   const now = Date.now();
   const running = await findRunningRuns(db);

@@ -123,7 +123,7 @@ export interface ClaimedRun {
  * Idempotent: two concurrent calls will not claim the same run.
  * Skips runs whose next_retry_at is still in the future (backoff window).
  * Each claim increments attempts — the returned value counts this execution.
- * Called by /api/cron/workflow-runner; uses getDb() (BYPASSRLS role) to claim across tenants.
+ * Called by /api/cron/workflow-runner; uses getServiceDb() (privileged runner role) to claim across tenants.
  */
 export async function claimPendingRuns(db: HubDb, limit = 5): Promise<ClaimedRun[]> {
   const rows = (await db.execute(sql`

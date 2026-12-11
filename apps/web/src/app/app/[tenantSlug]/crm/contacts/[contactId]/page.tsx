@@ -7,13 +7,24 @@ import { formatDate, formatMoney } from '@/lib/crm/format';
 import { isUuid } from '@/lib/crm/list-params';
 import { BULK_PAGE_SIZE, fetchAll, getCrmAccess, loadAccountOptions, orNotFound, orNull } from '@/lib/crm/server';
 import { ContactForm } from '@/components/crm/contact-form';
+import { CrmActivity } from '@/components/crm/activity';
+import { CrmDocumentLinks } from '@/components/crm/document-links';
+import { getCrmActivity } from '../../activity-data';
+import { getCrmDocuments } from '../../document-data';
 import { BackLink, DetailList, ForbiddenNotice, LINK, StageBadge, TH, TruncatedNote, truncatedHint } from '@/components/crm/ui';
 
-interface Props { params: Promise<{ tenantSlug: string; contactId: string }> }
+interface Props {
+  params: Promise<{ tenantSlug: string; contactId: string }>;
+  searchParams: Promise<{
+    activityPage?: string | string[]; documentsPage?: string | string[];
+    documentPage?: string | string[]; documentQuery?: string | string[];
+    documentError?: string | string[];
+  }>;
+}
 
 export const dynamic = 'force-dynamic';
 
-export default async function ContactDetailPage({ params }: Props): Promise<React.ReactElement> {
+export default async function ContactDetailPage({ params, searchParams }: Props): Promise<React.ReactElement> {
   const { tenantSlug, contactId } = await params;
   const [messages, access] = await Promise.all([getMessages('crm'), getCrmAccess(tenantSlug)]);
   if (!access.canView) return <ForbiddenNotice messages={messages} />;
@@ -29,6 +40,10 @@ export default async function ContactDetailPage({ params }: Props): Promise<Reac
   const deals = allDeals.items.filter((d) => d.contactId === contact.id);
   const accounts = access.canManage ? await loadAccountOptions(caller, tenantSlug) : null;
   const base = `/app/${tenantSlug}/crm`;
+  const search = await searchParams;
+  const activity = await getCrmActivity(access.session, 'crm_contact', contactId, search.activityPage);
+  const documents = await getCrmDocuments(access.session, 'contact', contactId, search);
+  const basePath = `${base}/contacts/${contactId}`;
 
   return (
     <div className="p-6 max-w-4xl">
@@ -92,6 +107,8 @@ export default async function ContactDetailPage({ params }: Props): Promise<Reac
           </TrpcProvider>
         </section>
       )}
+      <CrmActivity {...activity} basePath={basePath} t={t} />
+      {documents && <CrmDocumentLinks {...documents} basePath={basePath} t={t} />}
     </div>
   );
 }

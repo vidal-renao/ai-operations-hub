@@ -13,6 +13,7 @@ import { router, permissionProcedure } from '../trpc.js';
 import { allowedTools, buildAgentSystemPrompt, AgentToolsSchema } from '@/lib/agent/runtime';
 import { resolveGrounding } from '@/lib/agent/grounding';
 import { embedBreaker } from '@/lib/workflow/llm-guard';
+import { storableErrorMessage } from '@/lib/public-error';
 
 const TenantInput = z.object({ tenantSlug: z.string().min(1) });
 
@@ -226,7 +227,7 @@ export const agentRouter = router({
         await withTenant(tenantId, async (db) => {
           await createAgentRun(db, {
             tenantId, agentId: agent.id, input: input.input, output: null,
-            status: 'failed', steps: [...steps, { step: 'complete', error: err instanceof Error ? err.message : 'error' }],
+            status: 'failed', steps: [...steps, { step: 'complete', error: storableErrorMessage(err, 'error') }],
           });
           // The embed call succeeded and cost real tokens even though the LLM failed — track it.
           if (embedUsage) await writeEmbedCost(db, tenantId, agent.id, embedUsage);

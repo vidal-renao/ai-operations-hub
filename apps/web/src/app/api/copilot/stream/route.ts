@@ -1,23 +1,43 @@
 import { getOrganizationBySlug, withTenant, listTickets, writeCostEntry, getDailyTokenUsage } from '@hub/db';
 import { stream as aiStream } from '@hub/ai';
 import type { AiMessage } from '@hub/ai';
+import { z } from 'zod';
+import { hasPermission } from '@hub/core';
+import { getSession } from '@/lib/auth';
+import { logError, newTraceId } from '@/lib/log';
 
 const DAILY_TOKEN_LIMIT = 100_000;
+
+const CopilotInput = z.object({
+  tenantSlug: z.string().min(1),
+  message: z.string().min(1),
+  history: z.array(z.object({
+    role: z.enum(['user', 'assistant']),
+    content: z.string(),
+  })).default([]),
+});
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 export async function POST(req: Request): Promise<Response> {
-  let body: { tenantSlug?: string; message?: string; history?: AiMessage[] };
+  let body: unknown;
   try {
-    body = await req.json() as typeof body;
+    body = await req.json();
   } catch {
     return new Response('Bad request', { status: 400 });
   }
 
-  const { tenantSlug, message, history = [] } = body;
-  if (!tenantSlug || !message) {
-    return new Response('tenantSlug and message are required', { status: 400 });
+  const parsed = CopilotInput.safeParse(body);
+  if (!parsed.success) {
+    return new Response('Bad request', { status: 400 });
+  }
+  const { tenantSlug, message, history } = parsed.data;
+
+  const session = await getSession({ tenantSlug });
+  if (!session) return new Response('Authentication required', { status: 401 });
+  if (!hasPermission(session.permissions, 'ai.copilot.use')) {
+    return new Response('Copilot access denied', { status: 403 });
   }
 
   const org = await getOrganizationBySlug(tenantSlug);
@@ -33,7 +53,9 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   // Fetch tenant context — recent tickets for grounding (T-0404)
-  const recentTickets = await withTenant(org.id, (db) => listTickets(db, org.id, {}));
+  const recentTickets = hasPermission(session.permissions, 'itsm.ticket.view')
+    ? await withTenant(org.id, (db) => listTickets(db, org.id, {}))
+    : [];
   const contextTickets = recentTickets.slice(0, 8);
 
   const systemPrompt =
@@ -88,9 +110,13 @@ export async function POST(req: Request): Promise<Response> {
           ),
         );
       } catch (err) {
-        const msg = err instanceof Error ? err.message : 'AI error';
+        const traceId = newTraceId();
+        logError('Copilot streaming failed', { traceId, tenantId: org.id, err });
         controller.enqueue(
-          encoder.encode(`data: ${JSON.stringify({ type: 'error', message: msg })}\n\n`),
+          encoder.encode(`data: ${JSON.stringify({
+            type: 'error', code: 'ai_request_failed',
+            message: 'Unable to complete the AI request.', traceId,
+          })}\n\n`),
         );
       } finally {
         controller.close();

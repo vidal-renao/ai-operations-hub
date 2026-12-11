@@ -18,8 +18,21 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN CREATE ROLE anon NOLOGIN; END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN CREATE ROLE service_role NOLOGIN BYPASSRLS; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'hub_crm_runtime') THEN
+    CREATE ROLE hub_crm_runtime LOGIN PASSWORD 'runtime' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION;
+  END IF;
 END $$;
 SQL
 
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f supabase/baseline/hub_structure.sql
-echo "ci-db-init: baseline applied"
+for migration in supabase/migrations/hub_0{23..31}_*.sql; do
+  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "$migration"
+done
+
+# Subsequent CI steps use the unprivileged RLS role for application reads/writes.
+# The privileged URL is retained only for seed and maintenance operations.
+if [[ -n "${GITHUB_ENV:-}" ]]; then
+  printf 'DATABASE_SERVICE_URL=%s\n' "$DATABASE_URL" >> "$GITHUB_ENV"
+  printf 'DATABASE_URL=postgresql://hub_crm_runtime:runtime@localhost:5432/postgres?sslmode=disable\n' >> "$GITHUB_ENV"
+fi
+echo "ci-db-init: baseline and additive CRM migrations applied to local throwaway database"

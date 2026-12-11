@@ -1,6 +1,8 @@
 # 0002 — Architecture
 
-**Status:** APPROVED · **Owner:** Software Architect · **Last updated:** 2026-07-07
+> Decisión actual del propietario, 2026-11-29. Supabase Auth, una empresa por usuario y CRM para hoteles, inmobiliarias e IT/MSP. `specs/0010-sector-crm.md` y ADR-007 sustituyen las referencias Entra y acceso multiempresa del mismo usuario en esta fase.
+
+**Status:** APPROVED · **Owner:** Software Architect · **Last updated:** 2026-11-29
 
 > **ADR-001 supersedes the background-jobs row below.** M5 shipped a **Postgres queue + `pg_cron`**
 > (the DB is the queue; a serverless runner is driven by cron), NOT BullMQ/Redis + a Railway/Fly
@@ -69,7 +71,7 @@ Supabase → Postgres 16 (+pgvector) · Auth · Storage · Edge Functions + pg_c
 
 ## 6. Security & compliance
 
-> **ADR-006 supersedes the line below.** T-0105 shipped **Auth.js v5 + Microsoft Entra ID**
+> **ADR-006 supersedes the line below.** T-0105 specifies **Auth.js v5 + Microsoft Entra ID**; implementation is pending
 > (OIDC), not Supabase Auth — see `specs/adr/ADR-006-real-auth-authjs-entra.md` and
 > `specs/0009-real-auth.md` for the decision and Current Truth.
 

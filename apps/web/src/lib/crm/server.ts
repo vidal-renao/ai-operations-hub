@@ -8,6 +8,7 @@ import { notFound } from 'next/navigation';
 import { TRPCError } from '@trpc/server';
 import { hasPermission } from '@hub/core';
 import { getSession } from '@/lib/auth';
+import type { Session } from '@/lib/auth';
 import { getLocale } from '@/lib/i18n';
 import { crmRouter } from '@/server/routers/crm';
 import type { CrmLocale } from './format';
@@ -18,6 +19,7 @@ export const MANAGE_PERMISSION = 'crm.record.manage';
 export type CrmCaller = ReturnType<typeof crmRouter.createCaller>;
 
 export interface CrmAccess {
+  session: Session;
   caller: CrmCaller;
   canView: boolean;
   canManage: boolean;
@@ -25,11 +27,13 @@ export interface CrmAccess {
 }
 
 export async function getCrmAccess(tenantSlug: string): Promise<CrmAccess> {
-  const session = getSession({ tenantSlug });
+  const session = await getSession({ tenantSlug });
+  if (!session) notFound();
   const caller = crmRouter.createCaller({
     tenantSlug, userPermissions: session.permissions, actorId: session.actorId,
   });
   return {
+    session,
     caller,
     canView: hasPermission(session.permissions, VIEW_PERMISSION),
     canManage: hasPermission(session.permissions, MANAGE_PERMISSION),
