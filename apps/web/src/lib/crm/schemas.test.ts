@@ -16,10 +16,8 @@ describe('CRM Zod schemas', () => {
   });
 
   it('requires an explicit stage and amount on creation (no inferred commercial values)', () => {
-    const { stage: _stage, ...noStage } = deal;
-    const { amount: _amount, ...noAmount } = deal;
-    expect(CreateDealInput.safeParse(noStage).success).toBe(false);
-    expect(CreateDealInput.safeParse(noAmount).success).toBe(false);
+    expect(CreateDealInput.safeParse({ ...deal, stage: undefined }).success).toBe(false);
+    expect(CreateDealInput.safeParse({ ...deal, amount: undefined }).success).toBe(false);
     expect(CreateDealInput.safeParse({ ...deal, amount: '0' }).success).toBe(true);
   });
 

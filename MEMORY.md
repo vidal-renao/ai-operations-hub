@@ -1,5 +1,9 @@
 # Estado vigente de AI Operations Hub
 
+## Dependencias vulnerables, 2026-12-11
+
+Overrides en `package.json` raíz corrigen las alertas Dependabot salvo `drizzle-orm` (0.33.0), `zod` (3.25.76) y `xlsx` (0.18.5, sin versión corregida en npm). La subida a drizzle 0.45 se revirtió: 22 pruebas y typecheck fallaban y `DrizzleQueryError` incluye SQL y parámetros en el mensaje, que tRPC devolvería al cliente sin `errorFormatter`. Pasaron tsc, ESLint, 949 pruebas (28 omitidas), build y arranque local sin base de datos. Las alertas en GitHub se cierran al integrar en `main`.
+
 ## Decisión de compatibilidad CRM del 2026-12-09
 
 El propietario aprobó OQ-004, opción A: evolución aditiva que permita operar durante el corte al CRM de Production y al CRM sectorial. Confirmó nombre y apellidos separados para contactos y empresa, etapa, importe y moneda explícitos para oportunidades. Aplicado localmente: `CreateDealInput` y el formulario de alta ya no infieren etapa (`lead`) ni importe (`0`); ambos son obligatorios en la creación. Suite web completa: 656 pruebas correctas, 6 omitidas. Sin commit. El inventario de diferencias de `crm_account`, `crm_contact` y `crm_deal`, y las pruebas exigidas para ambos SHAs, constan en `docs/plan/crm-reconciliation.md`. Las reglas de borrado, la implementación aditiva y el ensayo con ambos SHAs siguen pendientes. No se ha aplicado SQL remoto ni promovido Production; Gate 0, Gate 1 y T-1054 siguen abiertos.
