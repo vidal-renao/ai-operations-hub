@@ -1,8 +1,8 @@
 # 0012 — Editor de roles (T-0701b)
 
-**Status:** DRAFT — pendiente de QA de la spec y de la aprobación del propietario (decisiones OQ-027..OQ-030 abiertas con recomendación) · **Depende de:** spec 0011 / ADR-007 (T-0701a), `config/rbac.json`, `hasPermission` · **Plan:** se redacta tras aprobar esta spec
+**Status:** APPROVED (decisiones OQ-027..OQ-031 aprobadas por el propietario 2026-12-11 con las recomendaciones A, A, A, A, B; QA de la spec hecha, ver 2.1) · **Depende de:** spec 0011 / ADR-007 (T-0701a), `config/rbac.json`, `hasPermission` · **Plan:** `docs/plans/T-0701b-roles-plan.md` **pendiente de aprobación**
 
-> No se implementa nada hasta que el propietario apruebe la spec y el plan. Lo no cubierto va a `OPEN-QUESTIONS.md`.
+> No se implementa hasta que el propietario apruebe el plan. Lo no cubierto va a `OPEN-QUESTIONS.md`.
 
 ## 1. Contexto y alcance
 
@@ -20,8 +20,17 @@
 - Editar `config/rbac.json` o los presets de la configuración (solo cambian filas de `hub.role` del tenant).
 - Settings de organización (T-0702), correo, SCIM.
 
-## 2. Decisiones propuestas (abiertas hasta aprobación)
-OQ-027 (alcance CRUD) · OQ-028 (borrado y roles en uso) · OQ-029 (rol Owner protegido y anti-escalada) · OQ-030 (qué permisos se pueden asignar). Las recomendaciones se aplican en los requisitos de abajo; si el propietario elige otra opción, se reescriben los FR afectados antes del plan.
+## 2. Decisiones aprobadas
+OQ-027 A (crear, editar, borrar) · OQ-028 A (borrar bloqueado si el rol está en uso) · OQ-029 A (Owner inmutable, sin escalada, sin auto-bloqueo) · OQ-030 A (solo catálogo + comodines `dominio.*`, nunca `*`) · OQ-031 B (control optimista de concurrencia).
+
+### 2.1 Aclaraciones de QA de la spec (2026-12-11)
+- **FR-ROL-10 (nuevo, OQ-031 B):** al editar, el cliente envía la `version` que leyó; si el rol cambió, `CONFLICT` `stale_role` y no se escribe nada. La versión es `updated_at` **como texto con precisión de microsegundos** (un `Date` de JS pierde microsegundos y la comparación fallaría); se compara en SQL dentro de la transacción con el rol bloqueado.
+- **Concurrencia borrar/asignar (FR-ROL-09) toca código de T-0701a:** hoy `createInvitation`, `changeMember` y la aceptación en el login comprueban que el rol existe **sin bloquear su fila** (Verified: solo `.for('update')` sobre invitación y membresías en `invitations.ts` / `invitation-accept.ts`). El plan añade un bloqueo compartido (`FOR SHARE`) del rol en esas rutas; la de aceptación es la del login (security-critical, requiere revisión del CTO) — **Pending** (tarea 3 del plan).
+- **Auto-bloqueo (FR-ROL-07):** se evalúa contra los roles de las membresías activas del actor. En `AUTH_MODE=demo` el actor no es un `hub.user` (`actorId` no UUID, permisos `*`): la regla no se aplica a ese actor; en `entra` sí.
+- **Tenant sin ningún rol Owner:** el rol «protegido» se define por contenido (`*` en sus permisos), no por nombre; si no existe ninguno, no hay nada que proteger y la creación de uno con `*` sigue prohibida (FR-ROL-05).
+- **Sin riesgo de bloqueo global:** mientras exista un Owner activo (protegido por T-0701a) el tenant conserva quien gestiona usuarios, aunque otros roles pierdan `platform.users.manage`.
+- **Rol vacío** (sin permisos) es válido; sus miembros ven «sin acceso». La UI pide confirmación al quitar permisos de un rol en uso, mostrando el nº de miembros afectados.
+- **Permiso obsoleto:** si una clave guardada ya no está en el catálogo, se muestra como «desconocido» y puede quitarse pero no volver a añadirse.
 
 ## 3. Requisitos funcionales (EARS)
 | ID | Requisito | Criterios de aceptación |
@@ -34,6 +43,7 @@ OQ-027 (alcance CRUD) · OQ-028 (borrado y roles en uso) · OQ-029 (rol Owner pr
 | FR-ROL-06 | Si un rol está en uso (miembros o invitaciones pendientes), el sistema deberá impedir borrarlo. | `CONFLICT` con razón `role_in_use` y el recuento; sin cambios. |
 | FR-ROL-07 | Cuando un administrador edite un rol que él mismo tiene, el sistema no deberá permitir quitarse `platform.users.manage` (auto-bloqueo). | `PRECONDITION_FAILED` `self_lockout`. |
 | FR-ROL-08 | El sistema deberá mostrar el editor solo a quien tenga `platform.users.manage` y comprobar el permiso en backend. | UI y `permissionProcedure`; sin permiso `FORBIDDEN`; otro tenant 404/403. |
+| FR-ROL-10 | Cuando se edite un rol, el sistema deberá comparar la `version` enviada con la actual y rechazar la edición si cambió. | `CONFLICT` `stale_role`; sin escritura; la UI recarga y avisa. |
 | FR-ROL-09 | Cuando se borre un rol sin uso, el sistema deberá eliminarlo y auditarlo. | audit `iam.role.delete`; mutaciones concurrentes (borrar vs asignar) resueltas con bloqueo de fila: nunca queda un miembro apuntando a un rol borrado ni borrado de un rol recién asignado. |
 
 ## 4. Requisitos no funcionales
@@ -44,7 +54,7 @@ OQ-027 (alcance CRUD) · OQ-028 (borrado y roles en uso) · OQ-029 (rol Owner pr
 - **NFR-ROL-05 Sin migración de esquema:** se reutiliza `hub.role` (si la QA detecta la necesidad de una columna, se abrirá una OQ).
 
 ## 5. Casos límite
-Dos administradores editan el mismo rol a la vez (última escritura gana vs. versión: ver OQ-031 si se exige control optimista); renombrar a un nombre existente con otras mayúsculas; quitar todos los permisos (rol vacío válido: el miembro queda sin acceso); borrar un rol mientras otro admin lo asigna; invitación pendiente con ese rol; rol cuyo permiso desaparece del catálogo; editor que reduce su propio rol; permiso `platform.*` frente a `platform.users.manage` explícito.
+Dos administradores editan el mismo rol a la vez (FR-ROL-10: el segundo recibe `stale_role`); renombrar a un nombre existente con otras mayúsculas; quitar todos los permisos (rol vacío válido: el miembro queda sin acceso); borrar un rol mientras otro admin lo asigna; invitación pendiente con ese rol; rol cuyo permiso desaparece del catálogo; editor que reduce su propio rol; permiso `platform.*` frente a `platform.users.manage` explícito.
 
 ## 6. Seguridad y autorización
 Permiso en backend; anti-escalada por conjunto de permisos (FR-ROL-04); Owner inmutable (FR-ROL-03); auto-bloqueo (FR-ROL-07); sin `*` asignable; tests cross-tenant y de concurrencia. Cambio de un código sensible (autorización): **revisión de seguridad del CTO recomendada** aunque no toque el login.
@@ -52,8 +62,8 @@ Permiso en backend; anti-escalada por conjunto de permisos (FR-ROL-04); Owner in
 ## 7. Estrategia de validación
 TDD: planificador puro (FR-ROL-03..07) con tests unitarios y mutaciones; repositorio con BD real (concurrencia borrar/asignar con bloqueo, cross-tenant); router tRPC con sesiones reales; E2E Playwright (`AUTH_MODE=entra`) de permisos; axe + teclado + 390 px; `pnpm verify`.
 
-## 8. Plan técnico (boceto, ≤ 10 tareas; se detalla tras aprobar)
+## 8. Plan técnico (boceto; detalle en `docs/plans/T-0701b-roles-plan.md`)
 1 Planificador puro + Zod (catálogo de `rbac.json`) + tests · 2 Repositorio (crear, editar, borrar, uso, bloqueos, audit) + integración · 3 Test cross-tenant de `role` · 4 Router tRPC `roles` · 5 UI lista con uso + crear/editar · 6 UI borrar y confirmaciones · 7 i18n y a11y · 8 E2E · 9 Documentación (ADR-008, 0003-data-model, AGENTS.md, CTO-GUIDE) .
 
-## 9. Decisiones abiertas
-OQ-027, OQ-028, OQ-029, OQ-030 (y OQ-031 si se quiere control de concurrencia optimista). Ver `OPEN-QUESTIONS.md`.
+## 9. Decisiones
+Resueltas: OQ-027..OQ-031 (ver 2). Sin decisiones abiertas para esta spec.

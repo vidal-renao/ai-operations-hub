@@ -243,32 +243,32 @@
 - Question: ¿Qué operaciones se permiten sobre `hub.role`?
 - Options: A) Crear, editar nombre y permisos, y borrar. B) Solo editar roles existentes (sin crear ni borrar). C) A + clonar un rol preset.
 - Recommendation: A. B no cubre tenants nuevos con roles propios; C se puede añadir luego sin cambiar el modelo.
-- Status: OPEN (bloquea el plan de T-0701b)
+- Status: RESOLVED — Aprobado por el propietario 2026-12-11: opción A (crear, editar y borrar). Spec `0012-role-editor.md` APPROVED.
 
 ## OQ-028 — T-0701b: borrar un rol en uso
 - Context: `membership.role_id` e `invitation.role_id` son `ON DELETE SET NULL`: borrar un rol en uso dejaría a sus miembros sin ningún permiso en silencio.
 - Question: ¿Qué hacer al borrar un rol con miembros o invitaciones pendientes?
 - Options: A) Bloquear (`role_in_use`) hasta que el administrador reasigne a los miembros y revoque las invitaciones. B) Pedir un rol de destino y reasignar en la misma transacción. C) Permitirlo (miembros sin rol).
 - Recommendation: A (simple y seguro; B se puede añadir después con una UI de reasignación). C descartada: cierra el acceso de personas sin aviso.
-- Status: OPEN
+- Status: RESOLVED — Aprobado por el propietario 2026-12-11: opción A (borrar bloqueado (`role_in_use`)). Spec `0012-role-editor.md` APPROVED.
 
 ## OQ-029 — T-0701b: rol Owner protegido y anti-escalada
 - Context: un editor de roles puede dar permisos a terceros o quitárselos a sí mismo; T-0701a ya aplica «sin escalada» y «último Owner» al asignar roles.
 - Question: ¿Qué reglas se aplican al editar roles?
 - Options: A) El rol Owner (con `*`) es inmutable e indeleble; solo se pueden conceder permisos que el actor posee y solo se editan roles cuyos permisos el actor posee; nadie puede quitarse `platform.users.manage` de un rol propio. B) Igual que A pero el Owner puede editar el rol Owner (excepto quedarse sin él). C) Sin restricción más allá de `platform.users.manage`.
 - Recommendation: A. Garantiza que el tenant siempre tiene gestores y no abre escaladas. C descartada (un Admin podría concederse cualquier permiso editando su rol).
-- Status: OPEN
+- Status: RESOLVED — Aprobado por el propietario 2026-12-11: opción A (Owner inmutable, sin escalada, sin auto-bloqueo). Spec `0012-role-editor.md` APPROVED.
 
 ## OQ-030 — T-0701b: qué permisos son asignables
 - Context: `config/rbac.json` define el catálogo; `hasPermission` entiende `*` y `dominio.*`.
 - Question: ¿Se pueden asignar claves fuera del catálogo?
 - Options: A) Solo claves del catálogo y comodines `dominio.*` de dominios del catálogo; nunca `*`. B) Texto libre (compatibilidad con módulos futuros). C) Solo claves exactas del catálogo, sin comodines.
 - Recommendation: A. Evita errores tipográficos que serían permisos muertos y mantiene los presets (`platform.*`) válidos; los módulos nuevos añaden sus claves al catálogo.
-- Status: OPEN
+- Status: RESOLVED — Aprobado por el propietario 2026-12-11: opción A (solo catálogo y comodines `dominio.*`, nunca `*`). Spec `0012-role-editor.md` APPROVED.
 
 ## OQ-031 — T-0701b: edición concurrente de un rol (opcional)
 - Context: dos administradores pueden editar el mismo rol a la vez; el último guardado gana sin avisar.
 - Question: ¿Se exige control optimista (`updated_at` como versión)?
 - Options: A) No en el MVP (última escritura gana, ambas auditadas). B) Sí: el cliente envía `updatedAt`; si cambió, `CONFLICT` `stale_role`.
 - Recommendation: B si el coste es bajo (una comparación en la misma transacción con bloqueo de fila); A si se prefiere simplicidad. No bloquea el resto.
-- Status: OPEN
+- Status: RESOLVED — Aprobado por el propietario 2026-12-11: opción B (control optimista `stale_role` con versión de microsegundos). Spec `0012-role-editor.md` APPROVED.
