@@ -1,0 +1,26 @@
+# Guía del CTO — pendientes y decisiones
+
+Actualizada: 2026-12-11 · Fuente de estado: `MEMORY.md`, `specs/OPEN-QUESTIONS.md`, `specs/0005-tasks.md` · Detalle técnico: `specs/adr/ADR-006-real-auth-authjs-entra.md`, `docs/runbooks/entra-login-setup.md`
+
+Estado: T-1053 (Fase C) implementado tras `AUTH_MODE` (por defecto `demo`); producción sin cambios. Falta lo siguiente, en orden de dependencia. Etiquetas: **Pending** = por hacer · **Unknown** = no comprobado.
+
+**A. Decisiones y aprobaciones (CTO / propietario)**
+1. **Revisión de seguridad de auth** — ADR-006 (enmiendas A1–A8), `docs/plans/T-1053-auth-plan.md`, código en `apps/web/src/lib/auth-*.ts`, `packages/db/src/queries/auth.ts`, `server/trpc.ts`. Es trabajo security-critical: sin esta revisión no se pasa a producción — **Pending**
+2. **R3:** conservar o eliminar `hub.user.auth_user_id` (sin uso; ADR-006) — **Pending**
+3. **Aprobar la ejecución de `provision-users` contra el Supabase compartido** (`focgfmhgfmhmcbywwsej`), con la lista real de primeros usuarios (email, tenant, rol) que aporta el propietario. Hasta entonces solo se ha probado en PG16 efímero — **Pending**
+4. **Cutover T-1054 (`AUTH_MODE=entra` en producción):** requiere confirmación explícita y un plan de vuelta atrás (poner `AUTH_MODE=demo` y redesplegar). Su ejecución cierra OQ-012 y OQ-017 — **Pending**
+5. **OQ-005** plazo de retención de datos CRM · **OQ-006** rol por defecto con `crm.record.manage` · **OQ-013** sanear `INTERNAL_SERVER_ERROR` en tRPC · **OQ-015** índices únicos de clave natural en CRM — **Pending** (`specs/OPEN-QUESTIONS.md`)
+6. **OQ-020 opción B** (pre-vincular `tid`+`oid` por invitación): se decide al llegar T-0701. Hoy la clave de identidad sigue siendo el `sub` de Auth.js — **Pending**
+
+**B. Aportaciones del propietario (nunca por chat ni en el repo; `request_credential` o variables del host)**
+1. Registrar la app en Entra siguiendo `docs/runbooks/entra-login-setup.md` (multi-tenant, redirect URI Web, claim opcional `email`) y facilitar `AUTH_MICROSOFT_ENTRA_ID_ID` y `_SECRET` — **Pending**
+2. `AUTH_SECRET` (≥ 32 caracteres), `AUTH_URL` y `AUTH_ALLOWED_ENTRA_TENANTS` (UUIDs de los directorios permitidos) — **Pending**
+3. Fecha de caducidad del secreto de cliente anotada (caducado = login caído) — **Pending**
+
+**C. Verificación antes del cutover**
+1. `pnpm --filter @hub/web auth:preflight` en verde con la configuración real — **Pending**
+2. Login OIDC real en local/preview con la checklist del runbook §4 (evidencias en `docs/qa/`): usuario permitido, `tid` no permitido, usuario sin `hub.user`, tenant ajeno (404/403), cierre de sesión — **Pending** (ningún viaje real a Entra ejecutado)
+3. Consentimiento de `User.Read` por usuarios de otros directorios: depende de la política de cada uno — **Unknown**
+4. `pnpm verify` completo — **Verified** en local con PG16 efímero (558 tests, 1 omitido, `rls-check` OK, 2026-12-11) · **Pending** en PG17 · **Unknown** en GitHub Actions (sin minutos)
+
+**D. Ya resuelto (no requiere acción):** OQ-018, OQ-019, OQ-020 A, OQ-009 y OQ-016; hub_020 aplicada (2026-12-06); selector de tenant, cierre de sesión y cambio de organización, script de primeros usuarios y preflight implementados — **Verified** (local).
