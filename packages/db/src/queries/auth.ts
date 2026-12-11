@@ -3,6 +3,7 @@ import { getDb, withTenant } from '../client.js';
 import { membership } from '../schema/membership.js';
 import { role } from '../schema/role.js';
 import { account, session } from '../schema/auth.js';
+import { organization } from '../schema/organization.js';
 import { user } from '../schema/user.js';
 
 /**
@@ -89,6 +90,25 @@ export async function hasAnyActiveMembership(userId: string): Promise<boolean> {
     .where(and(eq(membership.userId, userId), eq(membership.status, 'active')))
     .limit(1);
   return rows.length > 0;
+}
+
+export interface UserTenant {
+  slug: string;
+  name: string;
+  industry: string;
+}
+
+/**
+ * Tenants where the user holds an ACTIVE membership, for the tenant picker. Cross-tenant by nature
+ * (like hasAnyActiveMembership) but it returns only the user's OWN tenants, and only name/slug/industry.
+ * The picker is a convenience: every tenant page and procedure re-checks the membership.
+ */
+export async function listUserTenants(userId: string): Promise<UserTenant[]> {
+  return getDb()
+    .select({ slug: organization.slug, name: organization.name, industry: organization.industry })
+    .from(membership)
+    .innerJoin(organization, eq(organization.id, membership.tenantId))
+    .where(and(eq(membership.userId, userId), eq(membership.status, 'active')));
 }
 
 /**

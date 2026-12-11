@@ -147,4 +147,10 @@ implementation default to revisit.
   administrator invitation (OQ-020 option B, with M7/T-0701) would remove it.
 - The identity key is Auth.js' `sub` (per application); the `tid` is validated but not persisted.
 - `hub.user.auth_user_id` (Supabase Auth link from `hub_013`) is unused; keep-or-drop remains a CTO decision (R3).
-- Not built yet: tenant picker for users with several memberships, sign-out, administrator invitations (T-0701).
+- Not built yet: sign-out, a way to switch tenant from inside the app (today: open `/`), administrator invitations (T-0701).
+
+### A7. Tenant picker (2026-12-11)
+The sign-in redirect lands on `/`. In `entra` mode that page lists the user's own tenants (`listUserTenants`: ACTIVE
+memberships only, name/slug/industry): none → notice, one → redirect to its dashboard, several → picker (ES/EN). The list is
+a convenience, not an authorization: every tenant page and procedure re-checks the membership. Without a session `/` redirects
+to `/login`. In `demo` mode `/` is unchanged (fixed demo tenants).

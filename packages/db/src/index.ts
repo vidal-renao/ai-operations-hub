@@ -12,10 +12,10 @@ export type { TicketFilters } from './queries/itsm.js';
 export { listTenantMembers, listTenantRoles } from './queries/members.js';
 export {
   findSessionByTokenHash, findActiveMemberPermissions, findUserById, findUserByEmail, findUserIdByAccount,
-  hasLinkedIdentity, hasAnyActiveMembership, linkIdentity, createSessionRow, getSessionAndUserByTokenHash,
+  hasLinkedIdentity, hasAnyActiveMembership, listUserTenants, linkIdentity, createSessionRow, getSessionAndUserByTokenHash,
   updateSessionExpiry, deleteSessionByTokenHash,
 } from './queries/auth.js';
-export type { AuthUser } from './queries/auth.js';
+export type { AuthUser, UserTenant } from './queries/auth.js';
 export type { TenantMember, TenantRole } from './queries/members.js';
 export { TenantRowNotFoundError } from './queries/errors.js';
 export { audit } from './audit.js';

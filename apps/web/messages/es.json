@@ -566,6 +566,11 @@
       "AccessDenied": "Esta cuenta no está autorizada en AI Operations Hub. Pide a un administrador que te añada a tu organización.",
       "Configuration": "El inicio de sesión no está configurado correctamente. Contacta con tu administrador.",
       "default": "No se pudo iniciar sesión. Inténtalo de nuevo."
+    },
+    "picker": {
+      "title": "Elige una organización",
+      "subtitle": "Perteneces a varias organizaciones. Elige dónde trabajar.",
+      "none": "Tu cuenta ha iniciado sesión pero aún no es miembro de ninguna organización. Pide a un administrador que te añada."
     }
   }
 }

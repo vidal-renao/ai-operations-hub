@@ -566,6 +566,11 @@
       "AccessDenied": "This account is not authorised for AI Operations Hub. Ask an administrator to add you to your organisation.",
       "Configuration": "Sign-in is not configured correctly. Contact your administrator.",
       "default": "Sign-in failed. Please try again."
+    },
+    "picker": {
+      "title": "Choose an organisation",
+      "subtitle": "You belong to several organisations. Choose where to work.",
+      "none": "Your account is signed in but is not a member of any organisation yet. Ask an administrator to add you."
     }
   }
 }

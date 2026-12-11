@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   createSessionRow, deleteSessionByTokenHash, findSessionByTokenHash, findUserByEmail, findUserById,
   findUserIdByAccount, getSessionAndUserByTokenHash, hasAnyActiveMembership, hasLinkedIdentity,
-  linkIdentity, updateSessionExpiry,
+  linkIdentity, listUserTenants, updateSessionExpiry,
 } from '../index.js';
 
 const DATABASE_URL = process.env['DATABASE_URL'];
@@ -87,5 +87,20 @@ describeDb('identity linking and session rows — real database', () => {
 
   it('updating an unknown session returns false', async () => {
     expect(await updateSessionExpiry(`nope-${randomUUID()}`, new Date())).toBe(false);
+  });
+
+  it('lists only the tenants where the user has an ACTIVE membership, with name and slug', async () => {
+    const [b] = await sql<{ id: string; slug: string }[]>`INSERT INTO hub.organization (name, slug, industry) VALUES ('id B', ${`id-b-${randomUUID()}`}, 'it') RETURNING id, slug`;
+    const [c] = await sql<{ id: string }[]>`INSERT INTO hub.organization (name, slug, industry) VALUES ('id C', ${`id-c-${randomUUID()}`}, 'it') RETURNING id`;
+    await sql`INSERT INTO hub.membership (tenant_id, user_id, status) VALUES (${b!.id}, ${member}, 'active'), (${c!.id}, ${member}, 'suspended')`;
+    try {
+      const tenants = await listUserTenants(member);
+      expect(tenants.map((t) => t.name).sort()).toEqual(['id A', 'id B']);
+      expect(tenants.find((t) => t.name === 'id B')?.slug).toBe(b!.slug);
+      expect(await listUserTenants(loner)).toEqual([]);
+    } finally {
+      await sql`DELETE FROM hub.membership WHERE tenant_id IN (${b!.id}, ${c!.id})`;
+      await sql`DELETE FROM hub.organization WHERE id IN (${b!.id}, ${c!.id})`;
+    }
   });
 });
