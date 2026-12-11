@@ -33,7 +33,7 @@ Use separate values per environment (local, preview, production).
 
 ## 2. Prepare data (the login does NOT create users — OQ-018 A)
 A user can sign in only if `hub.user` already exists with the same email **and** an ACTIVE `hub.membership` in some tenant.
-There is no invitation UI yet (T-0701). **Implemented:** `pnpm --filter @hub/db provision-users <file.json>` (format: `docs/runbooks/first-users.example.json`;
+Tenant administrators can now invite users from `/app/<tenant>/admin/users` (T-0701a, ADR-007; needs migration `hub_023` applied, **not yet done on the shared Supabase**): the invitee signs in with that Microsoft account and the membership is created at login; no email is sent, share the `/login` URL. `provision-users` stays as the **bootstrap / emergency path** (e.g. the very first Owner, who cannot be invited by anyone). **Implemented:** `pnpm --filter @hub/db provision-users <file.json>` (format: `docs/runbooks/first-users.example.json`;
 keep the real file with real emails **outside the repo**).
 - Default is a **dry run** that prints the plan and the target DB host; nothing is written.
 - Writing needs `--apply --confirm-host <host>` (must equal the host in `DATABASE_URL`, so a wrong target fails closed).
@@ -63,5 +63,5 @@ Run on **local or a preview**, with a throwaway DB or an approved one — not pr
 ## 5. Not covered / still pending
 - CTO security review of ADR-006; decision on `hub.user.auth_user_id` (R3).
 - Cutover to `AUTH_MODE=entra` in production (T-1054) with rollback = set `AUTH_MODE=demo` and redeploy.
-- Pre-binding `tid`+`oid` via invitation (OQ-020 B, with T-0701). Identity key is still Auth.js `sub`.
+- Pre-binding via invitation: only the optional `expected_entra_tid` exists (OQ-023 A, ADR-007); `oid` is not pre-bound. Identity key is still Auth.js `sub`. Accepting an invitation with a real Entra login is **not tested** (**Pending**).
 - Validation on PG17 and CI (**Unknown**).

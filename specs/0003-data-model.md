@@ -12,6 +12,7 @@
 - **role** `@tenant` — `name`, `permissions text[]` (permission keys from `config/rbac.json`).
 - **account** — Auth.js OAuth link (T-0105, migration `hub_012`). `user_id` (→ `user`, cascade), `type` (`oidc`), `provider`, `provider_account_id` (unique together), plus the standard Auth.js token columns (`refresh_token`, `access_token`, `expires_at`, `token_type`, `scope`, `id_token`, `session_state`) which the app **does not populate**: only identifiers are stored. Not `@tenant`; RLS enabled + forced with policy `service_role_only` (`USING (false)`); `authenticated` has no grants (`hub_022`). Written only by `linkIdentity()` at first login, together with `user.provider`/`provider_account_id`, in one transaction.
 - **session** — Auth.js persisted session (T-0105, migration `hub_012`). `user_id` (→ `user`, cascade), `session_token` (unique; holds the **SHA-256 hex digest** of the cookie value, never the cookie itself — ADR-006 amendment), `expires_at`, `created_at`. Not `@tenant`; RLS enabled + forced with policy `service_role_only`; `authenticated` has no grants (`hub_022`). Lifetime 8 h, refreshed hourly (implementation default).
+- **invitation** `@tenant` — T-0701a, migration `hub_023` (**not applied to the shared Supabase project**; ADR-007). `email` (lowercase, trimmed), `role_id` (→ `role`, SET NULL), `status` (`pending|accepted|revoked|expired`), `expected_entra_tid uuid` (optional), `invited_by`, `accepted_by_user_id`, `expires_at`, timestamps. Unique partial index `(tenant_id, email) WHERE status='pending'`. RLS ENABLE + FORCE, policy `tenant_isolation`. Carries no token. Accepted at sign-in (`acceptInvitationsForSignIn`), which creates the `membership`; it never edits an existing one.
 - **api_key** `@tenant` — hashed key, `scopes text[]`, `last_used_at`.
 - **audit_log** `@tenant` — append-only. `actor_id text`, `action`, `entity_type`, `entity_id text`, `payload jsonb`, `created_at`. Implemented in `packages/db/src/schema/itsm.ts`. `ip` and `trace_id` are a future evolution (OQ-010). No updates/deletes.
 
@@ -25,6 +26,8 @@ erDiagram
   ORGANIZATION ||--o{ MEMBERSHIP : ""
   ROLE ||--o{ MEMBERSHIP : "permissions text[]"
   ORGANIZATION ||--o{ ROLE : ""
+  ORGANIZATION ||--o{ INVITATION : "pending/accepted/revoked/expired"
+  ROLE ||--o{ INVITATION : "role to grant (SET NULL)"
 ```
 
 Invariants (enforced in code and covered by tests, see `specs/0009-real-auth.md` and ADR-006 amendment):

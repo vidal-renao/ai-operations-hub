@@ -47,7 +47,8 @@ what exists before you touch it:
 | AI Agents | `/app/[tenant]/ai/agents` (+`/new`, `/[agentId]`) | ✅ real — M6a |
 | Marketplace | `/app/[tenant]/marketplace` | ✅ real — activate/deactivate modules |
 | Admin: Audit | `/app/[tenant]/admin/audit` | ✅ real — read-only, tenant-scoped |
-| Admin: Users & Roles, Settings | `/app/[tenant]/admin/users`, `/app/[tenant]/admin/settings` | 🟡 read-only (members/roles; org profile). Editing = T-0701/T-0702 |
+| Admin: Users & Roles | `/app/[tenant]/admin/users` | ✅ real — invite/revoke (no email: shows the `/login` link), change role, suspend/reactivate; roles list is read-only (role editor = T-0701b). `hub_023` not yet applied to the shared Supabase; ADR-007 |
+| Admin: Settings | `/app/[tenant]/admin/settings` | 🟡 read-only (org profile). Editing = T-0702 |
 | Documents | `/app/[tenant]/documents` | ✅ real — M6b |
 | CRM | `/app/[tenant]/crm/{accounts,contacts,deals}` (+`/new`, `/[id]`) | ✅ real — spec 0010; stage change on deal detail; demo seed + E2E (`apps/web/e2e/crm.spec.ts`) |
 | Knowledge / Finance / Hotel / Legal / HR / ERP / Logistics / Projects / Procurement / Analytics | various | ❌ scaffold via catch-all ComingSoon — nav entries only, no real pages |
@@ -95,7 +96,7 @@ with other, unrelated apps** (Ticket System, …) that own `public` and other sc
 ```
 specs/            SDD contract (0000 overview → 0010 CRM) + adr/ + OPEN-QUESTIONS.md
 docs/plans/       technical plans (e.g. T-1053 auth plan)
-supabase/         migrations/ (hub_012, hub_020–022) + baseline/hub_structure.sql (used by CI and local throwaway DBs)
+supabase/         migrations/ (hub_012, hub_020–023) + baseline/hub_structure.sql (used by CI and local throwaway DBs)
 scripts/          ci-db-init.sh (refuses non-local hosts)
 config/           module.registry.json · industry.templates.json · nav.order.json · rbac.json (Zod-validated)
 design/           tokens.json (design system source of truth)
