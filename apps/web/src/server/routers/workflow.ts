@@ -137,7 +137,7 @@ export const workflowRouter = router({
   run: permissionProcedure('ai.action.execute')
     .input(TenantInput.extend({
       id: z.string().uuid(),
-      trigger: z.record(z.unknown()).default({}),
+      trigger: z.record(z.string(), z.unknown()).default({}),
     }))
     .mutation(async ({ input, ctx }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);

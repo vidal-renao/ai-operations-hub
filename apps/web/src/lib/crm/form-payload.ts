@@ -30,7 +30,7 @@ export const DEAL_FIELDS = ['title', 'accountId', 'contactId', 'stage', 'amount'
 const orNull = (v: string): string | null => (v.trim() === '' ? null : v.trim());
 
 /** Empty required text reaches Zod as '' (-> too_small -> "required"), never as undefined. */
-function run<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, raw: unknown, fields: readonly string[]): PayloadResult<T> {
+function run<T>(schema: z.ZodType<T, unknown>, raw: unknown, fields: readonly string[]): PayloadResult<T> {
   const parsed = schema.safeParse(raw);
   if (parsed.success) return { ok: true, data: parsed.data };
   return { ok: false, errors: issuesToFieldErrors(parsed.error.issues, fields).fields };
