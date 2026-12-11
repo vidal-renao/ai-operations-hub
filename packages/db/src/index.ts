@@ -56,3 +56,10 @@ export {
 export type {
   Actor, RoleRef, DenyCode, Decision, InviteInput, InviteContext, MemberChange, InvitationState,
 } from './invitations/plan.js';
+export {
+  createInvitation, listInvitations, revokeInvitation, changeMember, countPendingInvitations,
+  InvitationDeniedError, DEFAULT_INVITATION_TTL_DAYS, DEFAULT_MAX_PENDING_INVITATIONS,
+} from './queries/invitations.js';
+export type {
+  InvitationActor, CreateInvitationOptions, InvitationListItem, MemberChangeInput, ChangedMember,
+} from './queries/invitations.js';

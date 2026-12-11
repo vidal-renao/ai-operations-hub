@@ -226,3 +226,12 @@
 - Options: A) T-0701a invitaciones y gestión de miembros (spec 0011) y T-0701b editor de roles en un spec propio. B) Todo en una sola spec. 
 - Recommendation: A. El editor de roles tiene su propio riesgo (modificar permisos de roles en uso) y no bloquea el alta de usuarios.
 - Status: RESOLVED — Aprobado por el propietario 2026-12-11: opción A (T-0701a invitaciones y miembros, spec 0011; T-0701b editor de roles en spec propio).
+
+---
+
+## OQ-026 — T-0701: caducidad por defecto de una invitación
+- Context: la spec 0011 exige caducidad (FR-INV-01) pero no fija el plazo. El repositorio usa 14 días (`DEFAULT_INVITATION_TTL_DAYS`) como valor de implementación, parametrizable por llamada.
+- Question: ¿Qué plazo por defecto se aprueba?
+- Options: A) 14 días. B) 7 días. C) Configurable por tenant (requiere T-0702).
+- Recommendation: A para el MVP; C cuando existan los ajustes de organización.
+- Status: OPEN (el valor provisional no bloquea; confirmar o ajustar antes del cutover)
