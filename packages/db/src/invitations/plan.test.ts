@@ -45,9 +45,9 @@ describe('InviteInputSchema', () => {
 });
 
 describe('planInvite', () => {
-  const free = { hasActiveMembership: false, pendingInvitationExists: false, pendingCount: 0 };
+  const free = { hasActiveMembership: false, pendingInvitationExists: false, pendingCount: 0, createdLastMinute: 0 };
   const run = (over: Partial<Parameters<typeof planInvite>[0]> = {}) =>
-    planInvite({ actor: owner, role: adminRole, tenant: free, maxPending: 100, ...over });
+    planInvite({ actor: owner, role: adminRole, tenant: free, maxPending: 100, maxPerMinute: 10, ...over });
 
   it('allows a manager to invite with a role they cover', () => {
     expect(run({ actor: admin, role: viewerRole }).ok).toBe(true);
@@ -74,6 +74,10 @@ describe('planInvite', () => {
   it('NFR-INV-02: TOO_MANY_REQUESTS at the pending limit', () => {
     expect(run({ tenant: { ...free, pendingCount: 100 } })).toMatchObject({ ok: false, code: 'TOO_MANY_REQUESTS' });
     expect(run({ tenant: { ...free, pendingCount: 99 } }).ok).toBe(true);
+  });
+  it('NFR-INV-02: TOO_MANY_REQUESTS (rate_limit) when the tenant created too many invitations in the last minute', () => {
+    expect(run({ tenant: { ...free, createdLastMinute: 10 } })).toMatchObject({ ok: false, code: 'TOO_MANY_REQUESTS', reason: 'rate_limit' });
+    expect(run({ tenant: { ...free, createdLastMinute: 9 } }).ok).toBe(true);
   });
   it('permission is checked before anything about the tenant is revealed', () => {
     const r = run({ actor: nobody, tenant: { ...free, hasActiveMembership: true } });

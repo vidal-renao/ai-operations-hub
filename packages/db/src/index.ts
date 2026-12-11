@@ -58,7 +58,7 @@ export type {
 } from './invitations/plan.js';
 export {
   createInvitation, listInvitations, revokeInvitation, changeMember, countPendingInvitations,
-  InvitationDeniedError, DEFAULT_INVITATION_TTL_DAYS, DEFAULT_MAX_PENDING_INVITATIONS,
+  InvitationDeniedError, DEFAULT_INVITATION_TTL_DAYS, DEFAULT_MAX_PENDING_INVITATIONS, DEFAULT_MAX_INVITATIONS_PER_MINUTE,
 } from './queries/invitations.js';
 export type {
   InvitationActor, CreateInvitationOptions, InvitationListItem, MemberChangeInput, ChangedMember,

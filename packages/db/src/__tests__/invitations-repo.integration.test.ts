@@ -25,7 +25,7 @@ describeDb('invitation repositories — real database', () => {
   const adminActor = { userId: '', permissions: ['platform.*', 'crm.*'] as const };
 
   const invite = (n: string, roleId: string, actor: { userId: string | null; permissions: readonly string[] } = ownerActor, tenant = A, opts = {}) =>
-    withTenant(tenant, (db) => createInvitation(db, tenant, actor, InviteInputSchema.parse({ email: email(n), roleId }), opts));
+    withTenant(tenant, (db) => createInvitation(db, tenant, actor, InviteInputSchema.parse({ email: email(n), roleId }), { maxPerMinute: 1000, ...opts }));
   const denied = async (p: Promise<unknown>) => {
     const e = await p.then(() => null, (x: unknown) => x);
     expect(e).toBeInstanceOf(InvitationDeniedError);
@@ -104,6 +104,13 @@ describeDb('invitation repositories — real database', () => {
       const pending = await sql<{ n: number }[]>`SELECT count(*)::int AS n FROM hub.invitation WHERE tenant_id = ${A} AND status = 'pending'`;
       const e = await denied(invite('lim', roles.viewer, ownerActor, A, { maxPending: pending[0]!.n }));
       expect(e.code).toBe('TOO_MANY_REQUESTS');
+    });
+
+    it('NFR-INV-02: rate limit per minute counts recent invitations of any status', async () => {
+      const recent = await sql<{ n: number }[]>`SELECT count(*)::int AS n FROM hub.invitation WHERE tenant_id = ${A} AND created_at > now() - interval '60 seconds'`;
+      const e = await denied(invite('rate', roles.viewer, ownerActor, A, { maxPerMinute: recent[0]!.n }));
+      expect(e).toMatchObject({ code: 'TOO_MANY_REQUESTS', reason: 'rate_limit' });
+      expect((await invite('rate', roles.viewer, ownerActor, A, { maxPerMinute: recent[0]!.n + 1 })).status).toBe('pending');
     });
 
     it('works inside the other tenant independently (same email can be invited in B)', async () => {

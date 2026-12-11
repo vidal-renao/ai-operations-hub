@@ -229,9 +229,9 @@
 
 ---
 
-## OQ-026 — T-0701: caducidad por defecto de una invitación
-- Context: la spec 0011 exige caducidad (FR-INV-01) pero no fija el plazo. El repositorio usa 14 días (`DEFAULT_INVITATION_TTL_DAYS`) como valor de implementación, parametrizable por llamada.
-- Question: ¿Qué plazo por defecto se aprueba?
+## OQ-026 — T-0701: caducidad y límites por defecto de las invitaciones
+- Context: la spec 0011 exige caducidad (FR-INV-01) y límites (NFR-INV-02) pero no fija los valores. El repositorio usa como valores de implementación, parametrizables por llamada: caducidad 14 días (`DEFAULT_INVITATION_TTL_DAYS`), máximo 100 invitaciones pendientes por tenant y máximo 10 invitaciones creadas por minuto y tenant (`DEFAULT_MAX_INVITATIONS_PER_MINUTE`, cuenta cualquier estado).
+- Question: ¿Qué valores se aprueban?
 - Options: A) 14 días. B) 7 días. C) Configurable por tenant (requiere T-0702).
-- Recommendation: A para el MVP; C cuando existan los ajustes de organización.
+- Recommendation: A para el plazo en el MVP (C cuando existan los ajustes de organización); 100 pendientes y 10 por minuto como límites.
 - Status: OPEN (el valor provisional no bloquea; confirmar o ajustar antes del cutover)

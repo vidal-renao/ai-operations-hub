@@ -1,4 +1,4 @@
-import { and, count, desc, eq, lte, sql } from 'drizzle-orm';
+import { and, count, desc, eq, gt, lte, sql } from 'drizzle-orm';
 import { audit } from '../audit.js';
 import type { HubDb } from '../client.js';
 import {
@@ -20,6 +20,8 @@ import { user } from '../schema/user.js';
 /** Default invitation lifetime. Implementation default NOT fixed by the spec — see OQ-026. */
 export const DEFAULT_INVITATION_TTL_DAYS = 14;
 export const DEFAULT_MAX_PENDING_INVITATIONS = 100;
+/** Implementation default, not fixed by the spec — see OQ-026. */
+export const DEFAULT_MAX_INVITATIONS_PER_MINUTE = 10;
 
 /** A rule of spec 0011 denied the operation. Routers map `code` to the matching TRPCError code. */
 export class InvitationDeniedError extends Error {
@@ -49,6 +51,7 @@ export interface CreateInvitationOptions {
   now?: Date;
   ttlDays?: number;
   maxPending?: number;
+  maxPerMinute?: number;
 }
 
 export async function createInvitation(
@@ -68,6 +71,9 @@ export async function createInvitation(
   const pending = await db.select({ email: invitation.email }).from(invitation)
     .where(and(eq(invitation.tenantId, tenantId), eq(invitation.status, 'pending')));
 
+  const [recent] = await db.select({ n: count() }).from(invitation)
+    .where(and(eq(invitation.tenantId, tenantId), gt(invitation.createdAt, new Date(now.getTime() - 60_000))));
+
   assertAllowed(planInvite({
     actor: { permissions: actor.permissions },
     role: targetRole && { id: targetRole.id, permissions: targetRole.permissions },
@@ -75,8 +81,10 @@ export async function createInvitation(
       hasActiveMembership: member.length > 0,
       pendingInvitationExists: pending.some((p) => p.email === input.email),
       pendingCount: pending.length,
+      createdLastMinute: recent?.n ?? 0,
     },
     maxPending: opts.maxPending ?? DEFAULT_MAX_PENDING_INVITATIONS,
+    maxPerMinute: opts.maxPerMinute ?? DEFAULT_MAX_INVITATIONS_PER_MINUTE,
   }));
 
   const inserted = await db.insert(invitation).values({

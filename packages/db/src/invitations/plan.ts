@@ -62,18 +62,22 @@ export interface InviteContext {
     readonly hasActiveMembership: boolean;
     readonly pendingInvitationExists: boolean;
     readonly pendingCount: number;
+    /** Invitations created in this tenant in the last 60 s, any status. */
+    readonly createdLastMinute: number;
   };
   readonly maxPending: number;
+  readonly maxPerMinute: number;
 }
 
 /** FR-INV-01/02/03/10/11 and NFR-INV-02. Permission is checked first so nothing about the tenant leaks to a caller without it. */
-export function planInvite({ actor, role, tenant, maxPending }: InviteContext): Decision {
+export function planInvite({ actor, role, tenant, maxPending, maxPerMinute }: InviteContext): Decision {
   if (!canManageUsers(actor)) return deny('FORBIDDEN', 'missing_permission');
   if (!role) return deny('NOT_FOUND', 'role_not_found');
   if (!permissionsCover(actor.permissions, role.permissions)) return deny('FORBIDDEN', 'role_exceeds_actor');
   if (tenant.hasActiveMembership) return deny('CONFLICT', 'already_member');
   if (tenant.pendingInvitationExists) return deny('CONFLICT', 'already_invited');
   if (tenant.pendingCount >= maxPending) return deny('TOO_MANY_REQUESTS', 'pending_limit');
+  if (tenant.createdLastMinute >= maxPerMinute) return deny('TOO_MANY_REQUESTS', 'rate_limit');
   return ALLOW;
 }
 
