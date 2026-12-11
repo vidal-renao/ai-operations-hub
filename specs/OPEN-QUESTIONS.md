@@ -189,3 +189,40 @@
 - Options: A) Lista de permitidos de tenants Entra (`tid`) por organización o por entorno (p. ej. `AUTH_ALLOWED_ENTRA_TENANTS`), exigida para enlazar, fail-closed. B) Pre-vinculación por un administrador (invitación en M7 que guarda `tid` + `oid` esperados) y desactivar el enlace por email. C) Aceptar el riesgo documentado (solo para demos sin datos reales).
 - Recommendation: A como mínimo antes de la Fase D; B cuando exista la UI de invitaciones (T-0701). C solo si `AUTH_MODE=entra` se usa con datos de demo.
 - Status: RESOLVED — Aprobado por el propietario 2026-12-11: opción A (por entorno). Implementado: `AUTH_ALLOWED_ENTRA_TENANTS` (UUIDs separados por comas; obligatoria, vacía = nadie, sin `common`/comodines), comprobada en **cada** inicio de sesión (no solo al enlazar), de modo que retirar un tenant corta también las identidades ya enlazadas. **Pending:** la opción B (pre-vinculación de `tid`+`oid` por invitación) cuando exista T-0701; la clave de identidad sigue siendo el `sub` de Auth.js.
+
+---
+
+## OQ-021 — T-0701: modelo de invitación
+- Context: hoy un usuario solo entra si ya existe `hub.user` + membresía activa (OQ-018 A); solo se puede dar de alta con el CLI `provision-users`. Crear la membresía activa antes de que la persona se autentique deja acceso permanente ante un email mal escrito.
+- Question: ¿Cómo se representa una invitación?
+- Options: A) Tabla `hub.invitation` (`@tenant`, RLS) con estado y caducidad; la aceptación en el primer login crea usuario y membresía en una transacción (requiere cambiar `decideSignIn`, código security-critical). B) El admin crea directamente usuario + membresía activa desde la UI (sin paso de aceptación). C) Membresía con estado `invited`.
+- Recommendation: A. Da caducidad, revocación y un sitio donde guardar el `tid` esperado (OQ-023); B repite el riesgo del email mal escrito; C obliga a tocar todos los sitios que hoy filtran por `status='active'`.
+- Status: OPEN (bloquea T-0701; spec `0011-user-invitations.md` en DRAFT)
+
+## OQ-022 — T-0701: entrega de la invitación
+- Context: no hay proveedor de correo en el repo. Como el login es Entra y se enlaza por email, la invitación no necesita token: el invitado solo debe iniciar sesión con ese email.
+- Question: ¿Cómo se avisa al invitado?
+- Options: A) Sin correo: la UI muestra la URL de acceso (`/login`) para que el admin la comparta. B) Correo transaccional desde la app (p. ej. Resend): nuevo servicio, posible coste y transferencia de datos personales a un tercero (nDSG). C) A ahora, B en un spec posterior.
+- Recommendation: C (A para el MVP; sin coste ni servicio nuevo).
+- Status: OPEN
+
+## OQ-023 — T-0701: pre-vinculación del tenant Entra (cierra OQ-020 B)
+- Context: la lista `AUTH_ALLOWED_ENTRA_TENANTS` es por entorno. El admin conoce el directorio de la persona, no su `oid` hasta que inicia sesión.
+- Question: ¿La invitación puede fijar el `tid` esperado?
+- Options: A) Campo opcional `expected_entra_tid`; si existe, debe coincidir. B) Obligatorio. C) No guardar `tid`.
+- Recommendation: A (obligatorio solo si el CTO lo decide para producción). `oid` no se pre-vincula: se desconoce antes del primer login; la clave de identidad sigue siendo `sub`.
+- Status: OPEN
+
+## OQ-024 — T-0701: reglas de privilegio al invitar y gestionar
+- Context: `platform.users.manage` permitiría a un Admin concederse o conceder permisos que no tiene, o degradar al único Owner.
+- Question: ¿Qué límites se aplican?
+- Options: A) Solo se puede asignar un rol cuyos permisos sean un subconjunto de los propios; solo un Owner invita/gestiona Owners; el último Owner activo no puede degradarse, suspenderse ni retirarse. B) Sin límites (cualquiera con `platform.users.manage`). C) Solo Owners gestionan usuarios.
+- Recommendation: A.
+- Status: OPEN
+
+## OQ-025 — T-0701: reparto del alcance
+- Context: T-0701 dice "Users & Roles & Permissions admin UI (RBAC editor)", que mezcla invitar/gestionar miembros y editar roles y permisos.
+- Question: ¿Se divide?
+- Options: A) T-0701a invitaciones y gestión de miembros (spec 0011) y T-0701b editor de roles en un spec propio. B) Todo en una sola spec. 
+- Recommendation: A. El editor de roles tiene su propio riesgo (modificar permisos de roles en uso) y no bloquea el alta de usuarios.
+- Status: OPEN

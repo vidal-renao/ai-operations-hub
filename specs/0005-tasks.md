@@ -116,7 +116,7 @@
   _Verified locally (2026-12-11 `pnpm verify` green, 3 cross-tenant integration files pass; E2E 40/40 on local PG17 per MEMORY). Pending: PG17 re-run of `rls-check`, manual browser check against the shared DB, CI. Backend follow-ups (a)–(d) of spec 0010 §8 and NFR-CRM-07 indexes/`pg_trgm` remain open._
 
 ## M7 — Admin / settings / billing / integrations
-- [ ] T-0701 Users & Roles & Permissions admin UI (RBAC editor). — _read-only page shipped [30fa0bf]; editing pending._
+- [ ] T-0701 Users & Roles & Permissions admin UI (RBAC editor). — _read-only page shipped [30fa0bf]; editing pending._ **2026-12-11: spec `0011-user-invitations.md` in DRAFT (invitaciones + gestión de miembros); OQ-021..OQ-025 abiertas; sin implementación hasta aprobación.**
 - [ ] T-0702 Company / branding / security settings. — _read-only org profile page shipped [30fa0bf]; editing pending._
 - [ ] T-0703 API keys (hashed, scoped) + external REST `/api/v1` + OpenAPI.
 - [ ] T-0704 Billing (Stripe) + plan → module entitlements.
