@@ -10,6 +10,9 @@ export type { User, NewUser } from './user.js';
 export { role } from './role.js';
 export type { Role, NewRole } from './role.js';
 
+export { invitation } from './invitation.js';
+export type { Invitation, NewInvitation } from './invitation.js';
+
 export { membership } from './membership.js';
 export type { Membership, NewMembership } from './membership.js';
 

@@ -89,6 +89,11 @@
 - **OQ-006 pendiente:** rol por defecto con `crm.record.manage` — **Verified** (pendiente en OQ)
 - **Seguimientos de backend CRM fuera de alcance:** (a) nombre de cuenta por lote, (b) filtro `contactId` en `listDeals`, (c) búsqueda de cuentas en selects, (d) `cause.field` vía `errorFormatter` (OQ-013) — **Verified** (`specs/0010-crm.md` §8)
 
+### T-0701a invitaciones (2026-12-11)
+- **Aprobado:** spec `0011` (OQ-021..025: A, C, A, A, A) y plan `docs/plans/T-0701-invitations-plan.md` — **Verified** (decisión del propietario)
+- **Tarea 1 hecha:** `supabase/migrations/hub_023_invitation.sql` (tabla `hub.invitation`, RLS ENABLE+FORCE + `tenant_isolation`, índice único parcial pendiente por tenant+email, CHECKs, sin token), `schema/invitation.ts`, `invitation` en `rls-check`, y `scripts/ci-db-init.sh` aplica las migraciones aún no vivas tras el baseline. 9 tests de integración con BD real (RLS con rol `authenticated`, restricciones, SET NULL del rol, CASCADE); `pnpm verify` 567 tests + `rls-check` en PG16 efímero. Con la política eliminada, `rls-check` falla y un test falla — **Verified** (local)
+- **No aplicada al Supabase compartido** (requiere aprobación expresa); CI/PG17: **Unknown**. Tareas 2–10: **Pending**
+
 ## Siguiente paso
 
 Los pendientes y decisiones del CTO viven en [`docs/CTO-GUIDE.md`](docs/CTO-GUIDE.md) (actualizada 2026-12-11). Resumen: revisión de seguridad de auth, credenciales de Entra, aprobación de `provision-users` en el Supabase compartido, cutover T-1054, OQ-005/006/013/015 — **Pending**. `pnpm verify` completo: **Verified** en local (PG16, 2026-12-11) · **Pending** PG17 · **Unknown** Actions.

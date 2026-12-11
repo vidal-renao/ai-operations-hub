@@ -1,6 +1,6 @@
 # Plan técnico — T-0701a: invitaciones de usuarios y gestión de miembros
 
-**Estado:** PROPUESTO — pendiente de aprobación del propietario (2026-12-11). No se ha escrito código.
+**Estado:** APROBADO por el propietario (2026-12-11). Tarea 1 hecha; 2–10 pendientes.
 **Spec:** `specs/0011-user-invitations.md` (APPROVED; OQ-021..OQ-025 resueltas con las recomendaciones) · **ADR previsto:** ADR-007 (tarea 10).
 **Etiquetas:** Verified = comprobado hoy en el repo · Pending = por hacer · Unknown = no comprobado.
 

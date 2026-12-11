@@ -21,7 +21,7 @@ setDefaultResultOrder('ipv4first');
 
 const SCHEMA = 'hub';
 const TENANT_TABLES = [
-  'role', 'membership',
+  'role', 'membership', 'invitation',
   'itsm_ticket', 'itsm_asset', 'itsm_comment', 'audit_log',
   'ai_cost_ledger', 'embedding',
   'workflow', 'workflow_run',

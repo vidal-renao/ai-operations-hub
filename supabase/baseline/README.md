@@ -34,3 +34,7 @@ una base efímera (p. ej. `postgres:17` como servicio de CI) para tests de RLS, 
 ## Uso en CI
 
 `scripts/ci-db-init.sh` crea los roles `anon`/`authenticated`/`service_role` y aplica este baseline en la base efímera de CI (OQ-016). Rechaza cualquier host que no sea local.
+
+## Migraciones pendientes en bases efímeras
+
+`scripts/ci-db-init.sh` aplica, después del baseline, las migraciones del repo que **aún no están en el proyecto vivo** (hoy: `hub_023_invitation.sql`, spec 0011; no aplicada al vivo). Cuando una se aplique al vivo y se regenere el baseline, se retira de la lista del script.
