@@ -1,6 +1,6 @@
 # ADR-006 — Real authentication: Auth.js v5 + Microsoft Entra ID, on the existing `hub.user`/`membership`/`role` model
 
-**Status:** Accepted (CTO, 2026-07-16) · **Supersedes:** Supabase Auth line in
+**Status:** Accepted (CTO, 2026-07-16); **amended 2026-12-11** with implementation decisions (T-1053, owner-approved) — see "Amendments" · **Supersedes:** Supabase Auth line in
 `0002-architecture.md` §stack/§72; WorkOS line in `0004-plan.md` M1 and `0005-tasks.md` T-0105.
 
 ## Context
@@ -83,3 +83,68 @@ this ADR fixes what value is allowed to reach that call, not the RLS mechanism i
   this ADR ships the minimum to log in and resolve real permissions, not full self-service admin.
 - `ACCESS_KEY`'s fate (kept as emergency fallback vs. removed) is Fase D's decision, gated on CTO
   sign-off — not implied by this ADR.
+
+## Amendments — implementation of T-1053 (2026-12-11)
+
+Decisions taken while implementing Fase C. They refine the decisions above; none reverses them.
+Everything below is **implemented behind `AUTH_MODE`** and **not active in production** (see
+"Rollout status"). Approvals are the owner's (2026-12-11); the CTO's security review is still pending.
+
+### A1. `AUTH_MODE=demo|entra`, default `demo` (OQ-019 A)
+`getSession()` is asynchronous. `demo` keeps today's behaviour (the demo owner `['*']` behind the
+access gate; no database access). `entra` resolves session cookie → `hub.session` (by token hash) →
+`hub.membership` of the requested tenant → `hub.role` permissions, deny-by-default. An invalid value
+fails loudly. Consequence for §5: this supersedes the spec 0009 sentence "no calling code changes" —
+call sites now `await` the seam, but the seam is still the only place that produces permissions.
+The session rules live in a pure module (`apps/web/src/lib/auth-session.ts`) behind a `SessionStore`
+interface so they are unit-testable without a database.
+
+### A2. Tenant binding for tRPC and the Copilot route (closes the Fase A exposure, in `entra` mode)
+In `entra` mode `permissionProcedure` resolves the session for the `tenantSlug` named in the procedure
+input (`ctx.sessionFor`) instead of trusting the `x-tenant-slug` header or the input: unauthenticated →
+`UNAUTHORIZED`; no membership (including an unknown tenant, indistinguishable from a foreign one, to
+avoid tenant enumeration) → `FORBIDDEN` before the handler runs; permissions and `actorId` (the real
+`hub.user.id`) come from the membership. `/api/copilot/stream`, which had no authorization of its own,
+now requires membership plus `ai.copilot.use`. Acceptance test: `auth-cross-tenant.integration.test.ts`
+(real database, real routers, real `createContext`).
+
+### A3. Session tokens are stored hashed (decision of 2026-12-07, risk R7)
+`hub.session.session_token` holds the SHA-256 hex digest. A wrapper around the adapter
+(`withHashedSessionTokens`) hashes on the way in and hands Auth.js the plaintext on the way out.
+Session tokens are 256-bit random values, so an unsalted fast hash is sufficient.
+
+### A4. Own minimal adapter instead of `@auth/drizzle-adapter` (changes plan §2.2; CTO point 2 to confirm)
+`hub.user` has no `emailVerified`/`image`, and OQ-018 A forbids the automatic sign-up and automatic
+account linking that adapter performs. `createHubAdapter` implements only reads and session persistence;
+`createUser`, `updateUser` and `linkAccount` fail closed. Auth.js still performs all OIDC work. The
+dependency was removed. `emailVerified` is always `null`: the IdP email is not trusted as verified.
+
+### A5. Sign-in policy (OQ-018 A + OQ-020 A)
+Only **pre-existing** users may sign in; there is no automatic sign-up. `decideSignIn` applies, in order:
+1. `iss` must equal `https://login.microsoftonline.com/{tid}/v2.0` for the token's own `tid` (Auth.js already
+   re-validates the issuer per `tid`; this is a second barrier).
+2. `tid` must be in `AUTH_ALLOWED_ENTRA_TENANTS` — required, fail-closed (empty = nobody), checked on **every**
+   sign-in, so removing a tenant also cuts off identities already linked from it.
+3. An already-linked identity signs in.
+4. Otherwise first login: link only if the `email` claim matches an existing `hub.user` (case-insensitive),
+   that user has an active membership in some tenant and no other identity is linked. Linking writes `account`
+   and `user.provider`/`provider_account_id` in one transaction and stores no provider tokens.
+Rejections are logged with a reason code only (no email, no claims).
+
+### A6. Sessions
+`database` strategy (as in §2), **8 h** lifetime refreshed hourly. The spec did not fix a lifetime; this is an
+implementation default to revisit.
+
+### Rollout status and residual risks
+- **Production runs `AUTH_MODE=demo`.** The exposure of the Fase A probe is therefore still open there until the
+  cutover (Fase D, T-1054), which needs explicit CTO confirmation, a cutover plan and a rollback plan.
+- **Not verified against a real Entra application.** Verified: unit and real-database tests, plus HTTP smoke tests
+  of the production build in `entra` mode with placeholder credentials (login page, provider list, session read
+  through the adapter, redirects, 403/404 on other tenants). The full OIDC round trip needs the owner's Entra
+  app registration.
+- **First-link-by-email is trust-on-first-use** within an allowed Entra tenant: the `email` claim is controlled by that
+  directory's administrators. The allowlist narrows who can claim it; pre-binding `tid` + `oid` through an
+  administrator invitation (OQ-020 option B, with M7/T-0701) would remove it.
+- The identity key is Auth.js' `sub` (per application); the `tid` is validated but not persisted.
+- `hub.user.auth_user_id` (Supabase Auth link from `hub_013`) is unused; keep-or-drop remains a CTO decision (R3).
+- Not built yet: tenant picker for users with several memberships, sign-out, administrator invitations (T-0701).

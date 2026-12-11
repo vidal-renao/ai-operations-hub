@@ -1,19 +1,37 @@
 # 0003 — Data Model
 
-**Status:** APPROVED · **Owner:** Software Architect · **Last updated:** 2026-07-04
+**Status:** APPROVED · **Owner:** Software Architect · **Last updated:** 2026-12-11
 
 > Convention: tables tagged `@tenant` carry `tenant_id uuid not null` and are RLS-protected. Platform tables (no tag) are global. All tables: `id uuid pk`, `created_at`, `updated_at`. Soft delete via `deleted_at` where noted.
 
 ## Platform (global) tables
 
 - **organization** — a tenant. `id`, `name`, `slug`, `industry` (fk template id), `active_modules text[]`, `plan`, `status`, `region`.
-- **user** — global identity. `id`, `email`, `name`, `avatar_url`, `locale`, `sso_subject` (deprecated, T-0105), `provider`, `provider_account_id` (unique pair — T-0105, ADR-006).
-- **membership** `@tenant` — links user↔organization with a role. `user_id`, `tenant_id`, `role_id`, `status`. Source of truth for which tenants a session may act as (T-0105).
+- **user** — global identity (not `@tenant`). `id`, `email` (unique; matched case-insensitively at first login), `name`, `avatar_url`, `locale`, `sso_subject` (deprecated, superseded by `provider_account_id`, kept one release), `provider` (the Auth.js provider id, `microsoft-entra-id`), `provider_account_id` (the IdP subject, Auth.js `sub`; unique together with `provider` via the partial index `user_provider_account_key`, `WHERE provider IS NOT NULL AND provider_account_id IS NOT NULL`), `auth_user_id uuid` (legacy link to Supabase Auth from `hub_013`; **unused by the app**; keep-or-drop is a pending CTO decision, plan T-1053 §7 point 3). Users are never created by the sign-in flow (OQ-018 A): they are seeded or provisioned by an administrator.
+- **membership** `@tenant` — links user↔organization with a role. `user_id`, `tenant_id`, `role_id` (nullable), `status`. Source of truth for which tenants a session may act as (T-0105). Only `status = 'active'` counts; a membership without a role grants no permissions (`[]`).
 - **role** `@tenant` — `name`, `permissions text[]` (permission keys from `config/rbac.json`).
-- **account** — Auth.js OAuth link (T-0105, migration 012). `user_id`, `provider`, `provider_account_id`, tokens. Not `@tenant`; RLS `service_role_only` (see ADR-006 §4).
-- **session** — Auth.js persisted session (T-0105, migration 012). `user_id`, `session_token`, `expires_at`. Not `@tenant`; RLS `service_role_only`.
+- **account** — Auth.js OAuth link (T-0105, migration `hub_012`). `user_id` (→ `user`, cascade), `type` (`oidc`), `provider`, `provider_account_id` (unique together), plus the standard Auth.js token columns (`refresh_token`, `access_token`, `expires_at`, `token_type`, `scope`, `id_token`, `session_state`) which the app **does not populate**: only identifiers are stored. Not `@tenant`; RLS enabled + forced with policy `service_role_only` (`USING (false)`); `authenticated` has no grants (`hub_022`). Written only by `linkIdentity()` at first login, together with `user.provider`/`provider_account_id`, in one transaction.
+- **session** — Auth.js persisted session (T-0105, migration `hub_012`). `user_id` (→ `user`, cascade), `session_token` (unique; holds the **SHA-256 hex digest** of the cookie value, never the cookie itself — ADR-006 amendment), `expires_at`, `created_at`. Not `@tenant`; RLS enabled + forced with policy `service_role_only`; `authenticated` has no grants (`hub_022`). Lifetime 8 h, refreshed hourly (implementation default).
 - **api_key** `@tenant` — hashed key, `scopes text[]`, `last_used_at`.
 - **audit_log** `@tenant` — append-only. `actor_id text`, `action`, `entity_type`, `entity_id text`, `payload jsonb`, `created_at`. Implemented in `packages/db/src/schema/itsm.ts`. `ip` and `trace_id` are a future evolution (OQ-010). No updates/deletes.
+
+### Identity and session flow (T-0105 / T-1053)
+
+```mermaid
+erDiagram
+  USER ||--o{ ACCOUNT : "linked identity (0..1 in practice)"
+  USER ||--o{ SESSION : "persisted sessions (token hash)"
+  USER ||--o{ MEMBERSHIP : "tenants it may act as"
+  ORGANIZATION ||--o{ MEMBERSHIP : ""
+  ROLE ||--o{ MEMBERSHIP : "permissions text[]"
+  ORGANIZATION ||--o{ ROLE : ""
+```
+
+Invariants (enforced in code and covered by tests, see `specs/0009-real-auth.md` and ADR-006 amendment):
+- **Permissions come only from `membership` + `role` of the tenant being requested**; never `['*']` in `AUTH_MODE=entra`. No session, expired session, unknown tenant, tenant without membership, suspended membership or missing role → no permissions.
+- **One identity per user**: a user already linked to an IdP identity cannot be linked to a second one; the same identity cannot be linked to two users (unique constraints).
+- **Reads of `session`/`account` happen server-side only** (`DATABASE_URL`); the policies deny everything else.
+- `membership` is read per tenant inside `withTenant()` with an explicit `tenant_id` filter (the app role has BYPASSRLS). The single exception is `hasAnyActiveMembership(userId)`, a cross-tenant boolean used only at first login.
 
 ## AI layer
 
