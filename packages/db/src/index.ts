@@ -57,6 +57,13 @@ export type {
   Actor, RoleRef, DenyCode, Decision, InviteInput, InviteContext, MemberChange, InvitationState,
 } from './invitations/plan.js';
 export {
+  CreateRoleInputSchema, UpdateRoleInputSchema, planCreateRole, planUpdateRole, planDeleteRole, validatePermissions,
+  MAX_ROLE_PERMISSIONS, MAX_ROLE_NAME_LENGTH,
+} from './roles/plan.js';
+export type {
+  RoleDenyCode, RoleDecision, RoleSnapshot, CreateRoleInput, UpdateRoleInput,
+} from './roles/plan.js';
+export {
   createInvitation, listInvitations, revokeInvitation, changeMember, countPendingInvitations,
   InvitationDeniedError, DEFAULT_INVITATION_TTL_DAYS, DEFAULT_MAX_PENDING_INVITATIONS, DEFAULT_MAX_INVITATIONS_PER_MINUTE,
 } from './queries/invitations.js';
