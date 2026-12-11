@@ -1,8 +1,11 @@
 import { notFound } from 'next/navigation';
 import { hasPermission } from '@hub/core';
-import { getOrganizationBySlug, listTenantMembers, listTenantRoles, withTenant } from '@hub/db';
+import { getOrganizationBySlug, listInvitations, listTenantMembers, listTenantRoles, withTenant } from '@hub/db';
 import { getSession } from '@/lib/auth';
 import { getPlatformText } from '@/lib/platform';
+import { TrpcProvider } from '@/lib/trpc/provider';
+import { InviteForm } from '@/components/admin/invite-form';
+import { RevokeInvitationButton } from '@/components/admin/revoke-invitation-button';
 import { EMPTY_BOX, NoAccess, PageHeader, TABLE_HEAD, TABLE_WRAP, TH_CELL } from '@/components/page';
 
 interface Props {
@@ -11,10 +14,10 @@ interface Props {
 
 export const dynamic = 'force-dynamic';
 
-/** Read-only members and roles of the tenant (T-0701, first step). Gated by platform.users.manage. */
+/** Members, invitations and roles of the tenant (T-0701). Gated by platform.users.manage; the router re-checks every action. */
 export default async function UsersAndRolesPage({ params }: Props): Promise<React.ReactElement> {
   const { tenantSlug } = await params;
-  const { t } = await getPlatformText();
+  const { t, messages, locale } = await getPlatformText();
   const session = await getSession({ tenantSlug });
   if (!hasPermission(session.permissions, 'platform.users.manage')) {
     return <NoAccess title={t('common.no_access')} body={t('users.forbidden')} />;
@@ -23,14 +26,16 @@ export default async function UsersAndRolesPage({ params }: Props): Promise<Reac
   const org = await getOrganizationBySlug(tenantSlug);
   if (!org) notFound();
 
-  const [members, roles] = await withTenant(org.id, async (db) => [
+  const [members, roles, invitations] = await withTenant(org.id, async (db) => [
     await listTenantMembers(db, org.id),
     await listTenantRoles(db, org.id),
+    await listInvitations(db, org.id),
   ] as const);
+  const fmt = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Zurich' });
 
   return (
     <div className="p-6 max-w-5xl">
-      <PageHeader title={t('users.title')} subtitle={`${t('users.subtitle', { org: org.name })} ${t('common.read_only')}`} />
+      <PageHeader title={t('users.title')} subtitle={t('users.subtitle_manage', { org: org.name })} />
 
       <section aria-labelledby="members-h">
         <h2 id="members-h" className="text-body font-semibold text-ink uppercase tracking-wide mb-3">{t('users.members')}</h2>
@@ -61,6 +66,48 @@ export default async function UsersAndRolesPage({ params }: Props): Promise<Reac
             </table>
           </div>
         )}
+      </section>
+
+      <section aria-labelledby="invitations-h" className="mt-10">
+        <h2 id="invitations-h" className="text-body font-semibold text-ink uppercase tracking-wide mb-3">{t('users.invitations')}</h2>
+        <TrpcProvider>
+          <InviteForm tenantSlug={tenantSlug} roles={roles.map((r) => ({ id: r.id, name: r.name }))} messages={messages} />
+        </TrpcProvider>
+        <div className="mt-4">
+          <TrpcProvider>
+          {invitations.length === 0 ? (
+            <p className={EMPTY_BOX}>{t('users.inv.none')}</p>
+          ) : (
+            <div className={TABLE_WRAP}>
+              <table className="w-full text-body">
+                <caption className="sr-only">{t('users.inv.caption', { org: org.name })}</caption>
+                <thead className={TABLE_HEAD}>
+                  <tr>
+                    <th scope="col" className={TH_CELL}>{t('users.inv.email')}</th>
+                    <th scope="col" className={TH_CELL}>{t('users.inv.role')}</th>
+                    <th scope="col" className={TH_CELL}>{t('users.inv.state')}</th>
+                    <th scope="col" className={TH_CELL}>{t('users.inv.expires')}</th>
+                    <th scope="col" className={TH_CELL}><span className="sr-only">{t('users.inv.actions')}</span></th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-hub-slate-200">
+                  {invitations.map((i) => (
+                    <tr key={i.id}>
+                      <th scope="row" className="px-4 py-3 text-left font-normal text-ink break-all">{i.email}</th>
+                      <td className="px-4 py-3 text-hub-slate-600">{i.roleName ?? t('users.no_role')}</td>
+                      <td className="px-4 py-3 text-hub-slate-600">{t(`users.inv.state_${i.state}`)}</td>
+                      <td className="px-4 py-3 text-hub-slate-600">{i.state === 'usable' || i.state === 'expired' ? fmt.format(i.expiresAt) : t('common.none')}</td>
+                      <td className="px-4 py-3">
+                        {i.state === 'usable' && <RevokeInvitationButton tenantSlug={tenantSlug} invitationId={i.id} email={i.email} messages={messages} />}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          </TrpcProvider>
+        </div>
       </section>
 
       <section aria-labelledby="roles-h" className="mt-10">

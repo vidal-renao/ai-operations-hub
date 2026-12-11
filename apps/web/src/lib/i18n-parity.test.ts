@@ -3,6 +3,7 @@ import en from '../../messages/en.json';
 import es from '../../messages/es.json';
 import { DEAL_STAGES } from './crm/schemas.js';
 import { CRM_ERROR_KEYS } from './crm/form-errors.js';
+import { MEMBERS_ERROR_KEYS } from './members/form-errors.js';
 
 /** Flattens nested messages into `a.b.c` leaf paths (arrays are treated as leaves). */
 function leafPaths(node: unknown, prefix = ''): string[] {
@@ -79,5 +80,14 @@ describe('crm.common.select_stage was removed with the empty stage option', () =
   it('is absent from both locales', () => {
     expect(get(en, 'crm.common.select_stage')).toBeUndefined();
     expect(get(es, 'crm.common.select_stage')).toBeUndefined();
+  });
+});
+
+describe('platform.users invitation messages (T-0701 task 6)', () => {
+  it('has a message for every members error key in both locales', () => {
+    for (const c of [en, es]) {
+      for (const k of MEMBERS_ERROR_KEYS) expect(typeof get(c, `platform.users.errors.${k}`), k).toBe('string');
+      for (const s of ['usable', 'expired', 'revoked', 'accepted']) expect(typeof get(c, `platform.users.inv.state_${s}`), s).toBe('string');
+    }
   });
 });
