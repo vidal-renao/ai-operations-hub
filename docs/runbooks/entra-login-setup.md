@@ -33,10 +33,13 @@ Use separate values per environment (local, preview, production).
 
 ## 2. Prepare data (the login does NOT create users — OQ-018 A)
 A user can sign in only if `hub.user` already exists with the same email **and** an ACTIVE `hub.membership` in some tenant.
-There is no invitation UI yet (T-0701). **Proposed:** insert the first owner(s) through a reviewed, controlled script/migration
-against the target database; do not run ad-hoc SQL on the shared Supabase project without CTO approval.
-The first successful login links the identity (`hub.account`); a second, different identity for the same user is rejected (`already_linked`).
-
+There is no invitation UI yet (T-0701). **Implemented:** `pnpm --filter @hub/db provision-users <file.json>` (format: `docs/runbooks/first-users.example.json`;
+keep the real file with real emails **outside the repo**).
+- Default is a **dry run** that prints the plan and the target DB host; nothing is written.
+- Writing needs `--apply --confirm-host <host>` (must equal the host in `DATABASE_URL`, so a wrong target fails closed).
+- It never creates tenants or roles, never modifies an existing membership (different role or non-active status = conflict, apply refused),
+  is idempotent, writes one audit entry per membership (`iam.membership.provision`, no email in the payload) and re-checks the result after applying.
+- Run it against the shared Supabase project **only with explicit CTO approval**.
 ## 3. Configure and run the offline pre-flight
 ```bash
 AUTH_MODE=entra AUTH_URL=https://<host> AUTH_SECRET=… AUTH_MICROSOFT_ENTRA_ID_ID=… \

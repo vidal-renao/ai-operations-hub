@@ -1,0 +1,5 @@
+{
+  "users": [
+    { "email": "owner@example.ch", "name": "Example Owner", "tenantSlug": "grand-vista-hotel", "role": "Owner" }
+  ]
+}
