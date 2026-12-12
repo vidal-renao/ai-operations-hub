@@ -19,3 +19,8 @@ Orden por riesgo. Los estados reflejan trabajo local del 2026-11-29. Ninguna tar
 | H-13 CRM hotel | specs/0011-crm-delivery.md | Huéspedes, habitaciones, solicitudes, reservas y cotizaciones manuales/por noche con API/UI, delta 019 y prueba PostgreSQL local de solapamiento concurrente. Sin tarifas inferidas ni automatismos. |
 
 Los tres flujos sectoriales están implementados localmente según las reglas confirmadas en specs/0011-crm-delivery.md. La conexión a Supabase compartido, el baseline completo, la validación con casos reales y los gates de producción siguen pendientes.
+
+## Organización vigente — 2026-12-12
+La tabla H-01–H-13 anterior es registro histórico; no renumerar ni cambiar sus estados. Para planificación futura, H-01–09 (seguridad/base, nueve tareas) y H-10–13 (CRM, cuatro tareas) se tratan como grupos separados. No reabrir trabajo completado sin motivo ni cerrar tareas de producto sin pnpm verify y SHA.
+
+Fase documental VE-AOH-HARNESS-001 aprobada: INT-01 precedencia; INT-02 AGENTS; INT-03 CLAUDE; INT-04 referencia; INT-05 MEMORY; INT-06 trazabilidad; INT-07 delegación; INT-08 QA y diff. Ocho tareas; alcance exclusivamente documental. INT-09–15 (CI/aislamiento, baseline, roles/RLS, dependencias, OQ-003 y regresión) requieren nueva aprobación; no se ejecutan en esta fase. La evidencia de cierre reside en MEMORY.md y los commits correspondientes.
