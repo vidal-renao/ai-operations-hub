@@ -39,7 +39,7 @@ function Wrapper({ id, label, required, error, hint, children }: FieldBase & { c
       {children}
       {hint && <p id={`${id}-hint`} className="text-small text-hub-slate-600 mt-1">{hint}</p>}
       {/* Text + icon-free message: the error is never conveyed by colour alone. */}
-      {error && <p id={`${id}-error`} className="text-small text-red-600 mt-1">{error}</p>}
+      {error && <p id={`${id}-error`} className="text-small text-red-700 mt-1">{error}</p>}
     </div>
   );
 }

@@ -104,6 +104,24 @@ test.describe('role editor UI (need E2E_ACCESS_KEY and database)', () => {
         await page.getByRole('button', { name: u.roles_ui.delete_confirm_button, exact: true }).click();
         await expect(page.getByRole('listitem').filter({ hasText: name })).toHaveCount(0);
       });
+
+      test('keyboard only: open the form, fill it, toggle a permission with Space and submit with Enter', async ({ page }) => {
+        const kbName = `${roleName} kb`;
+        await page.goto(url);
+        const newBtn = page.getByRole('button', { name: u.roles_ui.new });
+        await newBtn.focus();
+        await page.keyboard.press('Enter');
+        await expect(page.getByLabel(u.roles_ui.name)).toBeVisible();
+        await page.getByLabel(u.roles_ui.name).focus();
+        await page.keyboard.type(kbName);
+        const box = page.getByLabel(u.perm.itsm_ticket_view);
+        await box.focus();
+        await page.keyboard.press('Space');
+        await expect(box).toBeChecked();
+        await page.getByLabel(u.roles_ui.name).focus();
+        await page.keyboard.press('Enter');
+        await expect(page.getByRole('listitem').filter({ hasText: kbName })).toContainText('itsm.ticket.view');
+      });
     });
   }
 });

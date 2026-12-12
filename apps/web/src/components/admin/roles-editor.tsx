@@ -206,7 +206,7 @@ function RoleForm({ mode, role, tenantSlug, catalog, grantable, messages, onDone
   return (
     <form ref={formRef} noValidate aria-label={title} aria-busy={pending} className="space-y-4"
       onSubmit={(e) => { e.preventDefault(); submit(); }}>
-      <h4 className="text-ink font-semibold">{title}</h4>
+      <h3 className="text-ink font-semibold">{title}</h3>
       {alertText && (
         <div ref={alertRef} tabIndex={-1} role="alert" className="focus-visible:outline-none space-y-2">
           <p className="text-small text-red-700 bg-red-50 rounded-md px-3 py-2">{alertText}</p>
