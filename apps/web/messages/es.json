@@ -620,7 +620,14 @@
         "confirm": "Sí, guardar",
         "hint_name": "Hasta 60 caracteres; único en esta organización.",
         "empty_role_warning": "Un rol sin permisos no da acceso a sus miembros.",
-        "no_permissions": "Sin permisos"
+        "no_permissions": "Sin permisos",
+        "delete": "Borrar",
+        "delete_for": "Borrar el rol {name}",
+        "deleting": "Borrando…",
+        "deleted": "Rol borrado.",
+        "delete_confirm_title": "Confirmar el borrado del rol",
+        "delete_confirm": "¿Borrar el rol «{name}»? No se puede deshacer.",
+        "delete_confirm_button": "Borrar rol"
       },
       "perm": {
         "platform_dashboard_view": "Ver el panel",

@@ -61,6 +61,49 @@ test.describe('role editor UI (need E2E_ACCESS_KEY and database)', () => {
         await page.getByRole('button', { name: u.roles_ui.create }).click();
         await expect(page.getByLabel(u.roles_ui.name)).toHaveAttribute('aria-invalid', 'true');
       });
+
+      test('delete asks for confirmation', async ({ page }) => {
+        const delName = `${roleName} del`;
+        await page.goto(url);
+        await page.getByRole('button', { name: u.roles_ui.new }).click();
+        await page.getByLabel(u.roles_ui.name).fill(delName);
+        await page.getByRole('button', { name: u.roles_ui.create }).click();
+        const mine = page.getByRole('listitem').filter({ hasText: delName });
+        await mine.getByRole('button', { name: u.roles_ui.delete_for.replace('{name}', delName) }).click();
+        await expect(page.getByRole('group', { name: u.roles_ui.delete_confirm_title })).toBeVisible();
+        await page.getByRole('button', { name: u.roles_ui.cancel }).click();
+        await expect(mine).toBeVisible();
+        await mine.getByRole('button', { name: u.roles_ui.delete_for.replace('{name}', delName) }).click();
+        await page.getByRole('button', { name: u.roles_ui.delete_confirm_button, exact: true }).click();
+        await expect(page.getByRole('status').filter({ hasText: u.roles_ui.deleted })).toBeVisible();
+        await expect(page.getByRole('listitem').filter({ hasText: delName })).toHaveCount(0);
+      });
+
+      test('a role with a pending invitation cannot be deleted until it is revoked', async ({ page }) => {
+        const name = `${roleName} inuse`;
+        const email = `roles-${locale}-${Date.now()}@example.com`;
+        await page.goto(url);
+        await page.getByRole('button', { name: u.roles_ui.new }).click();
+        await page.getByLabel(u.roles_ui.name).fill(name);
+        await page.getByRole('button', { name: u.roles_ui.create }).click();
+        await expect(page.getByRole('listitem').filter({ hasText: name })).toBeVisible();
+
+        await page.getByLabel(u.invite.email).fill(email);
+        await page.locator('#invite-role').selectOption({ label: name });
+        await page.getByRole('button', { name: u.invite.submit }).click();
+        await expect(page.getByText(u.invite.created)).toBeVisible();
+
+        const card = page.getByRole('listitem').filter({ hasText: name });
+        await card.getByRole('button', { name: u.roles_ui.delete_for.replace('{name}', name) }).click();
+        await expect(card.getByRole('alert')).toContainText(u.errors.role_in_use);
+        await expect(card).toBeVisible();
+
+        await page.getByRole('button', { name: u.inv.revoke_for.replace('{email}', email) }).click();
+        await expect(page.getByRole('row').filter({ hasText: email })).toContainText(u.inv.state_revoked);
+        await card.getByRole('button', { name: u.roles_ui.delete_for.replace('{name}', name) }).click();
+        await page.getByRole('button', { name: u.roles_ui.delete_confirm_button, exact: true }).click();
+        await expect(page.getByRole('listitem').filter({ hasText: name })).toHaveCount(0);
+      });
     });
   }
 });

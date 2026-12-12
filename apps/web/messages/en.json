@@ -620,7 +620,14 @@
         "confirm": "Yes, save",
         "no_permissions": "No permissions",
         "hint_name": "Up to 60 characters; unique in this organization.",
-        "empty_role_warning": "A role without permissions gives its members no access."
+        "empty_role_warning": "A role without permissions gives its members no access.",
+        "delete": "Delete",
+        "delete_for": "Delete role {name}",
+        "deleting": "Deleting…",
+        "deleted": "Role deleted.",
+        "delete_confirm_title": "Confirm role deletion",
+        "delete_confirm": "Delete the role “{name}”? This cannot be undone.",
+        "delete_confirm_button": "Delete role"
       },
       "perm": {
         "platform_dashboard_view": "View dashboard",

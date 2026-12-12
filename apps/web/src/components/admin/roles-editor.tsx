@@ -44,6 +44,8 @@ export function RolesEditor({ tenantSlug, roles, catalog, grantable, messages }:
   const t = makeT(messages);
   const [open, setOpen] = useState<string | 'new' | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const statusRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (notice) statusRef.current?.focus(); }, [notice]);
 
   return (
     <div className="space-y-4">
@@ -52,7 +54,7 @@ export function RolesEditor({ tenantSlug, roles, catalog, grantable, messages }:
           <button type="button" className={BTN} onClick={() => { setNotice(null); setOpen('new'); }}>{t('users.roles_ui.new')}</button>
         )}
       </div>
-      <div role="status">{notice && <p className="text-small text-green-700">{notice}</p>}</div>
+      <div role="status" ref={statusRef} tabIndex={-1} className="focus-visible:outline-none">{notice && <p className="text-small text-green-700">{notice}</p>}</div>
 
       {open === 'new' && (
         <RoleForm key="new" mode="create" tenantSlug={tenantSlug} catalog={catalog} grantable={grantable} messages={messages}
@@ -66,7 +68,7 @@ export function RolesEditor({ tenantSlug, roles, catalog, grantable, messages }:
               <RoleForm key={r.id} mode="edit" role={r} tenantSlug={tenantSlug} catalog={catalog} grantable={grantable} messages={messages}
                 onDone={(doneKey) => { setOpen(null); setNotice(doneKey ? t(`users.roles_ui.${doneKey}`) : null); }} />
             ) : (
-              <RoleSummary role={r} t={t} onEdit={() => { setNotice(null); setOpen(r.id); }} />
+              <RoleSummary role={r} t={t} tenantSlug={tenantSlug} messages={messages} onDeleted={() => setNotice(t('users.roles_ui.deleted'))} onEdit={() => { setNotice(null); setOpen(r.id); }} />
             )}
           </li>
         ))}
@@ -75,7 +77,9 @@ export function RolesEditor({ tenantSlug, roles, catalog, grantable, messages }:
   );
 }
 
-function RoleSummary({ role, t, onEdit }: { role: RoleCard; t: ReturnType<typeof makeT>; onEdit: () => void }): React.ReactElement {
+function RoleSummary({ role, t, tenantSlug, messages, onEdit, onDeleted }: {
+  role: RoleCard; t: ReturnType<typeof makeT>; tenantSlug: string; messages: Record<string, unknown>; onEdit: () => void; onDeleted: () => void;
+}): React.ReactElement {
   const all = role.permissions.includes('*');
   return (
     <div>
@@ -89,11 +93,52 @@ function RoleSummary({ role, t, onEdit }: { role: RoleCard; t: ReturnType<typeof
         <p className="text-small text-hub-slate-600 mt-2 font-mono break-words">{role.permissions.join(' · ')}</p>
       )}
       {role.editable ? (
-        <button type="button" className={`${BTN} mt-3`} aria-label={t('users.roles_ui.edit_for', { name: role.name })} onClick={onEdit}>
-          {t('users.roles_ui.edit')}
-        </button>
+        <div className="mt-3 flex flex-wrap items-start gap-2">
+          <button type="button" className={BTN} aria-label={t('users.roles_ui.edit_for', { name: role.name })} onClick={onEdit}>
+            {t('users.roles_ui.edit')}
+          </button>
+          <DeleteRole role={role} tenantSlug={tenantSlug} messages={messages} onDeleted={onDeleted} />
+        </div>
       ) : (
         <p className="text-small text-hub-slate-600 mt-3">{role.protectedRole ? t('users.roles_ui.protected') : t('users.roles_ui.not_editable')}</p>
+      )}
+    </div>
+  );
+}
+
+/** Delete with confirmation. A role in use is refused here without a request; the server decides again (FR-ROL-06). */
+function DeleteRole({ role, tenantSlug, messages, onDeleted }: {
+  role: RoleCard; tenantSlug: string; messages: Record<string, unknown>; onDeleted: () => void;
+}): React.ReactElement {
+  const router = useRouter();
+  const t = makeT(messages);
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState<RolesError | null>(null);
+  const m = useMutation({
+    ...trpc.roles.delete.mutationOptions(),
+    onSuccess: () => { setConfirming(false); onDeleted(); router.refresh(); },
+    onError: (e) => { setConfirming(false); setError(mapRolesError(e)); },
+  });
+  const inUse = role.members > 0 || role.pendingInvitations > 0;
+
+  return (
+    <div className="space-y-2">
+      <button type="button" className={BTN} disabled={m.isPending} aria-label={t('users.roles_ui.delete_for', { name: role.name })}
+        onClick={() => { setError(null); if (inUse) setError({ key: 'role_in_use' }); else setConfirming(true); }}>
+        {t('users.roles_ui.delete')}
+      </button>
+      {error && <p role="alert" className="text-small text-red-700">{t(`users.errors.${error.key}`)}</p>}
+      {confirming && (
+        <div role="group" aria-label={t('users.roles_ui.delete_confirm_title')} className="rounded-md border border-red-200 bg-red-50 p-3 space-y-2">
+          <p className="text-small text-ink">{t('users.roles_ui.delete_confirm', { name: role.name })}</p>
+          <div className="flex gap-2">
+            <button type="button" autoFocus className={PRIMARY} disabled={m.isPending}
+              onClick={() => m.mutate({ tenantSlug, roleId: role.id })}>
+              {m.isPending ? t('users.roles_ui.deleting') : t('users.roles_ui.delete_confirm_button')}
+            </button>
+            <button type="button" className={BTN} disabled={m.isPending} onClick={() => setConfirming(false)}>{t('users.roles_ui.cancel')}</button>
+          </div>
+        </div>
       )}
     </div>
   );
