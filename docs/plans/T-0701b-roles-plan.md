@@ -1,6 +1,6 @@
 # Plan técnico — T-0701b: editor de roles
 
-**Estado:** APROBADO por el propietario (2026-12-11). Tareas 1–8 hechas; 9 pendiente.
+**Estado:** APROBADO por el propietario (2026-12-11). Tareas 1–9 hechas (implementado y verificado en local; revisión del CTO pendiente).
 **Spec:** `specs/0012-role-editor.md` (APPROVED; OQ-027..OQ-031 resueltas: A, A, A, A, B) · **ADR previsto:** ADR-008 (tarea 9).
 **Etiquetas:** Verified = comprobado hoy en el repo · Proposed · Pending · Unknown.
 
