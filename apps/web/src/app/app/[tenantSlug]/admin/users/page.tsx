@@ -1,9 +1,10 @@
 import { notFound } from 'next/navigation';
-import { hasPermission } from '@hub/core';
-import { getOrganizationBySlug, listInvitations, listTenantMembers, listTenantRoles, withTenant } from '@hub/db';
+import { hasPermission, hubConfig } from '@hub/core';
+import { getOrganizationBySlug, listInvitations, listRolesWithUsage, listTenantMembers, listTenantRoles, permissionsCover, withTenant } from '@hub/db';
 import { getSession } from '@/lib/auth';
 import { getPlatformText } from '@/lib/platform';
 import { TrpcProvider } from '@/lib/trpc/provider';
+import { RolesEditor, type RoleCard } from '@/components/admin/roles-editor';
 import { InviteForm } from '@/components/admin/invite-form';
 import { MemberActions } from '@/components/admin/member-actions';
 import { RevokeInvitationButton } from '@/components/admin/revoke-invitation-button';
@@ -27,11 +28,20 @@ export default async function UsersAndRolesPage({ params }: Props): Promise<Reac
   const org = await getOrganizationBySlug(tenantSlug);
   if (!org) notFound();
 
-  const [members, roles, invitations] = await withTenant(org.id, async (db) => [
+  const [members, roles, invitations, rolesUsage] = await withTenant(org.id, async (db) => [
     await listTenantMembers(db, org.id),
     await listTenantRoles(db, org.id),
     await listInvitations(db, org.id),
+    await listRolesWithUsage(db, org.id),
   ] as const);
+  // What the actor may grant: catalog keys and `domain.*` wildcards covered by their own permissions (the backend re-checks).
+  const catalog = hubConfig.rbac.permissions.map((p) => p.key);
+  const domains = [...new Set(catalog.map((k) => k.split('.')[0] ?? k))];
+  const grantable = [...catalog, ...domains.map((d) => `${d}.*`)].filter((k) => permissionsCover(session.permissions, [k]));
+  const roleCards: RoleCard[] = rolesUsage.map((r) => {
+    const protectedRole = r.permissions.includes('*');
+    return { ...r, protectedRole, editable: !protectedRole && permissionsCover(session.permissions, r.permissions) };
+  });
   const fmt = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Zurich' });
 
   return (
@@ -115,26 +125,7 @@ export default async function UsersAndRolesPage({ params }: Props): Promise<Reac
 
       <section aria-labelledby="roles-h" className="mt-10">
         <h2 id="roles-h" className="text-body font-semibold text-ink uppercase tracking-wide mb-3">{t('users.roles')}</h2>
-        {roles.length === 0 ? (
-          <p className={EMPTY_BOX}>{t('users.no_roles')}</p>
-        ) : (
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {roles.map((r) => {
-              const all = r.permissions.includes('*');
-              return (
-                <li key={r.id} className="bg-white rounded-lg border border-hub-slate-200 shadow-card p-5">
-                  <p className="text-ink font-semibold">{r.name}</p>
-                  <p className="text-small text-hub-slate-600 mt-1">
-                    {all ? t('users.all_permissions') : t('users.permissions_count', { count: r.permissions.length })}
-                  </p>
-                  {!all && r.permissions.length > 0 && (
-                    <p className="text-small text-hub-slate-600 mt-2 font-mono break-words">{r.permissions.join(' · ')}</p>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        <RolesEditor tenantSlug={tenantSlug} roles={roleCards} catalog={catalog} grantable={grantable} messages={messages} />
       </section>
     </div>
     </TrpcProvider>
