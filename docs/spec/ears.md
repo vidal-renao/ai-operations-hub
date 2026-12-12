@@ -14,3 +14,6 @@ Fecha de revisión 2026-11-29. Esta matriz traduce contratos existentes de `/spe
 | EARS-OPS-002 | WHEN se cambia una dependencia, THE SYSTEM SHALL conservar una instalación reproducible y verificar sus consumidores. | CLAUDE.md, definición de terminado | Instalación congelada, tipos, lint, pruebas y build. Next actualizado. Build pendiente de acceso a Google Fonts. |
 
 Los fixtures actuales de redirección son casos sintéticos de seguridad. El JSON de ejemplo de la plantilla tampoco representa validación con datos reales. Gate 0 sigue pendiente de casos reales anonimizados aprobados por el propietario.
+
+## Reconciliación de trazabilidad — 2026-12-12
+Los ocho IDs existentes y sus criterios se conservan. EARS-SEC-002/003 → ADR-007, 0010, T-1053 y T-0104; EARS-CRM-001 → 0011 y H-10–13; EARS-AI-001 → OQ-003 abierta, sin modificar automatizaciones; EARS-OPS-001 → baseline y roles de desarrollo pendientes; EARS-OPS-002 → H-07, resultados históricos de build en MEMORY (fuentes locales), no nueva ejecución. EARS-SEC-001 y EARS-API-001 conservan sus pruebas de contrato. No se añaden requisitos de producto ni se declaran aceptados casos reales. Gate 0/1 y T-1054 pendientes.
