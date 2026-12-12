@@ -27,7 +27,7 @@ export function NoAccess({ title, body }: { title: string; body: string }): Reac
   );
 }
 
-export const TABLE_WRAP = 'rounded-lg border border-hub-slate-200 overflow-x-auto shadow-card bg-white';
+export const TABLE_WRAP = 'rounded-lg border border-hub-slate-200 overflow-x-auto shadow-card bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
 export const TABLE_HEAD = 'bg-hub-slate-100 text-hub-slate-600 text-small uppercase tracking-wide';
 export const TH_CELL = 'px-4 py-3 text-left';
 export const EMPTY_BOX = 'text-hub-slate-600 py-12 text-center rounded-lg border border-hub-slate-200 bg-white';

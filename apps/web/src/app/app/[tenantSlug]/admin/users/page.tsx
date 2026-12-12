@@ -54,7 +54,7 @@ export default async function UsersAndRolesPage({ params }: Props): Promise<Reac
         {members.length === 0 ? (
           <p className={EMPTY_BOX}>{t('users.no_members')}</p>
         ) : (
-          <div className={TABLE_WRAP}>
+          <div className={TABLE_WRAP} tabIndex={0}>
             <table className="w-full text-body">
               <caption className="sr-only">{t('users.members_caption', { org: org.name })}</caption>
               <thead className={TABLE_HEAD}>
@@ -92,7 +92,7 @@ export default async function UsersAndRolesPage({ params }: Props): Promise<Reac
           {invitations.length === 0 ? (
             <p className={EMPTY_BOX}>{t('users.inv.none')}</p>
           ) : (
-            <div className={TABLE_WRAP}>
+            <div className={TABLE_WRAP} tabIndex={0}>
               <table className="w-full text-body">
                 <caption className="sr-only">{t('users.inv.caption', { org: org.name })}</caption>
                 <thead className={TABLE_HEAD}>

@@ -22,7 +22,7 @@ function NavList({ sections, tenantSlug, messages }: Pick<SidebarProps, 'section
       {sections.map(section => (
         <div key={section.bucket} className="mb-2">
           {section.bucket !== 'home' && (
-            <p className="px-4 pt-3 pb-1 text-small text-hub-slate-600 uppercase tracking-widest font-semibold">
+            <p className="px-4 pt-3 pb-1 text-small text-hub-slate-400 uppercase tracking-widest font-semibold">
               {sectionLabel(messages, section.bucket, section.label)}
             </p>
           )}

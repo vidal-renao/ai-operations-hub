@@ -43,7 +43,7 @@ export default async function AuditLogPage({ params, searchParams }: Props): Pro
         <p className={EMPTY_BOX}>{t('audit.empty')}</p>
       ) : (
         <>
-          <div className={TABLE_WRAP}>
+          <div className={TABLE_WRAP} tabIndex={0}>
             <table className="w-full text-body">
               <thead className={TABLE_HEAD}>
                 <tr>
