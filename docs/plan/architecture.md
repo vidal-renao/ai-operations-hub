@@ -2,7 +2,7 @@
 
 > Decisión actual del propietario, 2026-11-29. Supabase Auth, una empresa por usuario y CRM para hoteles, inmobiliarias e IT/MSP. `specs/0010-sector-crm.md` y ADR-007 sustituyen las referencias Entra y acceso multiempresa del mismo usuario en esta fase.
 
-Se aplica el flujo de `vidal-renao/vidal-harness-template` revisado en el commit `f338d6f0e8a7b960ea76a437d2a45d5cd8883110`.
+Referencia histórica del Harness: `f338d6f0e8a7b960ea76a437d2a45d5cd8883110`. Desde 2026-12-12, referencia documental aprobada: [0645d8ba03c683475e7ad07189b30677ad32b0c4](https://github.com/vidal-renao/vidal-harness-template/tree/0645d8ba03c683475e7ad07189b30677ad32b0c4). Estado central candidato, NO-GO operativo; no se activa Bootstrap, MCP, agentes ni CI. AGENTS.md gobierna ejecución; specs y ADR aceptados gobiernan producto.
 
 ## Contratos del proyecto
 
@@ -21,7 +21,7 @@ La lógica pura ya tiene fronteras comprobables en `packages/workflow` y `apps/w
 
 `getSession()` exige identidad Supabase verificada y una única pertenencia activa; ya no devuelve propietario demo. El acceso ordinario usa `DATABASE_URL` y rechaza roles `SUPERUSER` o `BYPASSRLS` antes de fijar el tenant. El aprovisionamiento y el runner usan `DATABASE_SERVICE_URL` por separado. Falta validar esta separación contra las credenciales y políticas de la base Supabase compartida. El baseline histórico completo de migraciones tampoco está en el repositorio; revisar `database-baseline.md` antes de aplicar deltas SQL al proyecto remoto.
 
-La plantilla contiene configuración MCP para Supabase local y modelos concretos. Su presencia en archivos no activa esas capacidades en Codex Cloud. Se usan las herramientas realmente disponibles. La selección de modelos se ajusta a cada sesión. El generador PowerShell está diseñado para proyectos nuevos y sobrescribe archivos de gobierno.
+La plantilla histórica contenía MCP locales; la revisión candidata actual los deja vacíos por defecto. No se importa configuración nativa ni se activa MCP. Usar herramientas realmente disponibles y modelos según AGENTS.md. No ejecutar el generador en este proyecto existente.
 
 ## Ejecución
 
