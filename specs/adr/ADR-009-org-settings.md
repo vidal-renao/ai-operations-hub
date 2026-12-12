@@ -1,6 +1,6 @@
 # ADR-009 — Organisation settings: company name and invitation policy (T-0702a)
 
-**Status:** Accepted (owner, 2026-12-12: OQ-035..OQ-038 → A, A, A, A) · **Implementation:** tasks 1–7 of `docs/plans/T-0702a-org-settings-plan.md` done and verified locally. **Migration `hub_024` is NOT applied to the shared Supabase project** (needs explicit owner approval). CTO security review and CI/PG17 remain **Pending/Unknown** · **Extends:** ADR-007 (invitations), ADR-008 (same privilege/concurrency patterns). Spec: `specs/0015-org-settings.md`.
+**Status:** Accepted (owner, 2026-12-12: OQ-035..OQ-038 → A, A, A, A) · **Implementation:** tasks 1–7 of `docs/plans/T-0702a-org-settings-plan.md` done and verified locally. **Migration `hub_024` was applied to the shared Supabase project on 2026-12-12** (explicit owner approval; verified RLS ENABLE+FORCE, policy `tenant_isolation`, grants only to `authenticated`, empty table); code is not deployed yet. CTO security review and CI/PG17 remain **Pending/Unknown** · **Extends:** ADR-007 (invitations), ADR-008 (same privilege/concurrency patterns). Spec: `specs/0015-org-settings.md`.
 
 ## Context
 `admin/settings` was read-only. Tenant administrators needed to rename the company and to set the invitation validity and the pending-invitation cap (closes OQ-026 C) without database access. `hub.organization` is a platform table with no settings columns.
@@ -21,7 +21,7 @@
 - **Residual:** a very high cap/long TTL widens the window for unaccepted invitations; bounded by the CHECK ranges.
 
 ## Consequences
-- − **Deploy order:** applying `hub_024` must precede deploying this code, otherwise `admin/settings` fails (query on `hub.org_setting`). Same pattern as `hub_023`.
+- **Deploy order:** the migration precedes the code, so this is satisfied in the shared project; deploying remains **Pending** (needs authorisation). Without `hub_024` `admin/settings` would fail (query on `hub.org_setting`).
 - − Whether Vercel caches the org name in the shell is **Unknown**.
 - Rollback: revert commits; `DROP TABLE hub.org_setting` (defaults return).
 

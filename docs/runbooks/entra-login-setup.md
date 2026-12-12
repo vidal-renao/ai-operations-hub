@@ -33,7 +33,7 @@ Use separate values per environment (local, preview, production).
 
 ## 2. Prepare data (the login does NOT create users — OQ-018 A)
 A user can sign in only if `hub.user` already exists with the same email **and** an ACTIVE `hub.membership` in some tenant.
-Tenant administrators can now invite users from `/app/<tenant>/admin/users` (T-0701a, ADR-007; needs migration `hub_023` applied, **not yet done on the shared Supabase**): the invitee signs in with that Microsoft account and the membership is created at login; no email is sent, share the `/login` URL. `provision-users` stays as the **bootstrap / emergency path** (e.g. the very first Owner, who cannot be invited by anyone). **Implemented:** `pnpm --filter @hub/db provision-users <file.json>` (format: `docs/runbooks/first-users.example.json`;
+Tenant administrators can now invite users from `/app/<tenant>/admin/users` (T-0701a, ADR-007; needs migration `hub_023` applied; **applied on the shared Supabase on 2026-12-12**, code deployment still pending): the invitee signs in with that Microsoft account and the membership is created at login; no email is sent, share the `/login` URL. `provision-users` stays as the **bootstrap / emergency path** (e.g. the very first Owner, who cannot be invited by anyone). **Implemented:** `pnpm --filter @hub/db provision-users <file.json>` (format: `docs/runbooks/first-users.example.json`;
 keep the real file with real emails **outside the repo**).
 - Default is a **dry run** that prints the plan and the target DB host; nothing is written.
 - Writing needs `--apply --confirm-host <host>` (must equal the host in `DATABASE_URL`, so a wrong target fails closed).

@@ -12,7 +12,7 @@
 - La localización es **por petición** (cabecera `Accept-Language`); no hay idioma por usuario ni por organización guardado (el campo `user.locale` existe pero la app no lo usa: **Verified** por `i18n.ts`, solo lectura de `Accept-Language`). Hoy las fechas del producto se muestran en `Europe/Zurich` fijo en `admin/users`.
 - Límites de invitaciones (14 días, 100 pendientes, 10/min) son constantes de código; OQ-026 C los dejaba «configurables por tenant (requiere T-0702)».
 - `region` es residencia de datos (`eu-central-1`): cambiarla **no** es un ajuste, es una migración de datos.
-- Un cambio de esquema exige migración; las migraciones **no se aplican al Supabase compartido sin aprobación expresa** (como `hub_023`, aún sin aplicar).
+- Un cambio de esquema exige migración; las migraciones **no se aplican al Supabase compartido sin aprobación expresa** (como `hub_023`, aplicada el 2026-12-12 con aprobación expresa).
 
 **Unknown:** qué quiere el propietario como «branding» y «seguridad» concretos (logo, color, política de sesiones, MFA, dominios permitidos…); si hay clientes reales esperando algo concreto; qué parte de la seguridad vive en Entra (MFA, acceso condicional) y no en la app.
 

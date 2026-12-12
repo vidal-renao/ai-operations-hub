@@ -1,6 +1,6 @@
 # ADR-007 — User invitations and member management (T-0701a)
 
-**Status:** Accepted (owner, 2026-12-11: OQ-021..OQ-025 → A, C, A, A, A) · **Implementation:** tasks 1–9 of `docs/plans/T-0701-invitations-plan.md` done and verified locally; the change to `decideSignIn` (task 4) **awaits the CTO security review**; migration `hub_023` is **not applied** to the shared Supabase project · **Extends:** ADR-006 (does not replace OQ-018 A: sign-in still never creates users outside an invitation) · **Closes:** OQ-020 B (see decision 3).
+**Status:** Accepted (owner, 2026-12-11: OQ-021..OQ-025 → A, C, A, A, A) · **Implementation:** tasks 1–9 of `docs/plans/T-0701-invitations-plan.md` done and verified locally; the change to `decideSignIn` (task 4) **awaits the CTO security review**; migration `hub_023` was **applied** to the shared Supabase project on 2026-12-12 (explicit owner approval; verified RLS ENABLE+FORCE, policy, grants); code is not deployed yet · **Extends:** ADR-006 (does not replace OQ-018 A: sign-in still never creates users outside an invitation) · **Closes:** OQ-020 B (see decision 3).
 
 ## Context
 After ADR-006 a person can sign in only if an administrator already created `hub.user` + an active `hub.membership` (CLI `provision-users`). T-0701a gives tenant administrators a way to add, change and suspend members from the app. Spec: `specs/0011-user-invitations.md`.

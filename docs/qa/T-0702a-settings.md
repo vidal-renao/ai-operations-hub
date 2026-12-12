@@ -1,6 +1,6 @@
 # QA — T-0702a: ajustes de la organización
 
-**Fecha:** 2026-12-12 · **Entorno:** local, PG16 efímero; build de producción en `AUTH_MODE=demo` y `AUTH_MODE=entra`. No es producción ni el Supabase compartido (`hub_024` sin aplicar allí).
+**Fecha:** 2026-12-12 · **Entorno:** local, PG16 efímero; build de producción en `AUTH_MODE=demo` y `AUTH_MODE=entra`. No es producción ni el Supabase compartido (`hub_024` se aplicó allí después, el 2026-12-12, con aprobación expresa; esta tabla es de las pruebas locales).
 
 | Comprobación | Resultado |
 |---|---|
@@ -19,4 +19,4 @@
 El E2E mostró que el mensaje «guardado» desaparecía: el formulario se remonta (`key`) al refrescar los datos. El estado del mensaje pasó al componente padre; verificado con el E2E.
 
 ## No cubierto (Unknown)
-CI/PG17; aplicar `hub_024` al Supabase compartido (Pending, requiere aprobación); lector de pantalla; caché del nombre en Vercel; revisión de seguridad del CTO.
+CI/PG17; pruebas contra el Supabase compartido con la UI (solo se verificó el esquema tras aplicar la migración); lector de pantalla; caché del nombre en Vercel; revisión de seguridad del CTO.

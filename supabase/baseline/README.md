@@ -37,4 +37,4 @@ una base efímera (p. ej. `postgres:17` como servicio de CI) para tests de RLS, 
 
 ## Migraciones pendientes en bases efímeras
 
-`scripts/ci-db-init.sh` aplica, después del baseline, las migraciones del repo que **aún no están en el proyecto vivo** (hoy: `hub_023_invitation.sql`, spec 0011; no aplicada al vivo). Cuando una se aplique al vivo y se regenere el baseline, se retira de la lista del script.
+`scripts/ci-db-init.sh` aplica, después del baseline, las migraciones del repo que **aún no están en el proyecto vivo** (hoy: `hub_023_invitation.sql` y `hub_024_org_setting.sql`; ambas **ya aplicadas al vivo el 2026-12-12**, pero el baseline aún no las incluye). Cuando una se aplique al vivo y se regenere el baseline, se retira de la lista del script.
