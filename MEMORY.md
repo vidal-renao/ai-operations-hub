@@ -1,5 +1,10 @@
 # Estado vigente de AI Operations Hub
 
+## Continuidad de gobernanza — 2026-12-12
+Base auditada de esta fase: `02c72fb3c0e8c7717c7d115ba72c068c3dd433a7`, rama `feat/crm-delivery`. Harness documental aprobado: `0645d8ba03c683475e7ad07189b30677ad32b0c4`. Fase INT-01–08 autorizada solo para ocho archivos Markdown; sin cambios de producto, servicios o activación. AGENTS.md es manual único; CLAUDE.md lo referencia. Los resultados históricos inferiores se conservan, no son una prueba nueva. Gate 0/1 y T-1054 pendientes. CI existente tiene seed mutante con destino no verificado; no ejecutar. Baseline hub, roles, integración Supabase y OQ-003 siguen abiertos. Siguiente paso: verificar diff documental y solicitar autorización separada para INT-09–15. No ejecutar pnpm verify contra una DB no verificada.
+
+---
+
 Actualizado el 2026-11-29. Este apartado prevalece sobre el registro histórico que sigue.
 
 ## Confirmado por el propietario
