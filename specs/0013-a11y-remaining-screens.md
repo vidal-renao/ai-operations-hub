@@ -1,6 +1,6 @@
 # 0013 — Accesibilidad de las pantallas restantes (T-0802a)
 
-**Status:** DRAFT — pendiente de aprobación del propietario (OQ-032, OQ-033). No se implementa hasta aprobar spec y plan (`docs/plans/T-0802a-a11y-plan.md`).
+**Status:** APPROVED (propietario, 2026-12-12; OQ-032 B, OQ-033 A: `/documents` queda fuera de esta tarea). Plan: `docs/plans/T-0802a-a11y-plan.md`.
 **Etiquetas:** Verified = medido hoy · Proposed · Pending · Unknown.
 
 ## 1. Contexto y evidencia
@@ -18,14 +18,14 @@ Tras corregir el shell y el foco de scroll en tablas (commit `08e57d0`), se audi
 **Unknown:** rutas con datos que la semilla no genera (estados de error/vacío de cada pantalla), el resto de pantallas con sesión `entra` (mismos componentes), lector de pantalla, y WCAG 2.2 criterios no automatizables (foco no oculto, tamaño de objetivo, arrastrar).
 
 ## 2. Alcance
-**En alcance:** corregir F-1..F-3 (y F-4 según OQ-032) con los mismos tokens ya usados en `admin/users` (`text-hub-slate-600`, `text-green-800`, `text-red-700`); añadir una prueba automática que impida regresiones; documentar el criterio. **Fuera de alcance:** rediseño visual, cambios de layout, nuevos componentes, auditoría manual WCAG 2.2 completa (queda en T-0802), `/documents` salvo que OQ-033 lo incluya.
+**En alcance:** corregir F-1..F-3 (y F-4 con un token `ai-strong` (OQ-032 B)) con los mismos tokens ya usados en `admin/users` (`text-hub-slate-600`, `text-green-800`, `text-red-700`); añadir una prueba automática que impida regresiones; documentar el criterio. **Fuera de alcance:** rediseño visual, cambios de layout, nuevos componentes, auditoría manual WCAG 2.2 completa (queda en T-0802), `/documents` (OQ-033 A: tarea aparte).
 
 ## 3. Requisitos (EARS)
 | ID | Requisito | Criterios de aceptación |
 |---|---|---|
 | FR-A11Y-01 | El texto secundario sobre fondos claros deberá tener contraste ≥ 4.5:1 (3:1 si es texto grande). | F-1: ninguna violación `color-contrast` por `slate-400` en las 28 rutas, EN/ES, 1280/390 px. Los usos sobre fondo oscuro (menú lateral) no cambian |
 | FR-A11Y-02 | Los badges de estado deberán tener contraste ≥ 4.5:1 sin depender solo del color. | F-2/F-3: el texto del badge sigue incluyendo la palabra de estado (ya es así); ratio medido ≥ 4.5 sobre su fondo real |
-| FR-A11Y-03 | Los botones de acción de IA deberán cumplir 4.5:1 con texto blanco (según OQ-032). | F-4 sin violaciones |
+| FR-A11Y-03 | Los botones de acción de IA deberán cumplir 4.5:1 con texto blanco (token `ai-strong`, OQ-032 B). | F-4 sin violaciones |
 | FR-A11Y-04 | El sistema no deberá reintroducir infracciones de contraste: una prueba automatizada lo comprobará. | La prueba falla si se vuelve a usar la combinación prohibida (mutación comprobada) |
 | NFR-A11Y-02 | Los cambios no alteran comportamiento ni textos. | `pnpm verify` y Playwright completos en verde; capturas antes/después de dashboard y tickets (comparación visual manual) |
 

@@ -278,12 +278,12 @@
 - Question: ¿Cómo se corrige?
 - Options: A) Oscurecer el token `ai` a un valor que cumpla (p. ej. #6544F0: 5.77:1 con blanco), solo para fondos con texto. B) Mantener el token y usar un `ai-strong` solo en botones. C) Cambiar el texto del botón a oscuro (peor estética).
 - Recommendation: B (no altera el color de marca ni los usos decorativos; un token nuevo explícito, sin ramas ad hoc). Valor exacto a confirmar con diseño.
-- Status: OPEN — pendiente del propietario.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-12: opción B (token `ai-strong` solo para botones con texto; valor exacto a validar con la medición de contraste, ≥ 4.5:1). Spec `0013` APPROVED.
 
 ## OQ-033 — `/documents` responde 500 en modo demo
 - Context: **Verified** en el log de Next al auditar: «No QueryClient set, use QueryClientProvider to set one» en `app/[tenantSlug]/documents/page`. Es un defecto funcional (la página usa tRPC en cliente sin `TrpcProvider`, el mismo fallo que ya corregí en `admin/users`). **Unknown** si afecta también a producción: no lo he comprobado y no he tocado producción.
 - Question: ¿Se corrige dentro de T-0802a o como tarea aparte?
 - Options: A) Aparte (bug fix con su propio test; mantiene T-0802a solo de accesibilidad). B) Dentro de T-0802a como tarea 6.
 - Recommendation: A, con prioridad alta: es un fallo de la página, no un detalle visual.
-- Status: OPEN — pendiente del propietario.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-12: opción A (tarea aparte, con su propio test y prioridad alta; fuera de T-0802a). Pendiente de abrir su spec/plan.
 
