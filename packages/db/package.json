@@ -11,16 +11,18 @@
     "migrate": "tsx --env-file-if-exists ../../.env.local src/migrate.ts",
     "rls:apply": "tsx --env-file-if-exists ../../.env.local src/rls/apply.ts",
     "rls:check": "tsx --env-file-if-exists ../../.env.local src/rls/check.ts",
-    "seed": "tsx --env-file-if-exists ../../.env.local src/seed.ts"
+    "seed": "tsx --env-file-if-exists ../../.env.local src/seed.ts",
+    "provision-users": "tsx --env-file-if-exists ../../.env.local src/provision-users.ts"
   },
   "dependencies": {
-    "drizzle-orm": "^0.33.0",
     "dotenv": "^16.4.0",
-    "postgres": "^3.4.0"
+    "drizzle-orm": "^0.33.0",
+    "postgres": "^3.4.0",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@types/node": "^22.0.0",
     "drizzle-kit": "^0.24.0",
-    "tsx": "^4.19.0",
-    "@types/node": "^22.0.0"
+    "tsx": "^4.19.0"
   }
 }

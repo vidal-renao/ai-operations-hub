@@ -55,13 +55,13 @@ export function AgentTestPanel({ tenantSlug, agentId, messages }: Props): React.
         <button
           onClick={() => testM.mutate({ tenantSlug, id: agentId, input: input.trim() })}
           disabled={testM.isPending || input.trim().length === 0}
-          className="mt-3 rounded-md bg-ai px-5 py-2 text-white text-body font-semibold hover:opacity-90 disabled:opacity-50"
+          className="mt-3 rounded-md bg-ai-strong px-5 py-2 text-white text-body font-semibold hover:opacity-90 disabled:opacity-50"
         >
           {testM.isPending ? t('test.running') : t('test.run')}
         </button>
 
         {testM.isError && (
-          <p className="mt-3 text-small text-red-600" role="alert">
+          <p className="mt-3 text-small text-red-700" role="alert">
             {testM.error.data?.code === 'TOO_MANY_REQUESTS' ? t('test.rate_limited') : t('test.error')}
           </p>
         )}
@@ -70,7 +70,7 @@ export function AgentTestPanel({ tenantSlug, agentId, messages }: Props): React.
           <div className="mt-4 border-t border-hub-slate-200 pt-4">
             <p className="text-small font-semibold text-hub-slate-600 mb-1">{t('test.output')}</p>
             <p className="text-body text-ink whitespace-pre-wrap">{result.output}</p>
-            <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-small text-hub-slate-400">
+            <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-small text-hub-slate-600">
               <span>{t('test.tools_used')}: {result.allowedTools.length > 0
                 ? result.allowedTools.map((x) => <code key={x} className="font-mono text-hub-slate-600">{x} </code>)
                 : t('test.no_tools')}</span>
@@ -79,7 +79,7 @@ export function AgentTestPanel({ tenantSlug, agentId, messages }: Props): React.
             </div>
           </div>
         ) : (
-          !testM.isPending && <p className="mt-4 text-small text-hub-slate-400">{t('test.empty')}</p>
+          !testM.isPending && <p className="mt-4 text-small text-hub-slate-600">{t('test.empty')}</p>
         )}
       </section>
 
@@ -94,14 +94,14 @@ export function AgentTestPanel({ tenantSlug, agentId, messages }: Props): React.
                   {r.status === 'succeeded' ? t('runs.succeeded') : t('runs.failed')}
                 </span>
                 <span className="text-hub-slate-600 truncate flex-1">{r.input}</span>
-                <span className="text-hub-slate-400 text-small whitespace-nowrap tabular">
+                <span className="text-hub-slate-600 text-small whitespace-nowrap tabular">
                   {new Date(r.createdAt).toLocaleString()}
                 </span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-small text-hub-slate-400">{t('runs.empty')}</p>
+          <p className="text-small text-hub-slate-600">{t('runs.empty')}</p>
         )}
       </section>
     </div>

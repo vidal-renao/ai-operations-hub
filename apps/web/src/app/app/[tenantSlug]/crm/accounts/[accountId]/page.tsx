@@ -56,7 +56,7 @@ export default async function AccountDetailPage({ params }: Props): Promise<Reac
         {contacts.items.length === 0 ? (
           <p className="text-hub-slate-600">{t('accounts.detail.contacts_empty')}</p>
         ) : (
-          <div className="rounded-lg border border-hub-slate-200 overflow-x-auto shadow-card">
+          <div className="rounded-lg border border-hub-slate-200 overflow-x-auto shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0}>
             <table className="w-full text-body" aria-describedby={contacts.truncated ? 'acc-contacts-note' : undefined}>
               <caption className="sr-only">{t('accounts.detail.contacts')}</caption>
               <thead className="bg-hub-slate-100 text-hub-slate-600 text-small uppercase tracking-wide">
@@ -88,7 +88,7 @@ export default async function AccountDetailPage({ params }: Props): Promise<Reac
         {deals.items.length === 0 ? (
           <p className="text-hub-slate-600">{t('accounts.detail.deals_empty')}</p>
         ) : (
-          <div className="rounded-lg border border-hub-slate-200 overflow-x-auto shadow-card">
+          <div className="rounded-lg border border-hub-slate-200 overflow-x-auto shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0}>
             <table className="w-full text-body" aria-describedby={deals.truncated ? 'acc-deals-note' : undefined}>
               <caption className="sr-only">{t('accounts.detail.deals')}</caption>
               <thead className="bg-hub-slate-100 text-hub-slate-600 text-small uppercase tracking-wide">

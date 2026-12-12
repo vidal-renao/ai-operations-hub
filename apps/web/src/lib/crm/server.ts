@@ -25,7 +25,7 @@ export interface CrmAccess {
 }
 
 export async function getCrmAccess(tenantSlug: string): Promise<CrmAccess> {
-  const session = getSession({ tenantSlug });
+  const session = await getSession({ tenantSlug });
   const caller = crmRouter.createCaller({
     tenantSlug, userPermissions: session.permissions, actorId: session.actorId,
   });

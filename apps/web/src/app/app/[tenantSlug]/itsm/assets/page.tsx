@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic';
 export default async function AssetsPage({ params }: Props): Promise<React.ReactElement> {
   const { tenantSlug } = await params;
   const { t } = await getPlatformText();
-  const session = getSession({ tenantSlug });
+  const session = await getSession({ tenantSlug });
   if (!hasPermission(session.permissions, 'itsm.asset.manage')) {
     return <NoAccess title={t('common.no_access')} body={t('assets.forbidden')} />;
   }
@@ -29,7 +29,7 @@ export default async function AssetsPage({ params }: Props): Promise<React.React
       {assets.length === 0 ? (
         <p className={EMPTY_BOX}>{t('assets.empty')}</p>
       ) : (
-        <div className={TABLE_WRAP}>
+        <div className={TABLE_WRAP} tabIndex={0}>
           <table className="w-full text-body">
             <caption className="sr-only">{t('assets.caption', { org: org.name })}</caption>
             <thead className={TABLE_HEAD}>

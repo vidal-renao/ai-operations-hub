@@ -21,7 +21,7 @@ export async function ComingSoon({ tenantSlug, href }: { tenantSlug: string; hre
   return (
     <div className="p-6 max-w-2xl">
       <div className="rounded-lg border border-hub-slate-200 bg-white shadow-card p-8">
-        <p className="text-small uppercase tracking-wide text-hub-slate-400 font-semibold">{t('coming_soon.label')}</p>
+        <p className="text-small uppercase tracking-wide text-hub-slate-600 font-semibold">{t('coming_soon.label')}</p>
         <h1 className="text-h2 font-bold text-ink mt-1">{navLabel(messages, entry.href, entry.label)}</h1>
         <p className="text-hub-slate-600 mt-3">{t('coming_soon.body')}</p>
         <Link

@@ -37,12 +37,12 @@ export function SummarizeButton({ tenantSlug, ticketId, label, successLabel, err
         {isPending ? '…' : label}
       </button>
       {done && (
-        <span className="text-small text-success" role="status" aria-live="polite">
+        <span className="text-small text-green-800" role="status" aria-live="polite">
           {successLabel}
         </span>
       )}
       {isError && (
-        <span className="text-small text-red-600" role="alert">
+        <span className="text-small text-red-700" role="alert">
           {errorLabel}
         </span>
       )}

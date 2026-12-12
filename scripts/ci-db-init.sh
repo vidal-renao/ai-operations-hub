@@ -23,3 +23,10 @@ SQL
 
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f supabase/baseline/hub_structure.sql
 echo "ci-db-init: baseline applied"
+
+# Migrations written in the repo but NOT yet applied to the live project, so absent from the
+# baseline snapshot. Remove an entry once the migration is live and the baseline is regenerated.
+for migration in supabase/migrations/hub_023_invitation.sql supabase/migrations/hub_024_org_setting.sql; do
+  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -1 -f "$migration"
+  echo "ci-db-init: applied pending $migration"
+done

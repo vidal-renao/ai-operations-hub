@@ -37,7 +37,7 @@ export default async function AccountListPage({ params, searchParams }: Props): 
         <p className="text-hub-slate-600 py-16 text-center">{t('accounts.empty')}</p>
       ) : (
         <>
-          <div className="rounded-lg border border-hub-slate-200 overflow-x-auto shadow-card">
+          <div className="rounded-lg border border-hub-slate-200 overflow-x-auto shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0}>
             <table className="w-full text-body">
               <caption className="sr-only">{t('accounts.title')} — {t('common.table_caption_hint')}</caption>
               <thead className="bg-hub-slate-100 text-hub-slate-600 text-small uppercase tracking-wide">
@@ -58,7 +58,7 @@ export default async function AccountListPage({ params, searchParams }: Props): 
                     <td className="px-4 py-3 text-hub-slate-600">{a.industry ?? t('common.none')}</td>
                     <td className="px-4 py-3 text-hub-slate-600 break-all">{a.website ?? t('common.none')}</td>
                     <td className="px-4 py-3 text-hub-slate-600">{a.phone ?? t('common.none')}</td>
-                    <td className="px-4 py-3 text-hub-slate-400 text-small">{a.createdAt.toLocaleDateString(access.locale)}</td>
+                    <td className="px-4 py-3 text-hub-slate-600 text-small">{a.createdAt.toLocaleDateString(access.locale)}</td>
                   </tr>
                 ))}
               </tbody>

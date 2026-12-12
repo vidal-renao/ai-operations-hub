@@ -22,7 +22,7 @@ export default async function CopilotPage({ params }: Props) {
         <span className="text-primary text-xl" aria-hidden>✦</span>
         <div>
           <h1 className="text-subhead font-semibold text-ink">{t('title')}</h1>
-          <p className="text-small text-hub-slate-400">{t('subtitle').replace('{tenant}', org.name)}</p>
+          <p className="text-small text-hub-slate-600">{t('subtitle').replace('{tenant}', org.name)}</p>
         </div>
       </div>
 

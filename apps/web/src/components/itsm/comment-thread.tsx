@@ -38,7 +38,7 @@ export function CommentThread({ tenantSlug, ticketId, initialCount }: Props) {
     <div>
       <ul className="space-y-3 mb-6" aria-live="polite" aria-label="Comments">
         {comments.length === 0 && initialCount === 0 && (
-          <li className="text-hub-slate-400 text-small py-4">No comments yet.</li>
+          <li className="text-hub-slate-600 text-small py-4">No comments yet.</li>
         )}
         {comments.map((comment) => (
           <li key={comment.id} className="flex gap-3">
@@ -49,7 +49,7 @@ export function CommentThread({ tenantSlug, ticketId, initialCount }: Props) {
               {comment.authorId.charAt(0).toUpperCase()}
             </div>
             <div className="flex-1">
-              <p className="text-small text-hub-slate-400 mb-1">
+              <p className="text-small text-hub-slate-600 mb-1">
                 <span className="font-medium text-ink">{comment.authorId}</span>
                 {' · '}
                 {new Date(comment.createdAt).toLocaleString()}
@@ -62,7 +62,7 @@ export function CommentThread({ tenantSlug, ticketId, initialCount }: Props) {
 
       <form onSubmit={handleSubmit} className="space-y-3">
         {error && (
-          <p role="alert" className="text-small text-red-600 bg-red-50 rounded-md px-3 py-2">
+          <p role="alert" className="text-small text-red-700 bg-red-50 rounded-md px-3 py-2">
             {error}
           </p>
         )}

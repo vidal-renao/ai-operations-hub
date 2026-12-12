@@ -3,7 +3,7 @@ export function AppFooter({ appName, version, copyright, className = '' }: {
   appName: string; version: string; copyright: string; className?: string;
 }): React.ReactElement {
   return (
-    <footer className={`px-6 py-4 text-small text-hub-slate-400 ${className}`}>
+    <footer className={`px-6 py-4 text-small text-hub-slate-600 ${className}`}>
       <p>
         {copyright} · {appName} · <span data-testid="app-version">{version}</span>
       </p>

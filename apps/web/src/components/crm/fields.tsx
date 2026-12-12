@@ -39,7 +39,7 @@ function Wrapper({ id, label, required, error, hint, children }: FieldBase & { c
       {children}
       {hint && <p id={`${id}-hint`} className="text-small text-hub-slate-600 mt-1">{hint}</p>}
       {/* Text + icon-free message: the error is never conveyed by colour alone. */}
-      {error && <p id={`${id}-error`} className="text-small text-red-600 mt-1">{error}</p>}
+      {error && <p id={`${id}-error`} className="text-small text-red-700 mt-1">{error}</p>}
     </div>
   );
 }
@@ -50,7 +50,7 @@ interface TextFieldProps extends FieldBase {
   type?: 'text' | 'email' | 'url' | 'tel' | 'date';
   maxLength?: number;
   autoComplete?: string;
-  inputMode?: 'text' | 'decimal';
+  inputMode?: 'text' | 'decimal' | 'numeric';
 }
 
 export function TextField({ id, label, required, error, hint, value, onChange, type = 'text', maxLength, autoComplete, inputMode }: TextFieldProps): React.ReactElement {
@@ -152,13 +152,13 @@ export function CrmFormShell({ messages, errors, errorToken, pending, saved, sub
     >
       <div ref={alertRef} tabIndex={-1} role="alert" className="focus-visible:outline-none">
         {hasErrors && (
-          <p className="text-small text-red-600 bg-red-50 rounded-md px-3 py-2">
+          <p className="text-small text-red-700 bg-red-50 rounded-md px-3 py-2">
             {errors.form ? msg(messages, `errors.form_${errors.form}`) : msg(messages, 'errors.summary')}
           </p>
         )}
       </div>
       <div role="status">
-        {saved && !hasErrors && <p className="text-small text-success">{msg(messages, 'common.saved')}</p>}
+        {saved && !hasErrors && <p className="text-small text-green-800">{msg(messages, 'common.saved')}</p>}
       </div>
       <p className="text-small text-hub-slate-600">{msg(messages, 'common.required_hint')}</p>
       {children}

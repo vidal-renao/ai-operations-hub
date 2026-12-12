@@ -117,7 +117,7 @@
 - Nota (auditoría de pantallas CRM): la opción A rompería las mutaciones CRM desde el navegador, porque `ctx.tenantSlug` llega vacío en el cliente (el contexto solo se rellena en el caller en proceso del servidor); el middleware rechazaría toda mutación legítima. Se prefiere B, atada a T-0105 (cuando exista sesión real, el tenant se deriva de `ctx`).
 - Verificación (2026-12-07, código en `main` de la rama de trabajo): **B no aporta aislamiento hoy**. `createContext` toma `tenantSlug` de la cabecera `x-tenant-slug`, que controla el cliente, y `getSession()` (`apps/web/src/lib/auth.ts`) devuelve `permissions: ['*']` y `actorId: 'demo-user'` para cualquier petición. Derivar el tenant de `ctx` sería igual de manipulable que `input.tenantSlug`. Ningún procedimiento ITSM, CRM, documentos, agente ni workflow compara input y contexto.
 - Consecuencia: el riesgo P0 es real en cuanto la puerta de acceso compartida no sea la única barrera. Solo se cierra con sesión real que ate usuario y tenant (T-0105). Hasta entonces, cualquier cambio en código sería cosmético.
-- Propuesta de decisión para el CTO: (1) aceptar que el aislamiento depende de T-0105 y mantener el riesgo documentado, o (2) adelantar un mínimo viable: resolver el tenant en el servidor desde una membresía verificada, en lugar de la cabecera. Sin decisión, no se modifica autorización. Estado: **OPEN** (bloqueada por T-0105).
+- Propuesta de decisión para el CTO: (1) aceptar que el aislamiento depende de T-0105 y mantener el riesgo documentado, o (2) adelantar un mínimo viable: resolver el tenant en el servidor desde una membresía verificada, en lugar de la cabecera. Sin decisión, no se modifica autorización. Estado: **OPEN** (bloqueada por T-0105). **Actualización 2026-12-11:** con `AUTH_MODE=entra` el tenant se resuelve desde la membresía de la sesión y un `tenantSlug` ajeno recibe `FORBIDDEN` antes de cualquier consulta (`permissionProcedure`, test `auth-cross-tenant.integration.test.ts`). Producción sigue en `AUTH_MODE=demo` (por defecto), así que la exposición sigue abierta hasta la Fase D (T-1054).
 - Referencia: `specs/0009-real-auth.md` (APPROVED, CTO, 2026-07-16) ya define la opción 2: el tenant se resuelve en servidor desde `hub.membership`, nunca desde cabecera ni input, y un `tenantSlug` sin membresía se rechaza. Incluye la prueba de rechazo cross-tenant a nivel de procedimiento. Falta implementar la Fase C (T-1053), que requiere credenciales de Entra ID y revisión del CTO.
 
 ---
@@ -162,3 +162,164 @@
 - Context: `getSession()` devuelve `permissions: ['*']` y el tenant se resuelve desde `tenantSlug`/ruta. Los filtros por `tenant_id` impiden cruzar tenants por id dentro de un contexto, pero cualquiera que supere la puerta de acceso puede elegir el tenant cambiando el slug. Ya recogido en OQ-012.
 - Question: Sin cambio nuevo: se resuelve con T-1053 (sesión real y membresía). Se registra aquí para que ningún despliegue de estos commits se presente como "multi-tenant seguro".
 - Status: OPEN (bloqueado por T-1053)
+
+---
+
+## OQ-018 — Primer inicio de sesión: vínculo de una identidad Entra con `hub.user` (T-1053 tarea 4)
+- Context: la spec 0009 y el ADR-006 definen `hub.user.provider`/`provider_account_id` pero no qué ocurre cuando alguien se autentica con Entra y no existe fila enlazada. El adaptador `@auth/drizzle-adapter` hace `createUser` por defecto (alta automática sin membresía), y `hub.user.email` es único: un usuario sembrado con el mismo email chocaría. Un enlace automático por email es un riesgo conocido de toma de cuenta si el IdP no verifica el email (con Entra multi-tenant el claim `email` no es una prueba de propiedad).
+- Question: ¿Cómo se vincula la identidad (`tid` + `oid`) con un `hub.user`?
+- Options: A) Solo usuarios preexistentes: el login se rechaza si no hay `hub.user` con membresía; el primer login enlaza `provider`/`provider_account_id` solo si el email coincide Y existe una invitación/membresía previa (M7, sin alta automática). B) Alta automática de `hub.user` sin membresía (deny-all) y un administrador asigna el rol después. C) Enlace automático por email sin más comprobación.
+- Recommendation: A para el MVP (cierra el riesgo de toma de cuenta y de alta de desconocidos; coherente con "deny by default"). C queda descartada.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-11: opción A (solo usuarios preexistentes con membresía; sin alta automática; enlace `provider`/`provider_account_id` en el primer login solo si el email coincide y ya existe membresía).
+
+---
+
+## OQ-019 — `getSession()` asíncrono y convivencia con el modo demo hasta la Fase D (T-1053 tarea 5)
+- Context: la spec 0009 dice "no calling code changes", pero `getSession()` hoy es síncrono (`apps/web/src/lib/auth.ts`) y resolver la sesión real exige leer la cookie y consultar `hub.session`/`hub.membership` (E/S). Todos los llamadores (`server/context.ts`, layouts, páginas de admin, `lib/crm/server.ts`) tendrían que pasar a `await`. Además, activar el flujo real en producción es la Fase D (T-1054), que requiere confirmación explícita del CTO; la spec no define un interruptor.
+- Question: ¿Se acepta que `getSession()` pase a `Promise<Session>` (cambio de todos los llamadores, tipado y verificable) y se introduce un interruptor `AUTH_MODE=demo|entra` con valor por defecto `demo` para que desplegar el código no cambie el comportamiento de producción antes de la Fase D?
+- Options: A) Sí a ambos: `AUTH_MODE` por defecto `demo` (comportamiento actual, `['*']` tras la puerta); `entra` activa la resolución real, deny-by-default. B) Cambiar directamente a real sin interruptor (corte en el despliegue). C) Mantener síncrono con una caché de sesión poblada por el middleware (más complejo, menos verificable).
+- Recommendation: A. Evita el corte sorpresa (riesgo R4 del plan) y permite probar el modo real en local/preview.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-11: opción A (`getSession()` async; `AUTH_MODE=demo|entra`, por defecto `demo`). La Fase D (T-1054) sigue requiriendo confirmación explícita del CTO.
+
+---
+
+## OQ-020 — Riesgo residual del primer enlace por email (consecuencia de OQ-018 A)
+- Context: implementada la opción A de OQ-018 (`apps/web/src/lib/auth-signin.ts`): un usuario preexistente con membresía activa enlaza su identidad Entra en el primer login si el `email` del token coincide. Con el endpoint multi-tenant `common`, el claim `email` lo controla el administrador del directorio Entra de origen: no prueba que la persona sea la dueña de esa dirección. Un atacante con su propio directorio Entra podría emitir un token con el email de un usuario del hub y quedarse con su cuenta si este aún no ha hecho su primer login (confianza en el primer uso, TOFU). Además, la clave de identidad es el `sub` de Auth.js (por aplicación); el `tid` se valida pero no se guarda.
+- Question: ¿Qué control adicional se exige antes de activar `AUTH_MODE=entra` en producción (Fase D)?
+- Options: A) Lista de permitidos de tenants Entra (`tid`) por organización o por entorno (p. ej. `AUTH_ALLOWED_ENTRA_TENANTS`), exigida para enlazar, fail-closed. B) Pre-vinculación por un administrador (invitación en M7 que guarda `tid` + `oid` esperados) y desactivar el enlace por email. C) Aceptar el riesgo documentado (solo para demos sin datos reales).
+- Recommendation: A como mínimo antes de la Fase D; B cuando exista la UI de invitaciones (T-0701). C solo si `AUTH_MODE=entra` se usa con datos de demo.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-11: opción A (por entorno). Implementado: `AUTH_ALLOWED_ENTRA_TENANTS` (UUIDs separados por comas; obligatoria, vacía = nadie, sin `common`/comodines), comprobada en **cada** inicio de sesión (no solo al enlazar), de modo que retirar un tenant corta también las identidades ya enlazadas. **Pending:** la opción B (pre-vinculación de `tid`+`oid` por invitación) cuando exista T-0701; la clave de identidad sigue siendo el `sub` de Auth.js.
+
+---
+
+## OQ-021 — T-0701: modelo de invitación
+- Context: hoy un usuario solo entra si ya existe `hub.user` + membresía activa (OQ-018 A); solo se puede dar de alta con el CLI `provision-users`. Crear la membresía activa antes de que la persona se autentique deja acceso permanente ante un email mal escrito.
+- Question: ¿Cómo se representa una invitación?
+- Options: A) Tabla `hub.invitation` (`@tenant`, RLS) con estado y caducidad; la aceptación en el primer login crea usuario y membresía en una transacción (requiere cambiar `decideSignIn`, código security-critical). B) El admin crea directamente usuario + membresía activa desde la UI (sin paso de aceptación). C) Membresía con estado `invited`.
+- Recommendation: A. Da caducidad, revocación y un sitio donde guardar el `tid` esperado (OQ-023); B repite el riesgo del email mal escrito; C obliga a tocar todos los sitios que hoy filtran por `status='active'`.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-11: opción A (tabla `hub.invitation`, aceptación en el primer login). (bloquea T-0701; spec `0011-user-invitations.md` en DRAFT)
+
+## OQ-022 — T-0701: entrega de la invitación
+- Context: no hay proveedor de correo en el repo. Como el login es Entra y se enlaza por email, la invitación no necesita token: el invitado solo debe iniciar sesión con ese email.
+- Question: ¿Cómo se avisa al invitado?
+- Options: A) Sin correo: la UI muestra la URL de acceso (`/login`) para que el admin la comparta. B) Correo transaccional desde la app (p. ej. Resend): nuevo servicio, posible coste y transferencia de datos personales a un tercero (nDSG). C) A ahora, B en un spec posterior.
+- Recommendation: C (A para el MVP; sin coste ni servicio nuevo).
+- Status: RESOLVED — Aprobado por el propietario 2026-12-11: opción C (sin correo en el MVP: la UI muestra la URL de acceso; correo transaccional en un spec posterior, con aprobación de coste y nDSG).
+
+## OQ-023 — T-0701: pre-vinculación del tenant Entra (cierra OQ-020 B)
+- Context: la lista `AUTH_ALLOWED_ENTRA_TENANTS` es por entorno. El admin conoce el directorio de la persona, no su `oid` hasta que inicia sesión.
+- Question: ¿La invitación puede fijar el `tid` esperado?
+- Options: A) Campo opcional `expected_entra_tid`; si existe, debe coincidir. B) Obligatorio. C) No guardar `tid`.
+- Recommendation: A (obligatorio solo si el CTO lo decide para producción). `oid` no se pre-vincula: se desconoce antes del primer login; la clave de identidad sigue siendo `sub`.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-11: opción A (`expected_entra_tid` opcional; `oid` no se pre-vincula; clave de identidad sigue siendo `sub`). Cierra OQ-020 B.
+
+## OQ-024 — T-0701: reglas de privilegio al invitar y gestionar
+- Context: `platform.users.manage` permitiría a un Admin concederse o conceder permisos que no tiene, o degradar al único Owner.
+- Question: ¿Qué límites se aplican?
+- Options: A) Solo se puede asignar un rol cuyos permisos sean un subconjunto de los propios; solo un Owner invita/gestiona Owners; el último Owner activo no puede degradarse, suspenderse ni retirarse. B) Sin límites (cualquiera con `platform.users.manage`). C) Solo Owners gestionan usuarios.
+- Recommendation: A.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-11: opción A (solo roles con permisos ⊆ propios; solo un Owner gestiona Owners; el último Owner activo no se toca).
+
+## OQ-025 — T-0701: reparto del alcance
+- Context: T-0701 dice "Users & Roles & Permissions admin UI (RBAC editor)", que mezcla invitar/gestionar miembros y editar roles y permisos.
+- Question: ¿Se divide?
+- Options: A) T-0701a invitaciones y gestión de miembros (spec 0011) y T-0701b editor de roles en un spec propio. B) Todo en una sola spec. 
+- Recommendation: A. El editor de roles tiene su propio riesgo (modificar permisos de roles en uso) y no bloquea el alta de usuarios.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-11: opción A (T-0701a invitaciones y miembros, spec 0011; T-0701b editor de roles en spec propio).
+
+---
+
+## OQ-026 — T-0701: caducidad y límites por defecto de las invitaciones
+- Context: la spec 0011 exige caducidad (FR-INV-01) y límites (NFR-INV-02) pero no fija los valores. El repositorio usa como valores de implementación, parametrizables por llamada: caducidad 14 días (`DEFAULT_INVITATION_TTL_DAYS`), máximo 100 invitaciones pendientes por tenant y máximo 10 invitaciones creadas por minuto y tenant (`DEFAULT_MAX_INVITATIONS_PER_MINUTE`, cuenta cualquier estado).
+- Question: ¿Qué valores se aprueban?
+- Options: A) 14 días. B) 7 días. C) Configurable por tenant (requiere T-0702).
+- Recommendation: A para el plazo en el MVP (C cuando existan los ajustes de organización); 100 pendientes y 10 por minuto como límites.
+- Status: OPEN (el valor provisional no bloquea; confirmar o ajustar antes del cutover)
+- Nota 2026-12-12: la opción C (configurable por tenant) se aborda en T-0702a (spec `0015`, FR-ORG-03); los valores por defecto (14 días, 100 pendientes, 10/min) siguen provisionales hasta confirmarlos.
+
+---
+
+## OQ-027 — T-0701b: alcance del editor de roles
+- Context: hoy los roles son solo lectura; spec `0012-role-editor.md` (DRAFT).
+- Question: ¿Qué operaciones se permiten sobre `hub.role`?
+- Options: A) Crear, editar nombre y permisos, y borrar. B) Solo editar roles existentes (sin crear ni borrar). C) A + clonar un rol preset.
+- Recommendation: A. B no cubre tenants nuevos con roles propios; C se puede añadir luego sin cambiar el modelo.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-11: opción A (crear, editar y borrar). Spec `0012-role-editor.md` APPROVED.
+
+## OQ-028 — T-0701b: borrar un rol en uso
+- Context: `membership.role_id` e `invitation.role_id` son `ON DELETE SET NULL`: borrar un rol en uso dejaría a sus miembros sin ningún permiso en silencio.
+- Question: ¿Qué hacer al borrar un rol con miembros o invitaciones pendientes?
+- Options: A) Bloquear (`role_in_use`) hasta que el administrador reasigne a los miembros y revoque las invitaciones. B) Pedir un rol de destino y reasignar en la misma transacción. C) Permitirlo (miembros sin rol).
+- Recommendation: A (simple y seguro; B se puede añadir después con una UI de reasignación). C descartada: cierra el acceso de personas sin aviso.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-11: opción A (borrar bloqueado (`role_in_use`)). Spec `0012-role-editor.md` APPROVED.
+
+## OQ-029 — T-0701b: rol Owner protegido y anti-escalada
+- Context: un editor de roles puede dar permisos a terceros o quitárselos a sí mismo; T-0701a ya aplica «sin escalada» y «último Owner» al asignar roles.
+- Question: ¿Qué reglas se aplican al editar roles?
+- Options: A) El rol Owner (con `*`) es inmutable e indeleble; solo se pueden conceder permisos que el actor posee y solo se editan roles cuyos permisos el actor posee; nadie puede quitarse `platform.users.manage` de un rol propio. B) Igual que A pero el Owner puede editar el rol Owner (excepto quedarse sin él). C) Sin restricción más allá de `platform.users.manage`.
+- Recommendation: A. Garantiza que el tenant siempre tiene gestores y no abre escaladas. C descartada (un Admin podría concederse cualquier permiso editando su rol).
+- Status: RESOLVED — Aprobado por el propietario 2026-12-11: opción A (Owner inmutable, sin escalada, sin auto-bloqueo). Spec `0012-role-editor.md` APPROVED.
+
+## OQ-030 — T-0701b: qué permisos son asignables
+- Context: `config/rbac.json` define el catálogo; `hasPermission` entiende `*` y `dominio.*`.
+- Question: ¿Se pueden asignar claves fuera del catálogo?
+- Options: A) Solo claves del catálogo y comodines `dominio.*` de dominios del catálogo; nunca `*`. B) Texto libre (compatibilidad con módulos futuros). C) Solo claves exactas del catálogo, sin comodines.
+- Recommendation: A. Evita errores tipográficos que serían permisos muertos y mantiene los presets (`platform.*`) válidos; los módulos nuevos añaden sus claves al catálogo.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-11: opción A (solo catálogo y comodines `dominio.*`, nunca `*`). Spec `0012-role-editor.md` APPROVED.
+
+## OQ-031 — T-0701b: edición concurrente de un rol (opcional)
+- Context: dos administradores pueden editar el mismo rol a la vez; el último guardado gana sin avisar.
+- Question: ¿Se exige control optimista (`updated_at` como versión)?
+- Options: A) No en el MVP (última escritura gana, ambas auditadas). B) Sí: el cliente envía `updatedAt`; si cambió, `CONFLICT` `stale_role`.
+- Recommendation: B si el coste es bajo (una comparación en la misma transacción con bloqueo de fila); A si se prefiere simplicidad. No bloquea el resto.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-11: opción B (control optimista `stale_role` con versión de microsegundos). Spec `0012-role-editor.md` APPROVED.
+
+## OQ-032 — T-0802a: contraste del color de acento de IA (`ai` #7C5CFF)
+- Context: texto blanco sobre `bg-ai` da 4.34:1 (mínimo 4.5:1, WCAG 1.4.3). Afecta a 5 botones de agentes. El color está en `design/tokens.json`.
+- Question: ¿Cómo se corrige?
+- Options: A) Oscurecer el token `ai` a un valor que cumpla (p. ej. #6544F0: 5.77:1 con blanco), solo para fondos con texto. B) Mantener el token y usar un `ai-strong` solo en botones. C) Cambiar el texto del botón a oscuro (peor estética).
+- Recommendation: B (no altera el color de marca ni los usos decorativos; un token nuevo explícito, sin ramas ad hoc). Valor exacto a confirmar con diseño.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-12: opción B (token `ai-strong` solo para botones con texto; valor exacto a validar con la medición de contraste, ≥ 4.5:1). Spec `0013` APPROVED.
+
+## OQ-033 — `/documents` responde 500 en modo demo
+- Context: **Verified** en el log de Next al auditar: «No QueryClient set, use QueryClientProvider to set one» en `app/[tenantSlug]/documents/page`. Es un defecto funcional (la página usa tRPC en cliente sin `TrpcProvider`, el mismo fallo que ya corregí en `admin/users`). **Unknown** si afecta también a producción: no lo he comprobado y no he tocado producción.
+- Question: ¿Se corrige dentro de T-0802a o como tarea aparte?
+- Options: A) Aparte (bug fix con su propio test; mantiene T-0802a solo de accesibilidad). B) Dentro de T-0802a como tarea 6.
+- Recommendation: A, con prioridad alta: es un fallo de la página, no un detalle visual.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-12: opción A (tarea aparte, con su propio test y prioridad alta; fuera de T-0802a). Pendiente de abrir su spec/plan.
+
+## OQ-034 — T-0606a: permiso `docs.view` en la página `/documents`
+- Context: **Verified** por lectura: la página no comprueba `docs.view`; cualquier miembro del tenant que abra la URL vería la lista y los resúmenes/entidades extraídos (hoy oculto por el 500). El router sí exige el permiso. Regla del proyecto: permisos en backend, no solo en la UI.
+- Question: ¿Se incluye la comprobación de permisos en esta corrección?
+- Options: A) Sí: `docs.view` para ver la página y `docs.manage` para el panel de subida (patrón de `admin/users`). B) No: solo arreglar el 500 y abrir otra tarea para los permisos (deja un fallo de autorización visible al corregir el 500).
+- Recommendation: A. Arreglar el 500 sin A dejaría expuesta la lista a miembros sin `docs.view`.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-12: opción A (`docs.view` para ver la página, `docs.manage` para el panel de subida). Spec `0014` APPROVED.
+
+## OQ-035 — T-0702: alcance de «Company / branding / security settings»
+- Context: **Verified**: ninguna spec define el alcance (solo la frase del backlog y de M7). La página actual es de solo lectura. No hay columnas ni tablas para marca ni seguridad. Qué significa «branding» y «seguridad» para el producto es **Unknown**.
+- Question: ¿Qué se construye primero?
+- Options: A) T-0702a: perfil de empresa (nombre) + política de invitaciones (caducidad y máximo de pendientes; cierra OQ-026 C); branding y seguridad quedan para tareas posteriores con su propia spec. B) A + branding (logo y color de acento): requiere almacenamiento y theming sobre tokens. C) A + seguridad (sesiones, MFA, dominios Entra): en gran parte es configuración de Entra/despliegue, no de la app. D) Todo junto.
+- Recommendation: A: es lo único con base real hoy (nombre editable; OQ-026 C ya lo pedía), no depende de almacenamiento ni de Entra, y deja decidir marca/seguridad con requisitos concretos.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-12: opción A (T-0702a: nombre de la empresa + política de invitaciones; branding y seguridad en tareas posteriores con su propia spec). Spec `0015` APPROVED.
+
+## OQ-036 — T-0702: dónde se guardan los ajustes
+- Context: `hub.organization` es una tabla de plataforma sin RLS por tenant; añadir columnas ahí mezcla identidad del tenant con ajustes editables por el propio tenant.
+- Question: ¿Columnas nuevas en `organization` o tabla nueva?
+- Options: A) Tabla nueva `hub.org_setting` `@tenant` (una fila por tenant, `UNIQUE(tenant_id)`, RLS ENABLE + FORCE, versión por `updated_at`); el nombre sigue en `organization.name`. B) Columnas en `organization` (menos tablas, pero sin RLS por tenant y con más riesgo de que una consulta global toque ajustes). C) JSONB `settings` en `organization` (flexible, pero sin esquema ni validación en BD).
+- Recommendation: A, con valores por defecto aplicados al leer (sin fila hasta el primer guardado).
+- Status: RESOLVED — Aprobado por el propietario 2026-12-12: opción A (tabla nueva `hub.org_setting` `@tenant`, RLS ENABLE + FORCE). Spec `0015` APPROVED.
+
+## OQ-037 — T-0702: quién puede editar
+- Context: la página actual exige `platform.admin`. La política de invitaciones afecta a quién puede entrar, que ya gobierna `platform.users.manage`.
+- Question: ¿Qué permisos se exigen?
+- Options: A) Nombre: `platform.admin`; política de invitaciones: `platform.admin` **y** `platform.users.manage`. B) Todo con `platform.admin`. C) Todo con `platform.users.manage`.
+- Recommendation: A (mínimo privilegio; cada ajuste se protege con el permiso de su dominio).
+- Status: RESOLVED — Aprobado por el propietario 2026-12-12: opción A (nombre: `platform.admin`; política de invitaciones: `platform.admin` y `platform.users.manage`). Spec `0015` APPROVED.
+
+## OQ-038 — T-0702: `slug` y `region`
+- Context: el `slug` es la URL (`/app/<slug>/...`) y la clave con la que se resuelve el tenant; `region` es residencia de datos.
+- Question: ¿Se pueden cambiar desde la UI?
+- Options: A) No: inmutables (cambiarlos requiere un procedimiento operativo). B) `slug` editable con redirección (riesgo de enlaces rotos y de colisiones). C) Ambos editables (no recomendado: `region` implica mover datos).
+- Recommendation: A.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-12: opción A (`slug` y `region` inmutables desde la UI). Spec `0015` APPROVED.
+

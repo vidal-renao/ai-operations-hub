@@ -62,7 +62,7 @@ export default async function ContactListPage({ params, searchParams }: Props): 
         <p className="text-hub-slate-600 py-16 text-center">{filtered ? t('contacts.empty_filtered') : t('contacts.empty')}</p>
       ) : (
         <>
-          <div className="rounded-lg border border-hub-slate-200 overflow-x-auto shadow-card">
+          <div className="rounded-lg border border-hub-slate-200 overflow-x-auto shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0}>
             <table className="w-full text-body">
               <caption className="sr-only">{t('contacts.title')} — {t('common.table_caption_hint')}</caption>
               <thead className="bg-hub-slate-100 text-hub-slate-600 text-small uppercase tracking-wide">
@@ -87,7 +87,7 @@ export default async function ContactListPage({ params, searchParams }: Props): 
                         ? <Link href={`/app/${tenantSlug}/crm/accounts/${c.accountId}`} className={LINK}>{accountName.get(c.accountId)}</Link>
                         : <span className="text-hub-slate-600">{t('common.none')}</span>}
                     </td>
-                    <td className="px-4 py-3 text-hub-slate-400 text-small">{c.createdAt.toLocaleDateString(access.locale)}</td>
+                    <td className="px-4 py-3 text-hub-slate-600 text-small">{c.createdAt.toLocaleDateString(access.locale)}</td>
                   </tr>
                 ))}
               </tbody>

@@ -1,6 +1,8 @@
 import { getOrganizationBySlug, withTenant, listTickets, writeCostEntry, getDailyTokenUsage } from '@hub/db';
 import { stream as aiStream } from '@hub/ai';
 import type { AiMessage } from '@hub/ai';
+import { hasPermission } from '@hub/core';
+import { getSession } from '@/lib/auth';
 
 const DAILY_TOKEN_LIMIT = 100_000;
 
@@ -18,6 +20,14 @@ export async function POST(req: Request): Promise<Response> {
   const { tenantSlug, message, history = [] } = body;
   if (!tenantSlug || !message) {
     return new Response('tenantSlug and message are required', { status: 400 });
+  }
+
+  // AUTH_MODE=entra: the caller must hold a membership in THIS tenant with ai.copilot.use
+  // (T-1053 task 6). In demo mode the session is the demo owner, so this is a no-op.
+  const session = await getSession({ tenantSlug, request: req });
+  if (!session.authenticated) return new Response('Unauthorized', { status: 401 });
+  if (!session.member || !hasPermission(session.permissions, 'ai.copilot.use')) {
+    return new Response('Forbidden', { status: 403 });
   }
 
   const org = await getOrganizationBySlug(tenantSlug);

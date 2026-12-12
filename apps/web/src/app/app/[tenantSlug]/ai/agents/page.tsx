@@ -33,7 +33,7 @@ export default async function AgentsPage({ params }: Props): Promise<React.React
         </div>
         <Link
           href={`${base}/new`}
-          className="rounded-md bg-ai px-4 py-2 text-white text-body font-semibold hover:opacity-90"
+          className="rounded-md bg-ai-strong px-4 py-2 text-white text-body font-semibold hover:opacity-90"
         >
           {t('new')}
         </Link>
@@ -58,7 +58,7 @@ export default async function AgentsPage({ params }: Props): Promise<React.React
                   </span>
                 </div>
                 {a.specialty && <p className="text-small text-hub-slate-600 mt-1 truncate">{a.specialty}</p>}
-                <p className="text-small text-hub-slate-400 mt-2 font-mono truncate">{a.model}</p>
+                <p className="text-small text-hub-slate-600 mt-2 font-mono truncate">{a.model}</p>
               </Link>
             </li>
           ))}

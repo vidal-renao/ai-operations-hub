@@ -66,7 +66,7 @@ export default async function DealListPage({ params, searchParams }: Props): Pro
         <p className="text-hub-slate-600 py-16 text-center">{filtered ? t('deals.empty_filtered') : t('deals.empty')}</p>
       ) : (
         <>
-          <div className="rounded-lg border border-hub-slate-200 overflow-x-auto shadow-card">
+          <div className="rounded-lg border border-hub-slate-200 overflow-x-auto shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" tabIndex={0}>
             <table className="w-full text-body">
               <caption className="sr-only">{t('deals.title')} — {t('common.table_caption_hint')}</caption>
               <thead className="bg-hub-slate-100 text-hub-slate-600 text-small uppercase tracking-wide">
@@ -93,7 +93,7 @@ export default async function DealListPage({ params, searchParams }: Props): Pro
                     <td className="px-4 py-3"><StageBadge stage={d.stage} messages={messages} /></td>
                     <td className="px-4 py-3 whitespace-nowrap">{formatMoney(d.amount, d.currency, locale)}</td>
                     <td className="px-4 py-3 text-hub-slate-600">{d.expectedCloseDate ? formatDate(d.expectedCloseDate, locale) : t('common.none')}</td>
-                    <td className="px-4 py-3 text-hub-slate-400 text-small">{d.createdAt.toLocaleDateString(locale)}</td>
+                    <td className="px-4 py-3 text-hub-slate-600 text-small">{d.createdAt.toLocaleDateString(locale)}</td>
                   </tr>
                 ))}
               </tbody>

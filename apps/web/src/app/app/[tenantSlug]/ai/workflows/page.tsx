@@ -30,7 +30,7 @@ export default async function WorkflowsPage({ params }: Props) {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-subhead font-semibold text-ink">{t('title')}</h1>
-          <p className="text-small text-hub-slate-400">{t('subtitle').replace('{tenant}', org.name)}</p>
+          <p className="text-small text-hub-slate-600">{t('subtitle').replace('{tenant}', org.name)}</p>
         </div>
         <TrpcProvider>
           <InstallReferenceButton tenantSlug={tenantSlug} label={t('install_reference')} />
@@ -38,7 +38,7 @@ export default async function WorkflowsPage({ params }: Props) {
       </div>
 
       {workflows.length === 0 ? (
-        <p className="text-small text-hub-slate-400 py-12 text-center border border-dashed border-hub-slate-200 rounded-lg">
+        <p className="text-small text-hub-slate-600 py-12 text-center border border-dashed border-hub-slate-200 rounded-lg">
           {t('empty')}
         </p>
       ) : (
@@ -52,7 +52,7 @@ export default async function WorkflowsPage({ params }: Props) {
                 <div>
                   <span className="font-medium text-ink">{wf.name}</span>
                   {wf.description && (
-                    <p className="text-small text-hub-slate-400">{wf.description}</p>
+                    <p className="text-small text-hub-slate-600">{wf.description}</p>
                   )}
                 </div>
                 <div className="flex items-center gap-3">
