@@ -294,3 +294,31 @@
 - Recommendation: A. Arreglar el 500 sin A dejaría expuesta la lista a miembros sin `docs.view`.
 - Status: RESOLVED — Aprobado por el propietario 2026-12-12: opción A (`docs.view` para ver la página, `docs.manage` para el panel de subida). Spec `0014` APPROVED.
 
+## OQ-035 — T-0702: alcance de «Company / branding / security settings»
+- Context: **Verified**: ninguna spec define el alcance (solo la frase del backlog y de M7). La página actual es de solo lectura. No hay columnas ni tablas para marca ni seguridad. Qué significa «branding» y «seguridad» para el producto es **Unknown**.
+- Question: ¿Qué se construye primero?
+- Options: A) T-0702a: perfil de empresa (nombre) + política de invitaciones (caducidad y máximo de pendientes; cierra OQ-026 C); branding y seguridad quedan para tareas posteriores con su propia spec. B) A + branding (logo y color de acento): requiere almacenamiento y theming sobre tokens. C) A + seguridad (sesiones, MFA, dominios Entra): en gran parte es configuración de Entra/despliegue, no de la app. D) Todo junto.
+- Recommendation: A: es lo único con base real hoy (nombre editable; OQ-026 C ya lo pedía), no depende de almacenamiento ni de Entra, y deja decidir marca/seguridad con requisitos concretos.
+- Status: OPEN — pendiente del propietario.
+
+## OQ-036 — T-0702: dónde se guardan los ajustes
+- Context: `hub.organization` es una tabla de plataforma sin RLS por tenant; añadir columnas ahí mezcla identidad del tenant con ajustes editables por el propio tenant.
+- Question: ¿Columnas nuevas en `organization` o tabla nueva?
+- Options: A) Tabla nueva `hub.org_setting` `@tenant` (una fila por tenant, `UNIQUE(tenant_id)`, RLS ENABLE + FORCE, versión por `updated_at`); el nombre sigue en `organization.name`. B) Columnas en `organization` (menos tablas, pero sin RLS por tenant y con más riesgo de que una consulta global toque ajustes). C) JSONB `settings` en `organization` (flexible, pero sin esquema ni validación en BD).
+- Recommendation: A, con valores por defecto aplicados al leer (sin fila hasta el primer guardado).
+- Status: OPEN — pendiente del propietario.
+
+## OQ-037 — T-0702: quién puede editar
+- Context: la página actual exige `platform.admin`. La política de invitaciones afecta a quién puede entrar, que ya gobierna `platform.users.manage`.
+- Question: ¿Qué permisos se exigen?
+- Options: A) Nombre: `platform.admin`; política de invitaciones: `platform.admin` **y** `platform.users.manage`. B) Todo con `platform.admin`. C) Todo con `platform.users.manage`.
+- Recommendation: A (mínimo privilegio; cada ajuste se protege con el permiso de su dominio).
+- Status: OPEN — pendiente del propietario.
+
+## OQ-038 — T-0702: `slug` y `region`
+- Context: el `slug` es la URL (`/app/<slug>/...`) y la clave con la que se resuelve el tenant; `region` es residencia de datos.
+- Question: ¿Se pueden cambiar desde la UI?
+- Options: A) No: inmutables (cambiarlos requiere un procedimiento operativo). B) `slug` editable con redirección (riesgo de enlaces rotos y de colisiones). C) Ambos editables (no recomendado: `region` implica mover datos).
+- Recommendation: A.
+- Status: OPEN — pendiente del propietario.
+
