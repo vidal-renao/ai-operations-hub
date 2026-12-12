@@ -287,3 +287,10 @@
 - Recommendation: A, con prioridad alta: es un fallo de la página, no un detalle visual.
 - Status: RESOLVED — Aprobado por el propietario 2026-12-12: opción A (tarea aparte, con su propio test y prioridad alta; fuera de T-0802a). Pendiente de abrir su spec/plan.
 
+## OQ-034 — T-0606a: permiso `docs.view` en la página `/documents`
+- Context: **Verified** por lectura: la página no comprueba `docs.view`; cualquier miembro del tenant que abra la URL vería la lista y los resúmenes/entidades extraídos (hoy oculto por el 500). El router sí exige el permiso. Regla del proyecto: permisos en backend, no solo en la UI.
+- Question: ¿Se incluye la comprobación de permisos en esta corrección?
+- Options: A) Sí: `docs.view` para ver la página y `docs.manage` para el panel de subida (patrón de `admin/users`). B) No: solo arreglar el 500 y abrir otra tarea para los permisos (deja un fallo de autorización visible al corregir el 500).
+- Recommendation: A. Arreglar el 500 sin A dejaría expuesta la lista a miembros sin `docs.view`.
+- Status: OPEN — pendiente del propietario.
+
