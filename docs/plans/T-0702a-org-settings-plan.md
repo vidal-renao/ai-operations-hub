@@ -1,6 +1,6 @@
 # Plan técnico — T-0702a: nombre de la empresa y política de invitaciones
 
-**Estado:** PROPUESTO — pendiente de aprobación del propietario. Spec: `specs/0015-org-settings.md` (APPROVED; OQ-035..038 A).
+**Estado:** APROBADO (propietario, 2026-12-12) · tareas 1–8 hechas y verificadas en local (ver `docs/qa/T-0702a-settings.md`). Spec: `specs/0015-org-settings.md` (APPROVED; OQ-035..038 A).
 **Etiquetas:** Verified = comprobado hoy en el repo · Proposed · Pending · Unknown.
 
 ## 1. Estado de partida (Verified, repo)

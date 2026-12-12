@@ -9,6 +9,8 @@ import { invitation, type Invitation } from '../schema/invitation.js';
 import { membership } from '../schema/membership.js';
 import { role } from '../schema/role.js';
 import { user } from '../schema/user.js';
+import { DEFAULT_INVITATION_MAX_PENDING as DEFAULT_PENDING, DEFAULT_INVITATION_TTL_DAYS as DEFAULT_TTL } from '../settings/plan.js';
+import { getInvitationPolicy } from './org-settings.js';
 
 /**
  * Invitation and member-management repositories (spec 0011, T-0701 task 3).
@@ -18,8 +20,9 @@ import { user } from '../schema/user.js';
  */
 
 /** Default invitation lifetime. Implementation default NOT fixed by the spec — see OQ-026. */
-export const DEFAULT_INVITATION_TTL_DAYS = 14;
-export const DEFAULT_MAX_PENDING_INVITATIONS = 100;
+// Defaults live in settings/plan.ts (single source, spec 0015); names kept for existing callers.
+export const DEFAULT_INVITATION_TTL_DAYS = DEFAULT_TTL;
+export const DEFAULT_MAX_PENDING_INVITATIONS = DEFAULT_PENDING;
 /** Implementation default, not fixed by the spec — see OQ-026. */
 export const DEFAULT_MAX_INVITATIONS_PER_MINUTE = 10;
 
@@ -66,7 +69,9 @@ export async function createInvitation(
   db: HubDb, tenantId: string, actor: InvitationActor, input: InviteInput, opts: CreateInvitationOptions = {},
 ): Promise<Invitation> {
   const now = opts.now ?? new Date();
-  const ttlDays = opts.ttlDays ?? DEFAULT_INVITATION_TTL_DAYS;
+  // Tenant policy (spec 0015); an explicit option still wins (tests, scripts). No saved row = the previous defaults.
+  const policy = await getInvitationPolicy(db, tenantId);
+  const ttlDays = opts.ttlDays ?? policy.ttlDays;
 
   // Lazy expiry: an elapsed pending invitation for this email no longer blocks a new one.
   await db.update(invitation).set({ status: 'expired', updatedAt: now })
@@ -91,7 +96,7 @@ export async function createInvitation(
       pendingCount: pending.length,
       createdLastMinute: recent?.n ?? 0,
     },
-    maxPending: opts.maxPending ?? DEFAULT_MAX_PENDING_INVITATIONS,
+    maxPending: opts.maxPending ?? policy.maxPending,
     maxPerMinute: opts.maxPerMinute ?? DEFAULT_MAX_INVITATIONS_PER_MINUTE,
   }));
 

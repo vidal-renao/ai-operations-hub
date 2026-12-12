@@ -687,7 +687,38 @@
       "status": "Status",
       "region": "Data region",
       "modules": "Active modules",
-      "forbidden": "You do not have permission to view settings."
+      "forbidden": "You do not have permission to view settings.",
+      "edit": {
+        "profile_title": "Company profile",
+        "name_label": "Company name",
+        "name_hint": "Up to 80 characters.",
+        "save": "Save",
+        "saving": "Saving…",
+        "name_saved": "Company name updated.",
+        "fixed_title": "Fixed values",
+        "fixed_hint": "These values cannot be changed here.",
+        "policy_title": "Invitation policy",
+        "policy_intro": "Applies to new invitations only. Invitations already sent keep their expiry.",
+        "ttl_label": "Invitation validity (days)",
+        "ttl_hint": "Between 1 and 30 days.",
+        "pending_label": "Maximum pending invitations",
+        "pending_hint": "Between 1 and 500. Invitations already pending are not affected.",
+        "policy_saved": "Invitation policy updated.",
+        "policy_readonly": "Changing the invitation policy also requires permission to manage users. Current values:",
+        "policy_current": "Validity {days} days · up to {max} pending",
+        "reload": "Reload"
+      },
+      "errors": {
+        "summary": "Please correct the highlighted fields.",
+        "stale_settings": "Someone else changed these settings. Reload to see the latest values.",
+        "unchanged": "Nothing to save: the values are the same.",
+        "org_not_found": "The organisation was not found.",
+        "invalid_name": "Enter a name of 1 to 80 characters without control characters.",
+        "invalid_ttl": "Enter a whole number between 1 and 30.",
+        "invalid_pending": "Enter a whole number between 1 and 500.",
+        "forbidden": "You do not have permission to do this.",
+        "generic": "Something went wrong. Please try again."
+      }
     },
     "coming_soon": {
       "label": "Coming soon",

@@ -687,7 +687,38 @@
       "status": "Estado",
       "region": "Región de datos",
       "modules": "Módulos activos",
-      "forbidden": "No tienes permiso para ver los ajustes."
+      "forbidden": "No tienes permiso para ver los ajustes.",
+      "edit": {
+        "profile_title": "Perfil de la empresa",
+        "name_label": "Nombre de la empresa",
+        "name_hint": "Hasta 80 caracteres.",
+        "save": "Guardar",
+        "saving": "Guardando…",
+        "name_saved": "Nombre de la empresa actualizado.",
+        "fixed_title": "Valores fijos",
+        "fixed_hint": "Estos valores no se pueden cambiar aquí.",
+        "policy_title": "Política de invitaciones",
+        "policy_intro": "Se aplica solo a las invitaciones nuevas. Las ya enviadas conservan su caducidad.",
+        "ttl_label": "Validez de la invitación (días)",
+        "ttl_hint": "Entre 1 y 30 días.",
+        "pending_label": "Máximo de invitaciones pendientes",
+        "pending_hint": "Entre 1 y 500. Las invitaciones ya pendientes no se ven afectadas.",
+        "policy_saved": "Política de invitaciones actualizada.",
+        "policy_readonly": "Cambiar la política de invitaciones exige además permiso para gestionar usuarios. Valores actuales:",
+        "policy_current": "Validez {days} días · hasta {max} pendientes",
+        "reload": "Recargar"
+      },
+      "errors": {
+        "summary": "Corrige los campos marcados.",
+        "stale_settings": "Otra persona ha cambiado estos ajustes. Recarga para ver los valores actuales.",
+        "unchanged": "No hay nada que guardar: los valores son los mismos.",
+        "org_not_found": "No se ha encontrado la organización.",
+        "invalid_name": "Introduce un nombre de 1 a 80 caracteres sin caracteres de control.",
+        "invalid_ttl": "Introduce un número entero entre 1 y 30.",
+        "invalid_pending": "Introduce un número entero entre 1 y 500.",
+        "forbidden": "No tienes permiso para hacer esto.",
+        "generic": "Algo ha fallado. Inténtalo de nuevo."
+      }
     },
     "coming_soon": {
       "label": "Próximamente",

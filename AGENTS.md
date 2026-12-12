@@ -48,7 +48,7 @@ what exists before you touch it:
 | Marketplace | `/app/[tenant]/marketplace` | ✅ real — activate/deactivate modules |
 | Admin: Audit | `/app/[tenant]/admin/audit` | ✅ real — read-only, tenant-scoped |
 | Admin: Users & Roles | `/app/[tenant]/admin/users` | ✅ real — invite/revoke (no email: shows the `/login` link), change role, suspend/reactivate; role editor: create/edit/delete roles (no escalation, Owner protected, `stale_role`, `role_in_use`; ADR-008, spec 0012). `hub_023` not yet applied to the shared Supabase; ADR-007 |
-| Admin: Settings | `/app/[tenant]/admin/settings` | 🟡 read-only (org profile). Editing = T-0702 |
+| Admin: Settings | `/app/[tenant]/admin/settings` | ✅ real — rename the company and set the invitation policy (validity, max pending; needs `platform.admin` + `platform.users.manage`; `stale_settings`; ADR-009, spec 0015). Identifier/industry/plan/status/region/modules stay read-only. `hub_024` not yet applied to the shared Supabase. Branding/security = future specs |
 | Documents | `/app/[tenant]/documents` | ✅ real — M6b |
 | CRM | `/app/[tenant]/crm/{accounts,contacts,deals}` (+`/new`, `/[id]`) | ✅ real — spec 0010; stage change on deal detail; demo seed + E2E (`apps/web/e2e/crm.spec.ts`) |
 | Knowledge / Finance / Hotel / Legal / HR / ERP / Logistics / Projects / Procurement / Analytics | various | ❌ scaffold via catch-all ComingSoon — nav entries only, no real pages |

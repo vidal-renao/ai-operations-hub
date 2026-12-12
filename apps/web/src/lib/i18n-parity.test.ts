@@ -3,6 +3,7 @@ import en from '../../messages/en.json';
 import es from '../../messages/es.json';
 import { DEAL_STAGES } from './crm/schemas.js';
 import { CRM_ERROR_KEYS } from './crm/form-errors.js';
+import { SETTINGS_ERROR_KEYS } from './settings/form-errors';
 import { MEMBERS_ERROR_KEYS } from './members/form-errors.js';
 
 /** Flattens nested messages into `a.b.c` leaf paths (arrays are treated as leaves). */
@@ -88,6 +89,23 @@ describe('platform.users invitation messages (T-0701 task 6)', () => {
     for (const c of [en, es]) {
       for (const k of MEMBERS_ERROR_KEYS) expect(typeof get(c, `platform.users.errors.${k}`), k).toBe('string');
       for (const s of ['usable', 'expired', 'revoked', 'accepted']) expect(typeof get(c, `platform.users.inv.state_${s}`), s).toBe('string');
+    }
+  });
+});
+
+describe('platform.settings editing messages (T-0702a task 7)', () => {
+  const EDIT = ['profile_title', 'name_label', 'name_hint', 'save', 'saving', 'name_saved', 'fixed_title', 'fixed_hint', 'policy_title', 'policy_intro', 'ttl_label', 'ttl_hint', 'pending_label', 'pending_hint', 'policy_saved', 'policy_readonly', 'policy_current', 'reload'];
+  it('has a message for every settings error key and edit label in both locales', () => {
+    for (const c of [en, es]) {
+      for (const k of SETTINGS_ERROR_KEYS) expect(typeof get(c, `platform.settings.errors.${k}`), k).toBe('string');
+      expect(typeof get(c, 'platform.settings.errors.summary')).toBe('string');
+      for (const k of EDIT) expect(typeof get(c, `platform.settings.edit.${k}`), k).toBe('string');
+    }
+  });
+  it('policy_current substitutes only {days} and {max}', () => {
+    for (const c of [en, es]) {
+      const v = get(c, 'platform.settings.edit.policy_current') as string;
+      expect([...v.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()).toEqual(['days', 'max']);
     }
   });
 });

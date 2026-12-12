@@ -76,3 +76,13 @@ export type {
 } from './queries/invitations.js';
 export { acceptInvitationsForSignIn } from './queries/invitation-accept.js';
 export type { AcceptBlocked, AcceptInvitationsInput, AcceptInvitationsResult } from './queries/invitation-accept.js';
+
+export {
+  DEFAULT_INVITATION_MAX_PENDING, MAX_INVITATION_MAX_PENDING, MAX_INVITATION_TTL_DAYS, MAX_ORG_NAME_LENGTH,
+  MIN_INVITATION_MAX_PENDING, MIN_INVITATION_TTL_DAYS, NO_SETTINGS_VERSION, UpdateInvitationPolicyFieldsSchema,
+  UpdateInvitationPolicyInputSchema, UpdateOrgNameFieldsSchema, UpdateOrgNameInputSchema, planUpdateInvitationPolicy, planUpdateOrgName,
+} from './settings/plan.js';
+export type { InvitationPolicy, SettingsDecision, SettingsDenyCode, UpdateInvitationPolicyInput, UpdateOrgNameInput } from './settings/plan.js';
+export { SettingsDeniedError, getInvitationPolicy, getOrgSettings, updateInvitationPolicy, updateOrgName } from './queries/org-settings.js';
+export type { OrgSettingsView, SettingsActor } from './queries/org-settings.js';
+export { orgSetting } from './schema/org-setting.js';

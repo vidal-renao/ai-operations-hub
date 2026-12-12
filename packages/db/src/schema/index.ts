@@ -13,6 +13,9 @@ export type { Role, NewRole } from './role.js';
 export { invitation } from './invitation.js';
 export type { Invitation, NewInvitation } from './invitation.js';
 
+export { orgSetting } from './org-setting.js';
+export type { OrgSetting, NewOrgSetting } from './org-setting.js';
+
 export { membership } from './membership.js';
 export type { Membership, NewMembership } from './membership.js';
 

@@ -1,6 +1,6 @@
 # 0015 — Ajustes de la organización (T-0702)
 
-**Status:** APPROVED (propietario, 2026-12-12; OQ-035..OQ-038 → A, A, A, A). Alcance: **T-0702a**. Plan: `docs/plans/T-0702a-org-settings-plan.md`.
+**Status:** APPROVED (propietario, 2026-12-12; OQ-035..OQ-038 → A, A, A, A) · **T-0702a implementada y verificada en local** (ADR-009). Alcance: **T-0702a**. Plan: `docs/plans/T-0702a-org-settings-plan.md`.
 **Etiquetas:** Verified = comprobado hoy en el repo · Proposed · Pending · Unknown.
 
 ## 1. Contexto (Verified, repo)

@@ -50,7 +50,7 @@ interface TextFieldProps extends FieldBase {
   type?: 'text' | 'email' | 'url' | 'tel' | 'date';
   maxLength?: number;
   autoComplete?: string;
-  inputMode?: 'text' | 'decimal';
+  inputMode?: 'text' | 'decimal' | 'numeric';
 }
 
 export function TextField({ id, label, required, error, hint, value, onChange, type = 'text', maxLength, autoComplete, inputMode }: TextFieldProps): React.ReactElement {
