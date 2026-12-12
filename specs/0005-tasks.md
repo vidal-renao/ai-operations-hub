@@ -124,7 +124,7 @@
 
 ## M8 — Responsive / a11y / i18n / hardening
 - [ ] T-0801 Tablet slide-over Copilot; mobile bottom-bar + drawer nav.  (NFR-A11Y-01) — _partial: responsive nav (`MobileNav`, Escape to close) [980bda9, bd6ea35]; tablet slide-over Copilot not verified._
-- [ ] T-0802 WCAG 2.2 AA audit + fixes.
+- [ ] T-0802 WCAG 2.2 AA audit + fixes. — _partial: shell + foco de scroll en tablas corregidos [08e57d0]; **T-0802a** (contraste de las pantallas restantes): spec `0013-a11y-remaining-screens.md` DRAFT y plan `docs/plans/T-0802a-a11y-plan.md` PROPUESTO, pendientes de aprobación (OQ-032, OQ-033)._
 - [ ] T-0803 Complete ES/EN localization sweep.  (NFR-I18N-01) — _partial: `platform` namespace (shell, dashboard, users, assets, settings, audit, coming-soon) + CRM, with parity test [980bda9]; full sweep not verified._
 - [ ] T-0804 Load test → NFR-PERF-01 / NFR-SCALE-01; fix hotspots.
 - [ ] T-0805 Observability: OTel traces (tenantId+traceId), per-tenant cost dashboard.
