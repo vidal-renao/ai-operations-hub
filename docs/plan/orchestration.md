@@ -13,7 +13,7 @@ Plan actualizado el 2026-11-29 a partir de la auditoría y de las decisiones del
 | Agente revisor | Revisar seguridad de SQL/RLS y cambios de identidad | Informe de diferencias, pruebas y problemas pendientes antes de integrar. |
 | Propietario | Aportar configuración segura, casos reales y decisiones de producto | Gate 0, alcance de aprobación humana y Gate 1. Corte de autenticación conforme a T-1054. |
 
-Las funciones de esta tabla se activan según la tarea. Los agentes trabajan en archivos distintos del mismo checkout y reportan al coordinador. Las modificaciones de dependencias y lockfile las serializa el coordinador. Cada tarea incluye el requisito FR/NFR original y el identificador EARS correspondiente. La delegación requiere autorización del propietario, concedida para esta fase.
+Desde 2026-12-12, las funciones de esta tabla son roles disponibles, no agentes obligatoriamente activos. Un principal coordina por defecto; máximo dos subagentes reales simultáneos salvo excepción expresamente aprobada y justificada. Aplicar esfuerzo y consumo según AGENTS.md y la guía central fijada. Cada delegación identifica requisito, objetivo, rutas, límites de escritura, QA y evidencia; evitar solapamientos y aislar worktrees cuando corresponda. No simular independencia. Las modificaciones de dependencias y lockfile las serializa el coordinador. Cada tarea incluye el requisito FR/NFR original y el identificador EARS correspondiente. La delegación requiere autorización del propietario, concedida para esta fase.
 
 ## Entornos y cuentas
 
@@ -65,3 +65,6 @@ El propietario aprobó el alcance ampliado para los tres sectores en 0011 y dele
 La primera entrega común implementa contactos y empresas cliente con búsqueda, paginación, alta, consulta, edición y asociación limitada al mismo tenant. La migración014 añade las dos tablas y políticas. Los privilegios del runtime se configuran explícitamente para el rol inspeccionado. Gestionar CRM implica consultar CRM, mientras lectura conserva el alcance de consulta, según la elección técnica delegada por el propietario.
 
 Vitest 4.1.12 y Vite 6.4.5 sustituyen el ejecutor anterior y su configuración workspace. La auditoría de dependencias queda sin avisos críticos y sin Tinypool. Las incidencias altas/moderadas del resto de dependencias siguen en H-07. El parser XLSX requiere conservar formato, fórmulas y CSV al remediarlo.
+
+## Actualización documental 2026-12-12
+La fase INT-01–08 no activa agentes ni servicios. El seed de CI usa DATABASE_SERVICE_URL; destino no verificado, no ejecutar. Los registros anteriores son históricos, no prueba de disponibilidad actual. OQ-003 sigue abierta. La integración técnica (INT-09–15) requiere aprobación separada.
