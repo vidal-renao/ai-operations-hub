@@ -6,6 +6,7 @@ import { agentRouter } from './agent.js';
 import { documentRouter } from './document.js';
 import { crmRouter } from './crm.js';
 import { membersRouter } from './members.js';
+import { rolesRouter } from './roles.js';
 
 export const appRouter = router({
   itsm:     itsmRouter,
@@ -15,6 +16,7 @@ export const appRouter = router({
   document: documentRouter,
   crm:      crmRouter,
   members:  membersRouter,
+  roles:    rolesRouter,
 });
 
 export type AppRouter = typeof appRouter;

@@ -37,9 +37,11 @@ const PermissionsSchema = z.array(z.string().max(100).regex(PERMISSION_SHAPE)).m
 export const CreateRoleInputSchema = z.object({ name: NameSchema, permissions: PermissionsSchema }).strict();
 export type CreateRoleInput = z.output<typeof CreateRoleInputSchema>;
 
-export const UpdateRoleInputSchema = z
+/** The fields of an update, without the "something must change" rule, so a router can extend it with its own keys. */
+export const UpdateRoleFieldsSchema = z
   .object({ name: NameSchema.optional(), permissions: PermissionsSchema.optional(), version: z.string().min(1).max(64) })
-  .strict()
+  .strict();
+export const UpdateRoleInputSchema = UpdateRoleFieldsSchema
   .refine((v) => v.name !== undefined || v.permissions !== undefined, 'nothing to change');
 export type UpdateRoleInput = z.output<typeof UpdateRoleInputSchema>;
 

@@ -57,7 +57,7 @@ export type {
   Actor, RoleRef, DenyCode, Decision, InviteInput, InviteContext, MemberChange, InvitationState,
 } from './invitations/plan.js';
 export {
-  CreateRoleInputSchema, UpdateRoleInputSchema, planCreateRole, planUpdateRole, planDeleteRole, validatePermissions,
+  CreateRoleInputSchema, UpdateRoleFieldsSchema, UpdateRoleInputSchema, planCreateRole, planUpdateRole, planDeleteRole, validatePermissions,
   MAX_ROLE_PERMISSIONS, MAX_ROLE_NAME_LENGTH,
 } from './roles/plan.js';
 export type {

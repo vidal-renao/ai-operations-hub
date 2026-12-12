@@ -1,9 +1,10 @@
 import { TRPCError } from '@trpc/server';
 import {
-  InvitationDeniedError, changeMember, createInvitation, getOrganizationBySlug, listInvitations, revokeInvitation, withTenant,
+  InvitationDeniedError, changeMember, createInvitation, listInvitations, revokeInvitation, withTenant,
 } from '@hub/db';
-import type { InvitationActor, InviteInput as InviteFields, MemberChangeInput } from '@hub/db';
+import type { InviteInput as InviteFields, MemberChangeInput } from '@hub/db';
 import { router, permissionProcedure } from '../trpc.js';
+import { actorOf, resolveTenantId } from './iam-shared.js';
 import {
   ChangeRoleInput, InvitationListOutput, InvitationOutput, InviteInput, ListInvitationsInput,
   MemberActionInput, MemberChangeOutput, RevokeInvitationInput,
@@ -17,18 +18,6 @@ import {
  * maps them to tRPC errors that carry a stable reason and never an email or a tenant slug.
  */
 const MANAGE = 'platform.users.manage';
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-async function resolveTenantId(slug: string): Promise<string> {
-  const org = await getOrganizationBySlug(slug);
-  if (!org) throw new TRPCError({ code: 'NOT_FOUND', message: 'Tenant not found' }); // never echo the slug
-  return org.id;
-}
-
-/** `demo-user` / `anonymous` are not hub.user ids: they become null so no foreign key is violated. */
-function actorOf(ctx: { actorId: string; userPermissions: readonly string[] }): InvitationActor {
-  return { userId: UUID.test(ctx.actorId) ? ctx.actorId : null, permissions: ctx.userPermissions };
-}
 
 async function mapDenied<T>(fn: () => Promise<T>): Promise<T> {
   try {
