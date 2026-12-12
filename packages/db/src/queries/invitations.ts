@@ -41,9 +41,17 @@ function assertAllowed(decision: Decision): void {
   if (!decision.ok) throw new InvitationDeniedError(decision.code, decision.reason);
 }
 
-async function roleInTenant(db: HubDb, tenantId: string, roleId: string): Promise<{ id: string; name: string; permissions: string[] } | null> {
-  const rows = await db.select({ id: role.id, name: role.name, permissions: role.permissions }).from(role)
+/**
+ * `lock: 'share'` is used when the role is about to be ASSIGNED (invitation, role change): it makes
+ * the role editor's delete (FOR UPDATE, spec 0012 FR-ROL-09) wait for this transaction and then see
+ * the new usage, so a role is never deleted under a freshly assigned member or invitation.
+ */
+async function roleInTenant(
+  db: HubDb, tenantId: string, roleId: string, lock?: 'share',
+): Promise<{ id: string; name: string; permissions: string[] } | null> {
+  const query = db.select({ id: role.id, name: role.name, permissions: role.permissions }).from(role)
     .where(and(eq(role.tenantId, tenantId), eq(role.id, roleId)));
+  const rows = await (lock === 'share' ? query.for('share') : query);
   return rows[0] ?? null;
 }
 
@@ -64,7 +72,7 @@ export async function createInvitation(
   await db.update(invitation).set({ status: 'expired', updatedAt: now })
     .where(and(eq(invitation.tenantId, tenantId), eq(invitation.email, input.email), eq(invitation.status, 'pending'), lte(invitation.expiresAt, now)));
 
-  const targetRole = await roleInTenant(db, tenantId, input.roleId);
+  const targetRole = await roleInTenant(db, tenantId, input.roleId, 'share');
   const member = await db.select({ id: membership.id }).from(membership)
     .innerJoin(user, eq(user.id, membership.userId))
     .where(and(eq(membership.tenantId, tenantId), eq(membership.status, 'active'), eq(user.email, input.email)));
@@ -175,7 +183,7 @@ export async function changeMember(
   let plannedChange: MemberChange;
   let newRoleId: string | null = target.m.roleId;
   if (change.type === 'set_role') {
-    const newRole = await roleInTenant(db, tenantId, change.roleId);
+    const newRole = await roleInTenant(db, tenantId, change.roleId, 'share');
     plannedChange = { type: 'set_role', role: newRole && { id: newRole.id, permissions: newRole.permissions } };
     newRoleId = newRole?.id ?? null;
   } else {

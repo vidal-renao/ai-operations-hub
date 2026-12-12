@@ -1,6 +1,6 @@
 # Plan técnico — T-0701b: editor de roles
 
-**Estado:** APROBADO por el propietario (2026-12-11). Tareas 1–2 hechas; 3–9 pendientes.
+**Estado:** APROBADO por el propietario (2026-12-11). Tareas 1–3 hechas; 4–9 pendientes.
 **Spec:** `specs/0012-role-editor.md` (APPROVED; OQ-027..OQ-031 resueltas: A, A, A, A, B) · **ADR previsto:** ADR-008 (tarea 9).
 **Etiquetas:** Verified = comprobado hoy en el repo · Proposed · Pending · Unknown.
 
@@ -18,7 +18,7 @@
 |---|---|---|
 | 1 | **Planificador puro + Zod** (`roles/plan.ts`): validación de nombre y permisos contra el catálogo (comodines de dominio, sin `*`, sin duplicados, ≤ 100), `planCreateRole`, `planUpdateRole`, `planDeleteRole` con FR-ROL-03/04/05/06/07/10. Tests unitarios primero + mutaciones | Sin E/S; reutiliza `permissionsCover` |
 | 2 | **Repositorio** `queries/roles.ts`: `listRolesWithUsage` (miembros activos/suspendidos e invitaciones pendientes), `createRole`, `updateRole` (bloqueo `FOR UPDATE` del rol, comparación de `version` como `updated_at::text`, diff en el audit), `deleteRole`; audit `iam.role.create|update|delete` en la misma transacción, sin datos personales. Integración con BD real | Filtro `tenant_id` explícito; `version` con microsegundos |
-| 3 | **Bloqueo del rol al asignarlo** en `createInvitation`, `changeMember` (set_role) y `acceptInvitationsForSignIn` (`FOR SHARE` sobre el rol) para que borrar/editar no corra con asignar (FR-ROL-09). Test de carrera determinista que falla sin el bloqueo | **Toca la ruta de login (security-critical): revisión del CTO**; regresión de los tests de T-0701a |
+| 3 | **Bloqueo del rol al asignarlo** en `createInvitation` y `changeMember` (set_role) (`FOR SHARE` sobre el rol; **hecho**). `acceptInvitationsForSignIn` **no se toca**: ya bloquea la fila de la invitación con `FOR UPDATE` y el borrado de un rol hace `SET NULL` sobre esa misma fila, así que se serializan sin cambios (ver MEMORY.md) para que borrar/editar no corra con asignar (FR-ROL-09). Test de carrera determinista que falla sin el bloqueo | **Toca la ruta de login (security-critical): revisión del CTO**; regresión de los tests de T-0701a |
 | 4 | **Test cross-tenant de `role`** (leer, editar y borrar un rol de otro tenant con id conocido falla) | Falla sin el filtro de tenant |
 | 5 | **Router tRPC `roles`** (`list`, `create`, `update`, `delete`), `permissionProcedure('platform.users.manage')`, Zod estricto en entrada y salida (sin `tenantId`), `InvitationDeniedError` → `TRPCError` con razón estable; pruebas con sesiones reales (`AUTH_MODE=entra`) | Razones nuevas: `owner_role_protected`, `permission_exceeds_actor`, `unknown_permission`, `role_in_use`, `self_lockout`, `stale_role`, `name_taken` |
 | 6 | **UI lista, crear y editar** (selector agrupado de permisos del catálogo con etiquetas ES/EN, nº de miembros afectados, confirmación al quitar permisos de un rol en uso, manejo de `stale_role`) | Accesible: fieldset/legend por dominio, `role=alert`, teclado |
