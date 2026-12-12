@@ -22,6 +22,8 @@ interface Props {
   tenantSlug: string;
   messages:   Record<string, unknown>;
   doc:        DocumentRowData;
+  /** Holds docs.manage: shows «reprocess». The router enforces it again. */
+  canManage:  boolean;
 }
 
 const STATUS_STYLES: Record<string, string> = {
@@ -53,7 +55,7 @@ function extractedView(extracted: unknown): ExtractedView {
   };
 }
 
-export function DocumentRow({ tenantSlug, messages, doc }: Props): React.ReactElement {
+export function DocumentRow({ tenantSlug, messages, doc, canManage }: Props): React.ReactElement {
   const t = (k: string): string => msg(messages, k);
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -93,7 +95,7 @@ export function DocumentRow({ tenantSlug, messages, doc }: Props): React.ReactEl
         >
           {t('download')}
         </button>
-        {doc.status === 'failed' && (
+        {canManage && doc.status === 'failed' && (
           <button
             type="button"
             onClick={() => reprocessM.mutate({ tenantSlug, id: doc.id })}

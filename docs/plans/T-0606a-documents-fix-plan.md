@@ -1,6 +1,6 @@
 # Plan técnico — T-0606a: corregir `/documents`
 
-**Estado:** APROBADO por el propietario (2026-12-12; OQ-034 A). Tareas 1–5 pendientes. Spec: `specs/0014-documents-page-fix.md`.
+**Estado:** APROBADO por el propietario (2026-12-12; OQ-034 A). Tareas 1–5 hechas (implementado y verificado en local; evidencia en `docs/qa/T-0606a-documents.md`). Spec: `specs/0014-documents-page-fix.md`.
 **Etiquetas:** Verified · Proposed · Pending · Unknown.
 
 ## 1. Estado de partida (Verified)

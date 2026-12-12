@@ -715,6 +715,9 @@
       "aria": "Cuenta",
       "switch_org": "Cambiar de organización",
       "sign_out": "Cerrar sesión"
+    },
+    "documents": {
+      "forbidden": "No tienes permiso para ver los documentos."
     }
   },
   "auth": {

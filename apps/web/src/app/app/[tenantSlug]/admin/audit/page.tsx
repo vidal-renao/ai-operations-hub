@@ -81,7 +81,7 @@ export default async function AuditLogPage({ params, searchParams }: Props): Pro
                 <span aria-hidden="true">← </span>{t('audit.newer')}
               </Link>
             ) : (
-              <span className="text-hub-slate-300"><span aria-hidden="true">← </span>{t('audit.newer')}</span>
+              <span className="text-hub-slate-600"><span aria-hidden="true">← </span>{t('audit.newer')}</span>
             )}
             <span className="text-hub-slate-600">{t('audit.page', { page: page + 1 })}</span>
             {hasNext ? (
@@ -89,7 +89,7 @@ export default async function AuditLogPage({ params, searchParams }: Props): Pro
                 {t('audit.older')}<span aria-hidden="true"> →</span>
               </Link>
             ) : (
-              <span className="text-hub-slate-300">{t('audit.older')}<span aria-hidden="true"> →</span></span>
+              <span className="text-hub-slate-600">{t('audit.older')}<span aria-hidden="true"> →</span></span>
             )}
           </nav>
         </>

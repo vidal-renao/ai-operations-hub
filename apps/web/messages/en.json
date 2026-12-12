@@ -715,6 +715,9 @@
       "aria": "Account",
       "switch_org": "Switch organisation",
       "sign_out": "Sign out"
+    },
+    "documents": {
+      "forbidden": "You do not have permission to view documents."
     }
   },
   "auth": {

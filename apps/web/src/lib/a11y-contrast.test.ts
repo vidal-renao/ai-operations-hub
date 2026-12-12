@@ -17,6 +17,7 @@ const BANNED: { name: string; re: RegExp; use: string; allowed: Record<string, s
       'components/sidebar/account-menu.tsx': 'dark sidebar surface (ink)',
     },
   },
+  { name: 'text-hub-slate-300 (1.3:1 on light backgrounds, even for inactive controls)', re: /text-hub-slate-300/, use: 'text-hub-slate-600', allowed: {} },
   { name: 'text-success (2.1:1 on its own tint)', re: /(?<![\w-])text-success(?![\w-])/, use: 'text-green-800', allowed: {} },
   { name: 'text-red-600 (4.4:1 on #F4F5F7)', re: /text-red-600/, use: 'text-red-700', allowed: {} },
   { name: 'bg-ai with white text (4.34:1)', re: /(?<![\w-])bg-ai(?![\w/-])/, use: 'bg-ai-strong', allowed: {} },
