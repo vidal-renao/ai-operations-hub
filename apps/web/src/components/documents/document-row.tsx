@@ -83,9 +83,9 @@ export function DocumentRow({ tenantSlug, messages, doc }: Props): React.ReactEl
           {t(`status.${doc.status}`)}
         </span>
         {doc.docType && (
-          <span className="text-small text-hub-slate-400 font-mono">{doc.docType}</span>
+          <span className="text-small text-hub-slate-600 font-mono">{doc.docType}</span>
         )}
-        <span className="text-small text-hub-slate-400 ml-auto">{formatSize(doc.sizeBytes)}</span>
+        <span className="text-small text-hub-slate-600 ml-auto">{formatSize(doc.sizeBytes)}</span>
         <button
           type="button"
           onClick={() => downloadM.mutate({ tenantSlug, id: doc.id })}
@@ -113,13 +113,13 @@ export function DocumentRow({ tenantSlug, messages, doc }: Props): React.ReactEl
         <dl className="mt-3 border-t border-hub-slate-100 pt-3 grid gap-2 text-body">
           {view.summary && (
             <div>
-              <dt className="text-small text-hub-slate-400">{t('fields.summary')}</dt>
+              <dt className="text-small text-hub-slate-600">{t('fields.summary')}</dt>
               <dd className="text-hub-slate-600">{view.summary}</dd>
             </div>
           )}
           {view.entities && view.entities.length > 0 && (
             <div>
-              <dt className="text-small text-hub-slate-400">{t('fields.entities')}</dt>
+              <dt className="text-small text-hub-slate-600">{t('fields.entities')}</dt>
               <dd className="flex flex-wrap gap-1 mt-1">
                 {view.entities.map((e) => (
                   <span key={e} className="px-2 py-0.5 rounded-full bg-hub-slate-100 text-hub-slate-600 text-small">{e}</span>
@@ -129,7 +129,7 @@ export function DocumentRow({ tenantSlug, messages, doc }: Props): React.ReactEl
           )}
           {view.chunks !== undefined && (
             <div>
-              <dt className="text-small text-hub-slate-400">{t('fields.chunks')}</dt>
+              <dt className="text-small text-hub-slate-600">{t('fields.chunks')}</dt>
               <dd className="text-hub-slate-600">{view.chunks}</dd>
             </div>
           )}

@@ -11,15 +11,15 @@ interface Props {
 const STATUS_COLORS: Record<string, string> = {
   open:        'bg-primary-bg text-primary',
   in_progress: 'bg-warning-bg text-warning',
-  resolved:    'bg-success/10 text-success',
+  resolved:    'bg-success/10 text-green-800',
   closed:      'bg-hub-slate-100 text-hub-slate-600',
 };
 
 const PRIORITY_COLORS: Record<string, string> = {
-  critical: 'text-red-600 font-semibold',
+  critical: 'text-red-700 font-semibold',
   high:     'text-warning font-semibold',
   medium:   'text-hub-slate-600',
-  low:      'text-hub-slate-400',
+  low:      'text-hub-slate-600',
 };
 
 export default async function TicketListPage({ params, searchParams }: Props) {
@@ -125,7 +125,7 @@ export default async function TicketListPage({ params, searchParams }: Props) {
             <tbody className="divide-y divide-hub-slate-200">
               {tickets.map(ticket => (
                 <tr key={ticket.id} className="hover:bg-hub-slate-100/50 transition-colors">
-                  <td className="px-4 py-3 text-hub-slate-400 font-mono text-small">
+                  <td className="px-4 py-3 text-hub-slate-600 font-mono text-small">
                     {ticket.ticketNumber}
                   </td>
                   <td className="px-4 py-3">
@@ -144,7 +144,7 @@ export default async function TicketListPage({ params, searchParams }: Props) {
                   <td className={`px-4 py-3 text-small ${PRIORITY_COLORS[ticket.priority] ?? ''}`}>
                     {t(`priority.${ticket.priority}`)}
                   </td>
-                  <td className="px-4 py-3 text-hub-slate-400 text-small">
+                  <td className="px-4 py-3 text-hub-slate-600 text-small">
                     {ticket.createdAt.toLocaleDateString()}
                   </td>
                 </tr>

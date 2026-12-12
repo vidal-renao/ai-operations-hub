@@ -14,7 +14,7 @@ interface Props {
 const STATUS_COLORS: Record<string, string> = {
   open:        'bg-primary-bg text-primary',
   in_progress: 'bg-warning-bg text-warning',
-  resolved:    'bg-success/10 text-success',
+  resolved:    'bg-success/10 text-green-800',
   closed:      'bg-hub-slate-100 text-hub-slate-600',
 };
 
@@ -47,7 +47,7 @@ export default async function TicketDetailPage({ params }: Props) {
         {/* Ticket header */}
         <div className="flex items-start justify-between gap-4 mb-6">
           <div>
-            <p className="text-small text-hub-slate-400 font-mono mb-1">{ticket.ticketNumber}</p>
+            <p className="text-small text-hub-slate-600 font-mono mb-1">{ticket.ticketNumber}</p>
             <h1 className="text-h2 font-bold text-ink">{ticket.title}</h1>
           </div>
           <span className={`shrink-0 px-3 py-1 rounded-pill text-small font-medium ${STATUS_COLORS[ticket.status] ?? ''}`}>

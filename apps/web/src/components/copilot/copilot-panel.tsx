@@ -141,7 +141,7 @@ export function CopilotPanel({
       {/* Grounded indicator (T-0404 trust surface) */}
       {grounding !== null && (
         <div
-          className="flex items-center gap-2 px-4 py-2 bg-success/10 border-b border-success/20 text-success text-small"
+          className="flex items-center gap-2 px-4 py-2 bg-success/10 border-b border-success/20 text-green-800 text-small"
           role="status"
           aria-live="polite"
         >
@@ -155,7 +155,7 @@ export function CopilotPanel({
       {/* Message thread */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.length === 0 && (
-          <p className="text-hub-slate-400 text-center py-16 text-body">{emptyLabel}</p>
+          <p className="text-hub-slate-600 text-center py-16 text-body">{emptyLabel}</p>
         )}
         {messages.map((msg, idx) => (
           <div
@@ -177,7 +177,7 @@ export function CopilotPanel({
           </div>
         ))}
         {error && (
-          <p className="text-red-600 text-small text-center">{error}</p>
+          <p className="text-red-700 text-small text-center">{error}</p>
         )}
         <div ref={bottomRef} />
       </div>

@@ -56,7 +56,7 @@ export default async function AuditLogPage({ params, searchParams }: Props): Pro
               <tbody className="divide-y divide-hub-slate-200">
                 {rows.map((e) => (
                   <tr key={e.id} className="hover:bg-hub-slate-100/50 transition-colors align-top">
-                    <td className="px-4 py-3 text-hub-slate-400 text-small whitespace-nowrap">
+                    <td className="px-4 py-3 text-hub-slate-600 text-small whitespace-nowrap">
                       {e.createdAt.toLocaleString(locale === 'es' ? 'es-CH' : 'en-CH')}
                     </td>
                     <td className="px-4 py-3">
@@ -64,7 +64,7 @@ export default async function AuditLogPage({ params, searchParams }: Props): Pro
                     </td>
                     <td className="px-4 py-3 text-hub-slate-600 text-small">
                       {e.entityType}
-                      <span className="block text-hub-slate-400 font-mono truncate" title={e.entityId}>
+                      <span className="block text-hub-slate-600 font-mono truncate" title={e.entityId}>
                         {e.entityId.slice(0, 8)}…
                       </span>
                     </td>
@@ -83,7 +83,7 @@ export default async function AuditLogPage({ params, searchParams }: Props): Pro
             ) : (
               <span className="text-hub-slate-300"><span aria-hidden="true">← </span>{t('audit.newer')}</span>
             )}
-            <span className="text-hub-slate-400">{t('audit.page', { page: page + 1 })}</span>
+            <span className="text-hub-slate-600">{t('audit.page', { page: page + 1 })}</span>
             {hasNext ? (
               <Link href={pageHref(page + 1)} className="text-primary hover:underline">
                 {t('audit.older')}<span aria-hidden="true"> →</span>

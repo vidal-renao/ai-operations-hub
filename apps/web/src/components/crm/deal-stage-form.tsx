@@ -80,9 +80,9 @@ export function DealStageForm({ tenantSlug, dealId, currentStage, messages }: Pr
   return (
     <form ref={formRef} noValidate className="space-y-3" aria-busy={m.isPending} onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <div ref={alertRef} tabIndex={-1} role="alert" className="focus-visible:outline-none">
-        {alertText && <p className="text-small text-red-600 bg-red-50 rounded-md px-3 py-2">{alertText}</p>}
+        {alertText && <p className="text-small text-red-700 bg-red-50 rounded-md px-3 py-2">{alertText}</p>}
       </div>
-      <div role="status">{saved && !hasErrors && <p className="text-small text-success">{t('deals.stage_form.saved')}</p>}</div>
+      <div role="status">{saved && !hasErrors && <p className="text-small text-green-800">{t('deals.stage_form.saved')}</p>}</div>
       <SelectField
         id="deal-stage" label={t('deals.stage_form.label')} required value={stage} onChange={onStageChange}
         options={options} error={fieldError(messages, errors, 'stage')}

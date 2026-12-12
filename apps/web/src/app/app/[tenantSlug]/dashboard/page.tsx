@@ -118,8 +118,8 @@ export default async function DashboardPage({ params }: DashboardPageProps): Pro
             {activity.map((e) => (
               <li key={e.id} className="flex items-center gap-3 px-4 py-3 text-body">
                 <span className="font-mono text-small text-ink">{e.action}</span>
-                <span className="text-hub-slate-400 text-small">{e.entityType}</span>
-                <span className="ml-auto text-hub-slate-400 text-small whitespace-nowrap">
+                <span className="text-hub-slate-600 text-small">{e.entityType}</span>
+                <span className="ml-auto text-hub-slate-600 text-small whitespace-nowrap">
                   {relativeTime(e.createdAt, locale)}
                 </span>
               </li>
@@ -138,7 +138,7 @@ function Widget({
     <div className="bg-white rounded-lg border border-hub-slate-200 shadow-card p-5 flex flex-col">
       <p className="text-small text-hub-slate-600 uppercase tracking-wide font-semibold">{label}</p>
       <p className="text-display font-bold text-ink mt-1 leading-none tabular">{value}</p>
-      <p className="text-small text-hub-slate-400 mt-1">{hint}</p>
+      <p className="text-small text-hub-slate-600 mt-1">{hint}</p>
       <Link href={href} className="text-small text-primary hover:underline mt-4">
         {cta} <span aria-hidden="true">→</span>
       </Link>

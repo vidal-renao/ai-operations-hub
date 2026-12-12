@@ -12,6 +12,7 @@ const config: Config = {
         'primary-bg':  tokens.color['primary-bg'],
         ai:            tokens.color.ai,
         'ai-bg':       tokens.color['ai-bg'],
+        'ai-strong':   tokens.color['ai-strong'],
         warning:       tokens.color.warning,
         'warning-bg':  tokens.color['warning-bg'],
         success:       tokens.color.success,

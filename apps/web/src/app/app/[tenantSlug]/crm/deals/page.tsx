@@ -93,7 +93,7 @@ export default async function DealListPage({ params, searchParams }: Props): Pro
                     <td className="px-4 py-3"><StageBadge stage={d.stage} messages={messages} /></td>
                     <td className="px-4 py-3 whitespace-nowrap">{formatMoney(d.amount, d.currency, locale)}</td>
                     <td className="px-4 py-3 text-hub-slate-600">{d.expectedCloseDate ? formatDate(d.expectedCloseDate, locale) : t('common.none')}</td>
-                    <td className="px-4 py-3 text-hub-slate-400 text-small">{d.createdAt.toLocaleDateString(locale)}</td>
+                    <td className="px-4 py-3 text-hub-slate-600 text-small">{d.createdAt.toLocaleDateString(locale)}</td>
                   </tr>
                 ))}
               </tbody>

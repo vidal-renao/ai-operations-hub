@@ -155,7 +155,7 @@ export function WorkflowBuilder({ tenantSlug, workflowId, initialGraph, messages
     <div className="space-y-4">
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-small text-hub-slate-400">{t('builder.add_node')}:</span>
+        <span className="text-small text-hub-slate-600">{t('builder.add_node')}:</span>
         {(['trigger', 'action', 'ai', 'branch', 'notify'] as const).map((type) => (
           <button
             key={type}
@@ -170,7 +170,7 @@ export function WorkflowBuilder({ tenantSlug, workflowId, initialGraph, messages
         {selectedEdgeId && (
           <button
             onClick={() => deleteEdge(selectedEdgeId)}
-            className="px-2.5 py-1 rounded-md border border-red-200 text-small text-red-600 hover:bg-red-50 transition-colors"
+            className="px-2.5 py-1 rounded-md border border-red-200 text-small text-red-700 hover:bg-red-50 transition-colors"
           >
             {t('builder.delete_edge')}
           </button>
@@ -182,7 +182,7 @@ export function WorkflowBuilder({ tenantSlug, workflowId, initialGraph, messages
         >
           {saveMutation.isPending ? '…' : t('builder.save')}
         </button>
-        {saved && <span className="text-small text-success" role="status">{t('builder.saved')}</span>}
+        {saved && <span className="text-small text-green-800" role="status">{t('builder.saved')}</span>}
       </div>
 
       {connectFrom && (
@@ -259,20 +259,20 @@ export function WorkflowBuilder({ tenantSlug, workflowId, initialGraph, messages
                 <div className="px-2 py-1 flex items-center justify-between gap-1">
                   <div className="min-w-0">
                     <p className="text-small font-medium text-ink truncate">{node.name}</p>
-                    <p className="text-[10px] text-hub-slate-400">{t(`builder.node_types.${node.type}`)}</p>
+                    <p className="text-[10px] text-hub-slate-600">{t(`builder.node_types.${node.type}`)}</p>
                   </div>
                   <div className="flex flex-col gap-0.5 shrink-0">
                     <button
                       title={t('builder.connect')}
                       onClick={(e) => { e.stopPropagation(); setConnectFrom(connectFrom === node.id ? null : node.id); }}
-                      className="text-[11px] leading-none text-hub-slate-400 hover:text-primary"
+                      className="text-[11px] leading-none text-hub-slate-600 hover:text-primary"
                     >
                       ⤳
                     </button>
                     <button
                       title={t('builder.delete_node')}
                       onClick={(e) => { e.stopPropagation(); deleteNode(node.id); }}
-                      className="text-[11px] leading-none text-hub-slate-400 hover:text-red-600"
+                      className="text-[11px] leading-none text-hub-slate-600 hover:text-red-700"
                     >
                       ✕
                     </button>
@@ -293,7 +293,7 @@ export function WorkflowBuilder({ tenantSlug, workflowId, initialGraph, messages
               t={t}
             />
           ) : (
-            <p className="text-small text-hub-slate-400 border border-dashed border-hub-slate-200 rounded-lg p-4 text-center">
+            <p className="text-small text-hub-slate-600 border border-dashed border-hub-slate-200 rounded-lg p-4 text-center">
               {t('builder.no_selection')}
             </p>
           )}

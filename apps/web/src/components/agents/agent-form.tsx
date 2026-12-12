@@ -150,7 +150,7 @@ export function AgentForm({ tenantSlug, messages, agent }: Props): React.ReactEl
         <label className={label} htmlFor="ag-perms">{t('permissions')}</label>
         <input id="ag-perms" className={field} value={permissionsText} onChange={(e) => setPermissionsText(e.target.value)}
           placeholder="itsm.ticket.create, itsm.ticket.close" />
-        <p className="text-small text-hub-slate-400 mt-1">{t('permissions_hint')}</p>
+        <p className="text-small text-hub-slate-600 mt-1">{t('permissions_hint')}</p>
       </div>
 
       <div>
@@ -158,21 +158,21 @@ export function AgentForm({ tenantSlug, messages, agent }: Props): React.ReactEl
         <textarea id="ag-tools" className={`${field} font-mono text-small`} value={toolsText}
           onChange={(e) => setToolsText(e.target.value)} rows={3}
           placeholder="itsm.create_ticket|itsm.ticket.create" spellCheck={false} />
-        <p className="text-small text-hub-slate-400 mt-1">{t('tools_hint')}</p>
+        <p className="text-small text-hub-slate-600 mt-1">{t('tools_hint')}</p>
       </div>
 
       <div>
         <label className={label} htmlFor="ag-ch">{t('channels')}</label>
         <input id="ag-ch" className={field} value={channelsText} onChange={(e) => setChannelsText(e.target.value)}
           placeholder="web" />
-        <p className="text-small text-hub-slate-400 mt-1">{t('channels_hint')}</p>
+        <p className="text-small text-hub-slate-600 mt-1">{t('channels_hint')}</p>
       </div>
 
-      {error && <p className="text-small text-red-600" role="alert">{t('error')} — {error}</p>}
+      {error && <p className="text-small text-red-700" role="alert">{t('error')} — {error}</p>}
 
       <div className="flex items-center gap-4 pt-2">
         <button type="submit" disabled={pending}
-          className="rounded-md bg-ai px-5 py-2.5 text-white text-body font-semibold hover:opacity-90 disabled:opacity-50">
+          className="rounded-md bg-ai-strong px-5 py-2.5 text-white text-body font-semibold hover:opacity-90 disabled:opacity-50">
           {pending ? '…' : isEdit ? t('save') : t('create')}
         </button>
         <a href={base} className="text-hub-slate-600 hover:underline text-body">{t('cancel')}</a>

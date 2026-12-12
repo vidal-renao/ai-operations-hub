@@ -38,9 +38,9 @@ const STATUS_BADGE: Record<string, string> = {
 
 const STEP_ICON: Record<string, string> = { ok: '✓', error: '✗', skipped: '⊘' };
 const STEP_COLOR: Record<string, string> = {
-  ok: 'text-success',
-  error: 'text-red-600',
-  skipped: 'text-hub-slate-400',
+  ok: 'text-green-800',
+  error: 'text-red-700',
+  skipped: 'text-hub-slate-600',
 };
 
 export function RunPanel({ tenantSlug, workflowId, t }: Props) {
@@ -116,7 +116,7 @@ export function RunPanel({ tenantSlug, workflowId, t }: Props) {
             {runMutation.isPending ? '…' : t('runs.run_now')}
           </button>
           {enqueueError && (
-            <p className="mt-2 text-small text-red-600" role="alert">{enqueueError}</p>
+            <p className="mt-2 text-small text-red-700" role="alert">{enqueueError}</p>
           )}
         </div>
 
@@ -127,7 +127,7 @@ export function RunPanel({ tenantSlug, workflowId, t }: Props) {
               <span className={`px-2 py-0.5 rounded-full text-small ${STATUS_BADGE[run.status] ?? ''}`}>
                 {t(`runs.status.${run.status}`)}
               </span>
-              {run.error && <span className="text-small text-red-600">{run.error}</span>}
+              {run.error && <span className="text-small text-red-700">{run.error}</span>}
             </div>
             <p className="text-small font-medium text-hub-slate-500 mb-1">{t('runs.steps')}</p>
             <ol className="space-y-1">
@@ -137,8 +137,8 @@ export function RunPanel({ tenantSlug, workflowId, t }: Props) {
                     {STEP_ICON[step.status] ?? '·'}
                   </span>
                   <span className="text-ink">{step.name}</span>
-                  <span className="text-hub-slate-400 text-[11px]">({step.nodeType})</span>
-                  {step.error && <span className="text-red-600 text-[11px] truncate">{step.error}</span>}
+                  <span className="text-hub-slate-600 text-[11px]">({step.nodeType})</span>
+                  {step.error && <span className="text-red-700 text-[11px] truncate">{step.error}</span>}
                 </li>
               ))}
             </ol>
@@ -161,16 +161,16 @@ export function RunPanel({ tenantSlug, workflowId, t }: Props) {
                   <span className={`px-1.5 py-0.5 rounded-full text-[11px] ${STATUS_BADGE[r.status] ?? ''}`}>
                     {t(`runs.status.${r.status}`)}
                   </span>
-                  <span className="text-hub-slate-400 text-[11px]">
+                  <span className="text-hub-slate-600 text-[11px]">
                     {new Date(r.createdAt).toLocaleString()}
                   </span>
-                  <span className="text-hub-slate-400 text-[11px] font-mono truncate">{r.id.slice(0, 8)}</span>
+                  <span className="text-hub-slate-600 text-[11px] font-mono truncate">{r.id.slice(0, 8)}</span>
                 </button>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-small text-hub-slate-400">{t('runs.empty')}</p>
+          <p className="text-small text-hub-slate-600">{t('runs.empty')}</p>
         )}
       </div>
     </div>

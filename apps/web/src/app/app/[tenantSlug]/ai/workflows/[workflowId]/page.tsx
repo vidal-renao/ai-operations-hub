@@ -28,7 +28,7 @@ export default async function WorkflowBuilderPage({ params }: Props) {
           ← {t('builder.back')}
         </Link>
         <h1 className="text-subhead font-semibold text-ink mt-1">{wf.name}</h1>
-        {wf.description && <p className="text-small text-hub-slate-400">{wf.description}</p>}
+        {wf.description && <p className="text-small text-hub-slate-600">{wf.description}</p>}
       </div>
 
       <TrpcProvider>

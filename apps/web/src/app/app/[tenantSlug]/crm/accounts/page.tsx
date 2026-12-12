@@ -58,7 +58,7 @@ export default async function AccountListPage({ params, searchParams }: Props): 
                     <td className="px-4 py-3 text-hub-slate-600">{a.industry ?? t('common.none')}</td>
                     <td className="px-4 py-3 text-hub-slate-600 break-all">{a.website ?? t('common.none')}</td>
                     <td className="px-4 py-3 text-hub-slate-600">{a.phone ?? t('common.none')}</td>
-                    <td className="px-4 py-3 text-hub-slate-400 text-small">{a.createdAt.toLocaleDateString(access.locale)}</td>
+                    <td className="px-4 py-3 text-hub-slate-600 text-small">{a.createdAt.toLocaleDateString(access.locale)}</td>
                   </tr>
                 ))}
               </tbody>

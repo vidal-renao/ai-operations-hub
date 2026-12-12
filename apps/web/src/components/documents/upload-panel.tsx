@@ -59,7 +59,7 @@ export function UploadPanel({ tenantSlug, messages, accept }: Props): React.Reac
     <div className="rounded-lg border border-hub-slate-200 bg-white shadow-card p-4">
       <div className="flex flex-wrap items-center gap-3">
         <label
-          className="rounded-md bg-ai px-4 py-2 text-white text-body font-semibold hover:opacity-90 cursor-pointer"
+          className="rounded-md bg-ai-strong px-4 py-2 text-white text-body font-semibold hover:opacity-90 cursor-pointer"
           aria-disabled={phase === 'uploading'}
         >
           {phase === 'uploading' ? t('uploading') : t('upload')}
@@ -82,7 +82,7 @@ export function UploadPanel({ tenantSlug, messages, accept }: Props): React.Reac
         >
           {t('refresh')}
         </button>
-        <p className="text-small text-hub-slate-400">{t('limits')}</p>
+        <p className="text-small text-hub-slate-600">{t('limits')}</p>
       </div>
 
       {phase === 'done' && (

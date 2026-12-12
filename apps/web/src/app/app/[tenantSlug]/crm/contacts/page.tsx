@@ -87,7 +87,7 @@ export default async function ContactListPage({ params, searchParams }: Props): 
                         ? <Link href={`/app/${tenantSlug}/crm/accounts/${c.accountId}`} className={LINK}>{accountName.get(c.accountId)}</Link>
                         : <span className="text-hub-slate-600">{t('common.none')}</span>}
                     </td>
-                    <td className="px-4 py-3 text-hub-slate-400 text-small">{c.createdAt.toLocaleDateString(access.locale)}</td>
+                    <td className="px-4 py-3 text-hub-slate-600 text-small">{c.createdAt.toLocaleDateString(access.locale)}</td>
                   </tr>
                 ))}
               </tbody>

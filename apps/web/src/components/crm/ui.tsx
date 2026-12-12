@@ -15,7 +15,7 @@ type Messages = Record<string, unknown>;
 
 /** The stage is always shown as text (never colour alone). */
 export function StageBadge({ stage, messages }: { stage: string; messages: Messages }): React.ReactElement {
-  const tone = stage === 'won' ? 'bg-success/10 text-success'
+  const tone = stage === 'won' ? 'bg-success/10 text-green-800'
     : stage === 'lost' ? 'bg-hub-slate-100 text-hub-slate-600'
     : 'bg-primary-bg text-primary';
   return (

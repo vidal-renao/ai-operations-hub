@@ -73,7 +73,7 @@ export function TicketForm({ tenantSlug, mode, ticket }: Props) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {error && (
-        <p role="alert" className="text-small text-red-600 bg-red-50 rounded-md px-3 py-2">
+        <p role="alert" className="text-small text-red-700 bg-red-50 rounded-md px-3 py-2">
           {error}
         </p>
       )}

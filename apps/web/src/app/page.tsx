@@ -29,7 +29,7 @@ function TenantLinks({ tenants }: { tenants: readonly LandingTenant[] }) {
             <p className="font-semibold text-ink group-hover:text-primary transition-colors">{t.name}</p>
             <p className="text-small text-hub-slate-600 mt-0.5">{t.industry}</p>
           </div>
-          <span className="text-hub-slate-400 group-hover:text-primary transition-colors text-lg">›</span>
+          <span className="text-hub-slate-600 group-hover:text-primary transition-colors text-lg">›</span>
         </Link>
       ))}
     </div>
