@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { NavSection } from '@hub/modules';
 import { NavIcon } from './nav-icon';
 import { MobileNav } from './mobile-nav';
+import { signOutAction } from '@/app/auth/actions';
 import { makeT, navLabel, sectionLabel } from '@/lib/platform-text';
 
 interface SidebarProps {
@@ -34,6 +35,14 @@ function NavList({ sections, tenantSlug, messages }: Pick<SidebarProps, 'section
           ))}
         </div>
       ))}
+      <form action={signOutAction} className="mt-4 border-t border-sidebar-active pt-3">
+        <button
+          type="submit"
+          className="flex w-[calc(100%-1rem)] items-center gap-3 mx-2 px-3 py-2 rounded-md text-body text-hub-slate-400 hover:text-white hover:bg-sidebar-active transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          {makeT(messages)('nav.sign_out') || 'Sign out'}
+        </button>
+      </form>
     </>
   );
 }

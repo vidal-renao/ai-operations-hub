@@ -21,6 +21,7 @@ export interface DocumentRowData {
 interface Props {
   tenantSlug: string;
   messages:   Record<string, unknown>;
+  canManage:  boolean;
   doc:        DocumentRowData;
 }
 
@@ -53,7 +54,7 @@ function extractedView(extracted: unknown): ExtractedView {
   };
 }
 
-export function DocumentRow({ tenantSlug, messages, doc }: Props): React.ReactElement {
+export function DocumentRow({ tenantSlug, messages, canManage, doc }: Props): React.ReactElement {
   const t = (k: string): string => msg(messages, k);
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -93,7 +94,7 @@ export function DocumentRow({ tenantSlug, messages, doc }: Props): React.ReactEl
         >
           {t('download')}
         </button>
-        {doc.status === 'failed' && (
+        {canManage && doc.status === 'failed' && (
           <button
             type="button"
             onClick={() => reprocessM.mutate({ tenantSlug, id: doc.id })}

@@ -1,4 +1,6 @@
+import { hasPermission } from '@hub/core';
 import { requireTenantAccess } from '@/app/app/[tenantSlug]/authorize';
+import { TrpcProvider } from '@/lib/trpc/provider';
 import { notFound } from 'next/navigation';
 import { getOrganizationBySlug, withTenant, listDocuments } from '@hub/db';
 import { getTranslations, getMessages } from '@/lib/i18n';
@@ -14,7 +16,8 @@ export const dynamic = 'force-dynamic';
 
 export default async function DocumentsPage({ params }: Props): Promise<React.ReactElement> {
   const { tenantSlug } = await params;
-  await requireTenantAccess(tenantSlug, 'docs.view');
+  const session = await requireTenantAccess(tenantSlug, 'docs.view');
+  const canManage = hasPermission(session.permissions, 'docs.manage');
   const [t, messages, org] = await Promise.all([
     getTranslations('documents'),
     getMessages('documents'),
@@ -32,9 +35,12 @@ export default async function DocumentsPage({ params }: Props): Promise<React.Re
         <p className="text-hub-slate-600 mt-1">{t('subtitle').replace('{tenant}', org.name)}</p>
       </header>
 
-      <div className="mb-6">
-        <UploadPanel tenantSlug={tenantSlug} messages={messages} accept={accept} />
-      </div>
+      <TrpcProvider>
+      {canManage && (
+        <div className="mb-6">
+          <UploadPanel tenantSlug={tenantSlug} messages={messages} accept={accept} />
+        </div>
+      )}
 
       {documents.length === 0 ? (
         <p className="text-hub-slate-600 py-12 text-center rounded-lg border border-hub-slate-200 bg-white">
@@ -43,7 +49,7 @@ export default async function DocumentsPage({ params }: Props): Promise<React.Re
       ) : (
         <ul className="grid gap-3">
           {documents.map((doc) => (
-            <DocumentRow key={doc.id} tenantSlug={tenantSlug} messages={messages} doc={{
+            <DocumentRow key={doc.id} tenantSlug={tenantSlug} messages={messages} canManage={canManage} doc={{
               id: doc.id,
               filename: doc.filename,
               mime: doc.mime,
@@ -57,6 +63,7 @@ export default async function DocumentsPage({ params }: Props): Promise<React.Re
           ))}
         </ul>
       )}
+      </TrpcProvider>
     </div>
   );
 }
