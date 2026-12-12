@@ -1,6 +1,6 @@
 # 0015 — Ajustes de la organización (T-0702)
 
-**Status:** DRAFT — pendiente de decisiones del propietario (OQ-035..OQ-038). No hay plan ni código hasta aprobar la spec.
+**Status:** APPROVED (propietario, 2026-12-12; OQ-035..OQ-038 → A, A, A, A). Alcance: **T-0702a**. Plan: `docs/plans/T-0702a-org-settings-plan.md`.
 **Etiquetas:** Verified = comprobado hoy en el repo · Proposed · Pending · Unknown.
 
 ## 1. Contexto (Verified, repo)
@@ -24,7 +24,7 @@
 | OQ-037 | Quién puede editar | `platform.admin`; la política de invitaciones solo con `platform.users.manage` también |
 | OQ-038 | Identificador (`slug`) y región | `slug` y `region` inmutables desde la UI |
 
-## 3. Requisitos propuestos (EARS) — **solo para el alcance recomendado en OQ-035 A**
+## 3. Requisitos (EARS) — alcance T-0702a (OQ-035 A)
 | ID | Requisito | Criterios de aceptación |
 |---|---|---|
 | FR-ORG-01 | Cuando un miembro con `platform.admin` edite el nombre de la empresa, el sistema deberá guardarlo y auditarlo. | Nombre recortado, 1–80 caracteres sin caracteres de control; efecto inmediato en cabecera y menú; audit `iam.org.update` con valor anterior y nuevo del nombre (sin datos personales) |

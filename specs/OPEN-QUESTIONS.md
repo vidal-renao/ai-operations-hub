@@ -235,6 +235,7 @@
 - Options: A) 14 días. B) 7 días. C) Configurable por tenant (requiere T-0702).
 - Recommendation: A para el plazo en el MVP (C cuando existan los ajustes de organización); 100 pendientes y 10 por minuto como límites.
 - Status: OPEN (el valor provisional no bloquea; confirmar o ajustar antes del cutover)
+- Nota 2026-12-12: la opción C (configurable por tenant) se aborda en T-0702a (spec `0015`, FR-ORG-03); los valores por defecto (14 días, 100 pendientes, 10/min) siguen provisionales hasta confirmarlos.
 
 ---
 
@@ -299,26 +300,26 @@
 - Question: ¿Qué se construye primero?
 - Options: A) T-0702a: perfil de empresa (nombre) + política de invitaciones (caducidad y máximo de pendientes; cierra OQ-026 C); branding y seguridad quedan para tareas posteriores con su propia spec. B) A + branding (logo y color de acento): requiere almacenamiento y theming sobre tokens. C) A + seguridad (sesiones, MFA, dominios Entra): en gran parte es configuración de Entra/despliegue, no de la app. D) Todo junto.
 - Recommendation: A: es lo único con base real hoy (nombre editable; OQ-026 C ya lo pedía), no depende de almacenamiento ni de Entra, y deja decidir marca/seguridad con requisitos concretos.
-- Status: OPEN — pendiente del propietario.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-12: opción A (T-0702a: nombre de la empresa + política de invitaciones; branding y seguridad en tareas posteriores con su propia spec). Spec `0015` APPROVED.
 
 ## OQ-036 — T-0702: dónde se guardan los ajustes
 - Context: `hub.organization` es una tabla de plataforma sin RLS por tenant; añadir columnas ahí mezcla identidad del tenant con ajustes editables por el propio tenant.
 - Question: ¿Columnas nuevas en `organization` o tabla nueva?
 - Options: A) Tabla nueva `hub.org_setting` `@tenant` (una fila por tenant, `UNIQUE(tenant_id)`, RLS ENABLE + FORCE, versión por `updated_at`); el nombre sigue en `organization.name`. B) Columnas en `organization` (menos tablas, pero sin RLS por tenant y con más riesgo de que una consulta global toque ajustes). C) JSONB `settings` en `organization` (flexible, pero sin esquema ni validación en BD).
 - Recommendation: A, con valores por defecto aplicados al leer (sin fila hasta el primer guardado).
-- Status: OPEN — pendiente del propietario.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-12: opción A (tabla nueva `hub.org_setting` `@tenant`, RLS ENABLE + FORCE). Spec `0015` APPROVED.
 
 ## OQ-037 — T-0702: quién puede editar
 - Context: la página actual exige `platform.admin`. La política de invitaciones afecta a quién puede entrar, que ya gobierna `platform.users.manage`.
 - Question: ¿Qué permisos se exigen?
 - Options: A) Nombre: `platform.admin`; política de invitaciones: `platform.admin` **y** `platform.users.manage`. B) Todo con `platform.admin`. C) Todo con `platform.users.manage`.
 - Recommendation: A (mínimo privilegio; cada ajuste se protege con el permiso de su dominio).
-- Status: OPEN — pendiente del propietario.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-12: opción A (nombre: `platform.admin`; política de invitaciones: `platform.admin` y `platform.users.manage`). Spec `0015` APPROVED.
 
 ## OQ-038 — T-0702: `slug` y `region`
 - Context: el `slug` es la URL (`/app/<slug>/...`) y la clave con la que se resuelve el tenant; `region` es residencia de datos.
 - Question: ¿Se pueden cambiar desde la UI?
 - Options: A) No: inmutables (cambiarlos requiere un procedimiento operativo). B) `slug` editable con redirección (riesgo de enlaces rotos y de colisiones). C) Ambos editables (no recomendado: `region` implica mover datos).
 - Recommendation: A.
-- Status: OPEN — pendiente del propietario.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-12: opción A (`slug` y `region` inmutables desde la UI). Spec `0015` APPROVED.
 
