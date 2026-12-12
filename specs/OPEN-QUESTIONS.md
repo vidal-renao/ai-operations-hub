@@ -292,5 +292,5 @@
 - Question: ¿Se incluye la comprobación de permisos en esta corrección?
 - Options: A) Sí: `docs.view` para ver la página y `docs.manage` para el panel de subida (patrón de `admin/users`). B) No: solo arreglar el 500 y abrir otra tarea para los permisos (deja un fallo de autorización visible al corregir el 500).
 - Recommendation: A. Arreglar el 500 sin A dejaría expuesta la lista a miembros sin `docs.view`.
-- Status: OPEN — pendiente del propietario.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-12: opción A (`docs.view` para ver la página, `docs.manage` para el panel de subida). Spec `0014` APPROVED.
 

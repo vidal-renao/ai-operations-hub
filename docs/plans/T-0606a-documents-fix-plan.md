@@ -1,6 +1,6 @@
 # Plan técnico — T-0606a: corregir `/documents`
 
-**Estado:** PROPUESTO — pendiente de aprobación del propietario junto con la spec `specs/0014-documents-page-fix.md` (OQ-034 abierta).
+**Estado:** APROBADO por el propietario (2026-12-12; OQ-034 A). Tareas 1–5 pendientes. Spec: `specs/0014-documents-page-fix.md`.
 **Etiquetas:** Verified · Proposed · Pending · Unknown.
 
 ## 1. Estado de partida (Verified)

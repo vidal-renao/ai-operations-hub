@@ -1,6 +1,6 @@
 # 0014 — Corrección de la página `/documents` (T-0606a)
 
-**Status:** DRAFT — pendiente de aprobación del propietario (OQ-034). No se implementa hasta aprobar spec y plan (`docs/plans/T-0606a-documents-fix-plan.md`). Origen: OQ-033 A (tarea aparte, prioridad alta).
+**Status:** APPROVED (propietario, 2026-12-12; OQ-034 A). Plan: `docs/plans/T-0606a-documents-fix-plan.md`. Origen: OQ-033 A (tarea aparte, prioridad alta).
 **Etiquetas:** Verified = comprobado en el repo/log hoy · Proposed · Pending · Unknown.
 
 ## 1. Contexto y evidencia
@@ -19,7 +19,7 @@
 | ID | Requisito | Criterios de aceptación |
 |---|---|---|
 | FR-DOCFIX-01 | Cuando un miembro con `docs.view` abra `/documents`, el sistema deberá mostrar la página con título, panel de subida y lista (o estado vacío). | HTTP 200, `h1` visible, sin `role=alert` en la carga, ES y EN; sin errores en el log del servidor |
-| FR-DOCFIX-02 | Si el miembro no tiene `docs.view`, el sistema no deberá mostrar ni consultar documentos (según OQ-034 A). | Mensaje de «sin acceso» (`NoAccess`), sin lista; **no se llama** a `listDocuments`; probado con sesión real (`AUTH_MODE=entra`) de un Viewer sin `docs.view` |
+| FR-DOCFIX-02 | Si el miembro no tiene `docs.view`, el sistema no deberá mostrar ni consultar documentos (OQ-034 A, aprobada). | Mensaje de «sin acceso» (`NoAccess`), sin lista; **no se llama** a `listDocuments`; probado con sesión real (`AUTH_MODE=entra`) de un Viewer sin `docs.view` |
 | FR-DOCFIX-03 | El sistema deberá ocultar los controles de subida a quien tenga `docs.view` pero no `docs.manage`. | El panel de subida no se renderiza; el router sigue exigiendo `docs.manage` |
 | FR-DOCFIX-04 | El sistema no deberá permitir que una página renderice un componente cliente con tRPC sin `TrpcProvider`. | Test estático: toda `page.tsx` que importe un componente que use `@/lib/trpc/client` contiene `TrpcProvider`; falla hoy sobre `/documents` (mutación comprobada) |
 | NFR-DOCFIX-01 | La corrección no cambia el router, el esquema ni los textos existentes (salvo claves de acceso necesarias en ES/EN). | `pnpm verify` y Playwright completos en verde |
