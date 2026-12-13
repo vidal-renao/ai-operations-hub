@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { decideSignIn, signInCallbackResult } from './auth-signin.js';
-import type { AcceptInvitationsResult, SignInStore } from './auth-signin.js';
+import { decideSignIn, LOGIN_PATH, signInCallbackResult } from './auth-signin.js';
+import type { AcceptInvitationsResult, SignInDecision, SignInStore } from './auth-signin.js';
 
 const TID = '8f6a2c1e-3b4d-4e5f-9a7b-1c2d3e4f5a6b';
 const PROVIDER = 'microsoft-entra-id';
@@ -190,11 +190,20 @@ describe('signInCallbackResult (Auth.js signIn callback value)', () => {
   });
 
   it('redirects a missing email claim to the login page with the MissingEmail code', () => {
-    expect(signInCallbackResult({ allow: false, reason: 'missing_email' })).toBe('/login?error=MissingEmail');
+    expect(LOGIN_PATH).toBe('/login');
+    expect(signInCallbackResult({ allow: false, reason: 'missing_email' })).toBe(`${LOGIN_PATH}?error=MissingEmail`);
   });
 
-  it.each(['missing_claims', 'invalid_tid', 'issuer_tid_mismatch', 'tenant_not_allowed', 'unknown_user', 'no_membership',
-    'already_linked', 'invitation_expired', 'invitation_revoked', 'invitation_tid_mismatch', 'invitation_unusable'] as const)(
+  // Exhaustive by construction: a rejection reason added to SignInDecision without an entry here fails typecheck,
+  // so it cannot slip past this test with an unintended specific message.
+  type GenericReason = Exclude<Extract<SignInDecision, { allow: false }>['reason'], 'missing_email'>;
+  const GENERIC_REASONS: Record<GenericReason, true> = {
+    missing_claims: true, invalid_tid: true, issuer_tid_mismatch: true, tenant_not_allowed: true, unknown_user: true,
+    no_membership: true, already_linked: true, invitation_expired: true, invitation_revoked: true,
+    invitation_tid_mismatch: true, invitation_unusable: true,
+  };
+
+  it.each(Object.keys(GENERIC_REASONS) as GenericReason[])(
     'keeps every other rejection (%s) as the generic AccessDenied', (reason) => {
       expect(signInCallbackResult({ allow: false, reason })).toBe(false);
     },
