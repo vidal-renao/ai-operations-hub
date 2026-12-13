@@ -8,7 +8,7 @@ import {
 import { withHashedSessionTokens } from './auth-adapter';
 import { loadAuthConfig } from './auth-config';
 import { createHubAdapter } from './auth-hub-adapter';
-import { decideSignIn } from './auth-signin';
+import { decideSignIn, signInCallbackResult } from './auth-signin';
 import { logWarn } from './log';
 
 /**
@@ -49,7 +49,7 @@ const nextAuth = NextAuth(() => {
           },
         });
         if (!decision.allow) logWarn('sign-in rejected', { reason: decision.reason });
-        return decision.allow;
+        return signInCallbackResult(decision);
       },
     },
   };

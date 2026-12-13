@@ -109,3 +109,10 @@ describe('platform.settings editing messages (T-0702a task 7)', () => {
     }
   });
 });
+
+describe('auth sign-in error messages (OQ-040)', () => {
+  it.each(['AccessDenied', 'MissingEmail', 'Configuration', 'default'])('auth.errors.%s exists in both locales', (k) => {
+    expect(typeof get(en, `auth.errors.${k}`), k).toBe('string');
+    expect(typeof get(es, `auth.errors.${k}`), k).toBe('string');
+  });
+});

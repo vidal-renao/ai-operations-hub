@@ -29,7 +29,11 @@ Use separate values per environment (local, preview, production).
    consent policy — **Unknown** until tested with a real foreign tenant.
 5. **Token configuration → Add optional claim → token type ID → `email`.** The app requires the `email` claim to link the
    first login (`auth-signin.ts`; without it the reason is `missing_email`). Accept the prompt to enable the Graph `email` permission.
-   Source: Microsoft Learn, "How to provide optional claims to your Microsoft Entra app".
+   Entra fills this claim from the user's **`mail` attribute**: a user created without a mailbox/licence has no `mail`, never
+   receives the claim and cannot sign in even with a valid invitation; `/login` then shows the `MissingEmail` message (OQ-040).
+   Fix it in Entra (Users → the user → Properties → Email, or Graph `PATCH /users/{upn}` with `{"mail": "<upn>"}`).
+   Source for the optional claim: Microsoft Learn, "How to provide optional claims to your Microsoft Entra app". The `mail`
+   requirement was observed in a real login on 2026-12-13 (OQ-040).
 
 ## 2. Prepare data (the login does NOT create users — OQ-018 A)
 A user can sign in only if `hub.user` already exists with the same email **and** an ACTIVE `hub.membership` in some tenant.
