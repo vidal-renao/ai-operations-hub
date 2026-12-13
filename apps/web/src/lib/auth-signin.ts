@@ -92,6 +92,18 @@ export async function decideSignIn({ claims, provider, providerAccountId, store,
   return { allow: false, reason: rejectionReason(accepted.blocked, user !== null) };
 }
 
+/**
+ * Value for the Auth.js `signIn` callback (OQ-040 A). `true` allows; `false` ends in the generic
+ * `AccessDenied` message; a string redirects. Only `missing_email` gets its own code, because the fix is
+ * operational (set the user's `mail` attribute in Entra) and the generic text points the admin elsewhere.
+ * Every other reason stays generic on purpose: it would tell a stranger why an account was refused.
+ */
+export function signInCallbackResult(decision: SignInDecision): boolean | string {
+  if (decision.allow) return true;
+  if (decision.reason === 'missing_email') return '/login?error=MissingEmail';
+  return false;
+}
+
 function rejectionReason(blocked: AcceptBlocked | null, userExists: boolean): Extract<SignInDecision, { allow: false }>['reason'] {
   switch (blocked) {
     case 'expired': return 'invitation_expired';

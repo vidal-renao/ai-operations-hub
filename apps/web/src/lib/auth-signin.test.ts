@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decideSignIn } from './auth-signin.js';
+import { decideSignIn, signInCallbackResult } from './auth-signin.js';
 import type { AcceptInvitationsResult, SignInStore } from './auth-signin.js';
 
 const TID = '8f6a2c1e-3b4d-4e5f-9a7b-1c2d3e4f5a6b';
@@ -180,4 +180,23 @@ describe('decideSignIn (OQ-018 option A: pre-existing users only)', () => {
       expect(s.accepts).toEqual([]);
     });
   });
+});
+
+// OQ-040 A: a token without the email claim gets a specific, actionable message instead of AccessDenied.
+describe('signInCallbackResult (Auth.js signIn callback value)', () => {
+  it('allows the sign-in when the decision allows it', () => {
+    expect(signInCallbackResult({ allow: true, reason: 'linked' })).toBe(true);
+    expect(signInCallbackResult({ allow: true, reason: 'first_link' })).toBe(true);
+  });
+
+  it('redirects a missing email claim to the login page with the MissingEmail code', () => {
+    expect(signInCallbackResult({ allow: false, reason: 'missing_email' })).toBe('/login?error=MissingEmail');
+  });
+
+  it.each(['missing_claims', 'invalid_tid', 'issuer_tid_mismatch', 'tenant_not_allowed', 'unknown_user', 'no_membership',
+    'already_linked', 'invitation_expired', 'invitation_revoked', 'invitation_tid_mismatch', 'invitation_unusable'] as const)(
+    'keeps every other rejection (%s) as the generic AccessDenied', (reason) => {
+      expect(signInCallbackResult({ allow: false, reason })).toBe(false);
+    },
+  );
 });

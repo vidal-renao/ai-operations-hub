@@ -757,6 +757,7 @@
     "button": "Sign in with Microsoft",
     "errors": {
       "AccessDenied": "This account is not authorised for AI Operations Hub. Ask an administrator to add you to your organisation.",
+      "MissingEmail": "This Microsoft account has no email address. Ask your Microsoft 365 administrator to set the user's email (mail attribute), then try again.",
       "Configuration": "Sign-in is not configured correctly. Contact your administrator.",
       "default": "Sign-in failed. Please try again."
     },

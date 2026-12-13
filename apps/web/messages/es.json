@@ -757,6 +757,7 @@
     "button": "Iniciar sesión con Microsoft",
     "errors": {
       "AccessDenied": "Esta cuenta no está autorizada en AI Operations Hub. Pide a un administrador que te añada a tu organización.",
+      "MissingEmail": "Esta cuenta de Microsoft no tiene dirección de email. Pide al administrador de Microsoft 365 que configure el email del usuario (atributo mail) y vuelve a intentarlo.",
       "Configuration": "El inicio de sesión no está configurado correctamente. Contacta con tu administrador.",
       "default": "No se pudo iniciar sesión. Inténtalo de nuevo."
     },
