@@ -8,7 +8,7 @@ import {
 import { withHashedSessionTokens } from './auth-adapter';
 import { loadAuthConfig } from './auth-config';
 import { createHubAdapter } from './auth-hub-adapter';
-import { decideSignIn, signInCallbackResult } from './auth-signin';
+import { decideSignIn, LOGIN_PATH, signInCallbackResult } from './auth-signin';
 import { logWarn } from './log';
 
 /**
@@ -32,7 +32,7 @@ const nextAuth = NextAuth(() => {
     // Lifetime is an implementation default, not in the spec: 8 h, refreshed hourly.
     session: { strategy: 'database', maxAge: 8 * 60 * 60, updateAge: 60 * 60 },
     providers: [MicrosoftEntraID({ clientId: cfg.entraClientId, clientSecret: cfg.entraClientSecret })],
-    pages: { signIn: '/login', error: '/login' },
+    pages: { signIn: LOGIN_PATH, error: LOGIN_PATH },
     callbacks: {
       // OQ-018 A: only pre-existing users, iss/tid re-checked (Auth.js already validates the issuer).
       async signIn({ account, profile }) {

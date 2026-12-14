@@ -92,6 +92,9 @@ export async function decideSignIn({ claims, provider, providerAccountId, store,
   return { allow: false, reason: rejectionReason(accepted.blocked, user !== null) };
 }
 
+/** Login page; also Auth.js `pages.signIn`/`pages.error` (auth-handlers.ts), so the two cannot drift apart. */
+export const LOGIN_PATH = '/login';
+
 /**
  * Value for the Auth.js `signIn` callback (OQ-040 A). `true` allows; `false` ends in the generic
  * `AccessDenied` message; a string redirects. Only `missing_email` gets its own code, because the fix is
@@ -100,7 +103,7 @@ export async function decideSignIn({ claims, provider, providerAccountId, store,
  */
 export function signInCallbackResult(decision: SignInDecision): boolean | string {
   if (decision.allow) return true;
-  if (decision.reason === 'missing_email') return '/login?error=MissingEmail';
+  if (decision.reason === 'missing_email') return `${LOGIN_PATH}?error=MissingEmail`;
   return false;
 }
 
