@@ -324,6 +324,13 @@
 - Status: RESOLVED — Aprobado por el propietario 2026-12-12: opción A (`slug` y `region` inmutables desde la UI). Spec `0015` APPROVED.
 
 
+## OQ-039 — T-1054: destino de `ACCESS_KEY` al activar `AUTH_MODE=entra`
+- Context: el middleware (`apps/web/src/middleware.ts`) es independiente de `AUTH_MODE`, falla cerrado sin `ACCESS_KEY` y no excluye `/login` ni `/api/auth/*`. Con `entra`, cada usuario necesitaría la clave del gate además de su cuenta Microsoft. Quitar `ACCESS_KEY` sin cambiar el código bloquea a todos. `0009` línea 112 prevé mantenerla como defensa en profundidad; ADR-006 deja su destino a la Fase D.
+- Question: ¿Qué se hace con el gate en el cutover?
+- Options: A) Mantenerlo durante el cutover y retirarlo después, en una tarea con spec propia, tras un periodo de login estable. B) Retirarlo en el mismo cutover (exige cambiar el middleware: excluir `/login` y `/api/auth/*`, y no fallar cerrado cuando `AUTH_MODE=entra`; más riesgo en un solo paso). C) Mantenerlo de forma permanente como segunda barrera.
+- Recommendation: A.
+- Status: RESOLVED — 2026-12-13: el propietario delegó la decisión en la recomendación del orquestador; se adopta la opción A (mantener el gate durante el cutover; retirada posterior en la tarea T-1056, con spec propia). La revisión de seguridad del CTO (P1 del plan de cutover) sigue pendiente y puede reabrir esta decisión. Referencia: `docs/runbooks/cutover-entra.md`.
+
 ## OQ-040 — Sign-in Entra: usuarios sin atributo `mail` rechazados con `missing_email` y mensaje genérico
 - Context: prueba manual del 2026-12-13 en la preview de `claude/vigilant-franklin-k63kuv`. Un usuario de Entra creado sin el atributo `mail` (sin buzón ni licencia de correo) no recibe el claim `email` en el token. `decideSignIn` (`apps/web/src/lib/auth-signin.ts`) lo rechaza con `missing_email` **antes** de evaluar invitaciones, así que ni una invitación pendiente válida le permite entrar. La pantalla muestra el mensaje genérico `AccessDenied` («This account is not authorised… Ask an administrator to add you»), que no indica la causa real; solo se ve en el log del servidor (`sign-in rejected`, `reason: missing_email`). Al rellenar `mail` en Entra, el mismo usuario entró y la invitación se aceptó correctamente.
 - Question: ¿Cómo se trata a un usuario de un tenant Entra permitido que no trae el claim `email`?

@@ -157,6 +157,40 @@ Upload → extract → index pipeline for PDF / JPG / PNG / DOCX / XLSX at `/doc
   does NOT include documents yet — that lands with the Copilot RAG refactor, documented
   here deliberately (E.3).
 
+## Real login operations (T-1055 — Proposed until the cutover is approved and executed)
+
+Context: `docs/runbooks/entra-login-setup.md` (setup), `docs/runbooks/cutover-entra.md` (cutover and rollback), ADR-006. Nothing here has been run against production.
+
+### Add a tenant (organization) to the platform
+- Tenants and roles are not created by login. Use the seed/admin path that exists for the tenant, then give it users (next section). Do not branch on industry in code (`CLAUDE.md` rule 3).
+- **Unknown:** there is no verified self-service "create tenant" procedure in the repo today; confirm with the CTO before documenting one.
+
+### Add users to a tenant
+- Normal path: a tenant admin invites from `/app/<tenant>/admin/users` (T-0701a); the invitee signs in with that Microsoft account and the membership is created at login. No email is sent; share the `/login` URL.
+- Bootstrap / emergency path (first Owner): `pnpm --filter @hub/db provision-users <file.json>`; dry run by default, `--apply --confirm-host <host>` to write. Needs explicit CTO approval for the shared project. Keep the real file outside the repo.
+
+### Allow another Entra directory (IdP)
+- Add its Directory ID (UUID) to `AUTH_ALLOWED_ENTRA_TENANTS` (comma-separated, lowercase) in Vercel and redeploy. Empty = nobody can sign in.
+- Run `pnpm --filter @hub/web auth:preflight` first. Whether users of a foreign directory can consent on their own depends on that directory's policy (**Unknown** until tested).
+- Only Microsoft Entra ID is implemented. Another identity provider is **not supported** (would need a new ADR).
+
+### Diagnose a broken login
+Rejections are logged as `sign-in rejected` with a `reason` (never the email). Meaning:
+| reason | Cause | Action |
+|---|---|---|
+| `tenant_not_allowed` | Entra directory not in `AUTH_ALLOWED_ENTRA_TENANTS` | Add it (above) if intended |
+| `invalid_tid` / `issuer_tid_mismatch` | Malformed or inconsistent token issuer; personal accounts | Check the app registration account type and `AUTH_MICROSOFT_ENTRA_ID_ISSUER` |
+| `missing_claims` | Token lacks `sub` | Check the app registration and the token claims |
+| `missing_email` | The Entra user has no `mail` attribute (OQ-040) | The user is sent to `/login?error=MissingEmail` with an explicit message. Ask the Microsoft 365 admin to set `mail` (`entra-login-setup.md` §1.5) |
+| `unknown_user` | No `hub.user` and no usable invitation | Invite the user or provision the first Owner |
+| `no_membership` | `hub.user` exists without an active membership | Restore/create the membership; check the user is not suspended |
+| `already_linked` | The user is linked to another Microsoft identity | CTO decision; do not edit `hub.account` by hand |
+| `invitation_expired` / `invitation_revoked` / `invitation_tid_mismatch` / `invitation_unusable` | Invitation problem | Create a new invitation (check `expected_entra_tid`) |
+Other checks: `AUTH_URL` and the redirect URI `<AUTH_URL>/api/auth/callback/microsoft-entra-id` match the registration; the client secret has not expired (an expired secret = login outage); env values have no trailing newline or BOM; while the gate is active (kept through the cutover, OQ-039 A), users also need the gate key.
+
+### Emergency rollback
+Set `AUTH_MODE=demo` in Vercel (Production) and redeploy. Warning: the demo owner (`['*']`) returns for anyone who passes the gate. Full criteria and side effects: `docs/runbooks/cutover-entra.md` §4–5.
+
 ## Hard rules (unchanged)
 Tenant isolation via Postgres RLS — no cross-tenant reads, ever. Configuration over customization — no industry branches. AI only through `@hub/ai`, cost-tagged + audited. Every mutation audited. If anything is ambiguous, append to `specs/OPEN-QUESTIONS.md` and stop that thread — don't guess.
 
