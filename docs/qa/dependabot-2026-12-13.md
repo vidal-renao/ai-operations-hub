@@ -40,3 +40,10 @@
 5. **Con spec propia:** `zod` 4 y `drizzle-orm` ≥ 0.45 (cambios de API en todo el monorepo).
 
 Las moderadas y la baja no se detallan aquí; la lista completa se obtiene con `pnpm audit`.
+
+## 5. Actualización 2026-12-14 — `next` 15.5.27 → 15.5.29 (autorizada por el propietario)
+
+- Cambio: `apps/web/package.json` (`next` `^15.5.29`) y `pnpm-lock.yaml`. Sin otras dependencias directas modificadas.
+- Resultado en `pnpm audit` (**Verified**): críticas 5 → 4, altas 38 → 37, moderadas 26 → 23. Desaparecen los avisos de `next`: GHSA-2464-fhr4-w9xw (crítica, RCE en la optimización de imágenes con SVG) y GHSA-p3m5-59mp-jv5r (alta, DoS con Server Actions), entre otros.
+- Siguen abiertos (sin cambios): `sharp` 0.34.5 vía `next` (alta; **Unknown** si una versión posterior de `next` 15.5.x lo sube), `postcss` 8.4.31 vía `next`, `xlsx`, `@xmldom/xmldom`, `zod` 3.x, `drizzle-orm` 0.33 y las de desarrollo (`vitest`, `eslint`).
+- Validación local: `pnpm typecheck`, `pnpm lint` y `pnpm test` (718 pasados, 150 omitidos) en verde; `next build` compila con 15.5.29. `rls-check` no se ejecutó en local (sin `DATABASE_URL`); lo cubre CI.
