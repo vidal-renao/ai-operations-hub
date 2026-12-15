@@ -6,6 +6,8 @@ export interface NavEntry {
   icon: string;
   bucket: NavBucket;
   requiredPermission: string | null;
+  /** All listed permissions are required in addition to requiredPermission. */
+  requiredPermissions?: readonly string[];
 }
 
 export interface ModuleManifest {

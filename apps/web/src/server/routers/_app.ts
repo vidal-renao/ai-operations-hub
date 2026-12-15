@@ -8,6 +8,12 @@ import { crmRouter } from './crm.js';
 import { membersRouter } from './members.js';
 import { rolesRouter } from './roles.js';
 import { settingsRouter } from './settings.js';
+import { crmActivityRouter } from './crm-activity.js';
+import { crmDocumentRouter } from './crm-document.js';
+import { mspCrmRouter } from './msp-crm.js';
+import { mspServiceRouter } from './msp-service.js';
+import { realEstateCrmRouter } from './real-estate-crm.js';
+import { hotelCrmRouter } from './hotel-crm.js';
 
 export const appRouter = router({
   itsm:     itsmRouter,
@@ -19,6 +25,12 @@ export const appRouter = router({
   members:  membersRouter,
   roles:    rolesRouter,
   settings: settingsRouter,
+  crmActivity: crmActivityRouter,
+  crmDocument: crmDocumentRouter,
+  mspCrm: mspCrmRouter,
+  mspService: mspServiceRouter,
+  realEstateCrm: realEstateCrmRouter,
+  hotelCrm: hotelCrmRouter,
 });
 
 export type AppRouter = typeof appRouter;

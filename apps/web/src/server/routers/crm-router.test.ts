@@ -61,7 +61,7 @@ describe('crm router — permission gates (FR-CRM-11)', () => {
     await expect(c.createContact({ tenantSlug: SLUG, firstName: 'A', lastName: 'B' })).rejects.toMatchObject(forbidden);
     await expect(c.updateContact({ tenantSlug: SLUG, id: ID, firstName: 'C' })).rejects.toMatchObject(forbidden);
     await expect(
-      c.createDeal({ tenantSlug: SLUG, title: 'D', accountId: ID, currency: 'CHF' }),
+      c.createDeal({ tenantSlug: SLUG, title: 'D', accountId: ID, stage: 'lead', amount: '0', currency: 'CHF' }),
     ).rejects.toMatchObject(forbidden);
     await expect(c.updateDeal({ tenantSlug: SLUG, id: ID, stage: 'won' })).rejects.toMatchObject(forbidden);
   });
@@ -70,24 +70,34 @@ describe('crm router — permission gates (FR-CRM-11)', () => {
     const c = caller(['crm.record.view', 'crm.record.manage']);
     await expect(c.listDeals({ tenantSlug: SLUG, stage: 'bogus' as never })).rejects.toMatchObject({ code: 'BAD_REQUEST' });
     await expect(
-      c.createDeal({ tenantSlug: SLUG, title: 'D', accountId: ID, currency: 'CHF', amount: '-1' }),
+      c.createDeal({ tenantSlug: SLUG, title: 'D', accountId: ID, stage: 'lead', currency: 'CHF', amount: '-1' }),
     ).rejects.toMatchObject({ code: 'BAD_REQUEST' });
     await expect(
       c.createContact({ tenantSlug: SLUG, firstName: 'A', lastName: 'B', email: 'bad' }),
     ).rejects.toMatchObject({ code: 'BAD_REQUEST' });
   });
+
+  it('rejects a deal without explicit stage or amount (OQ-004: nothing inferred)', async () => {
+    const c = caller(['crm.record.view', 'crm.record.manage']);
+    await expect(
+      c.createDeal({ tenantSlug: SLUG, title: 'D', accountId: ID, amount: '0', currency: 'CHF' } as never),
+    ).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    await expect(
+      c.createDeal({ tenantSlug: SLUG, title: 'D', accountId: ID, stage: 'lead', currency: 'CHF' } as never),
+    ).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+  });
 });
 
 const ACCOUNT: CrmAccount = {
-  id: ACC_ID, tenantId: TENANT, name: 'Acme', industry: null, website: null, phone: null, notes: null,
+  id: ACC_ID, tenantId: TENANT, name: 'Acme', industry: null, website: null, email: null, phone: null, notes: null,
   createdAt: NOW, updatedAt: NOW,
 };
 const CONTACT: CrmContact = {
-  id: CON_ID, tenantId: TENANT, firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.com',
-  phone: '+41 79 000 00 00', jobTitle: 'CTO', accountId: null, createdAt: NOW, updatedAt: NOW,
+  id: CON_ID, tenantId: TENANT, firstName: 'Ada', lastName: 'Lovelace', name: 'Ada Lovelace', email: 'ada@example.com',
+  phone: '+41 79 000 00 00', jobTitle: 'CTO', notes: null, accountId: null, createdAt: NOW, updatedAt: NOW,
 };
 const DEAL: CrmDeal = {
-  id: ID, tenantId: TENANT, title: 'Deal', accountId: ACC_ID, contactId: null, stage: 'lead',
+  id: ID, tenantId: TENANT, title: 'Deal', notes: null, accountId: ACC_ID, contactId: null, stage: 'lead',
   amount: '10.00', currency: 'CHF', expectedCloseDate: null, createdAt: NOW, updatedAt: NOW,
 };
 const PII = ['Ada', 'Lovelace', 'ada@example.com', '+41 79 000 00 00', 'Augusta', 'Byron', 'aug@example.com', '+41 79 111 11 11'];
@@ -153,7 +163,7 @@ describe('crm router — audit on every mutation (FR-CRM-09)', () => {
 
   it('createDeal -> crm.deal.create / crm_deal', async () => {
     vi.mocked(createCrmDeal).mockResolvedValue(DEAL);
-    await caller(MANAGER).createDeal({ tenantSlug: SLUG, title: 'Deal', accountId: ACC_ID, currency: 'CHF' });
+    await caller(MANAGER).createDeal({ tenantSlug: SLUG, title: 'Deal', accountId: ACC_ID, stage: 'lead', amount: '0', currency: 'CHF' });
     expect(auditCall()).toMatchObject({
       action: 'crm.deal.create', entityType: 'crm_deal', entityId: ID, payload: { title: 'Deal', stage: 'lead' },
     });
@@ -185,7 +195,7 @@ describe('crm router — audit on every mutation (FR-CRM-09)', () => {
     await expect(c.createContact({ tenantSlug: SLUG, firstName: 'A', lastName: 'B' })).rejects.toThrow('audit down');
     await expect(c.updateContact({ tenantSlug: SLUG, id: CON_ID, jobTitle: 'CEO' })).rejects.toThrow('audit down');
     await expect(
-      c.createDeal({ tenantSlug: SLUG, title: 'D', accountId: ACC_ID, currency: 'CHF' }),
+      c.createDeal({ tenantSlug: SLUG, title: 'D', accountId: ACC_ID, stage: 'lead', amount: '0', currency: 'CHF' }),
     ).rejects.toThrow('audit down');
     await expect(c.updateDeal({ tenantSlug: SLUG, id: ID, stage: 'won' })).rejects.toThrow('audit down');
   });
@@ -202,7 +212,7 @@ describe('crm router — reference errors (FR-CRM-03 AC2: validation error, not 
     const expected = { code: 'BAD_REQUEST', cause: { field: 'accountId' } };
     await expect(c.createContact({ tenantSlug: SLUG, firstName: 'A', lastName: 'B', accountId: ACC_ID })).rejects.toMatchObject(expected);
     await expect(c.updateContact({ tenantSlug: SLUG, id: CON_ID, accountId: ACC_ID })).rejects.toMatchObject(expected);
-    await expect(c.createDeal({ tenantSlug: SLUG, title: 'D', accountId: ACC_ID, currency: 'CHF' })).rejects.toMatchObject(expected);
+    await expect(c.createDeal({ tenantSlug: SLUG, title: 'D', accountId: ACC_ID, stage: 'lead', amount: '0', currency: 'CHF' })).rejects.toMatchObject(expected);
     await expect(c.updateDeal({ tenantSlug: SLUG, id: ID, accountId: ACC_ID })).rejects.toMatchObject(expected);
   });
 
@@ -213,7 +223,7 @@ describe('crm router — reference errors (FR-CRM-03 AC2: validation error, not 
     vi.mocked(updateCrmDeal).mockRejectedValue(err);
     const expected = { code: 'BAD_REQUEST', cause: { field: 'contactId' } };
     await expect(
-      c.createDeal({ tenantSlug: SLUG, title: 'D', accountId: ACC_ID, contactId: CON_ID, currency: 'CHF' }),
+      c.createDeal({ tenantSlug: SLUG, title: 'D', accountId: ACC_ID, contactId: CON_ID, stage: 'lead', amount: '0', currency: 'CHF' }),
     ).rejects.toMatchObject(expected);
     await expect(c.updateDeal({ tenantSlug: SLUG, id: ID, contactId: CON_ID })).rejects.toMatchObject(expected);
   });

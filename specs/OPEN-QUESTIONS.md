@@ -337,3 +337,24 @@
 - Options: A) Mantener el rechazo, pero mostrar un mensaje específico (p. ej. «Tu cuenta de Microsoft no tiene email; pide a tu administrador que lo configure») y documentar en el runbook de alta que el usuario debe tener `mail`. B) Usar `preferred_username`/`upn` como email cuando falte `email`, solo para tenants de `AUTH_ALLOWED_ENTRA_TENANTS` (requiere revisión de seguridad frente a OQ-020: el UPN lo controla el administrador del tenant, pero cambia la regla de vinculación por email). C) Dejarlo como está y documentar solo el requisito operativo.
 - Recommendation: A (no cambia la lógica de seguridad; elimina un diagnóstico confuso). B solo con spec propia y revisión del CTO.
 - Status: RESOLVED — Aprobado por el propietario 2026-12-13 («arreglalo todo»): opción A. Implementado: `signInCallbackResult` (`apps/web/src/lib/auth-signin.ts`) redirige `missing_email` a `/login?error=MissingEmail` (Auth.js no crea sesión al redirigir); el resto de motivos siguen en `AccessDenied` genérico a propósito. Mensajes `auth.errors.MissingEmail` en EN y ES. Requisito del atributo `mail` documentado en `docs/runbooks/entra-login-setup.md` §1.5.
+
+## OQ-041 — Recuperación del CRM sectorial: versión de `zod` y orden de la migración
+- Context: la línea sectorial usa `zod` 4.6.7; `main` usa `zod` 3.25. Ver `docs/plans/sector-crm-recovery-plan.md`.
+- Question: ¿Se adapta el código sectorial a `zod` 3 o se migra primero `main` a `zod` 4 como tarea propia?
+- Options: A) Adaptar a `zod` 3 (menor riesgo, sin migrar versiones). B) Migrar `main` a `zod` 4 antes. 
+- Recommendation: A.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-15 («Apruebo las tres A»): opción A. Implementado: adaptado a `zod` 3 (sin migrar versiones).
+
+## OQ-042 — Recuperación del CRM sectorial: evolución de `crm_contact` en la base compartida
+- Context: la rama añade `crm_contact.name` (con `UPDATE` de filas existentes), columnas nuevas y restricciones en `hub.role`/`hub.membership`.
+- Question: ¿Se aprueba una migración aditiva `hub_025` que mantenga `first_name`/`last_name` y añada solo lo necesario, sin tocar `role`/`membership`, aplicada a `focgfmhgfmhmcbywwsej` con copia previa?
+- Options: A) Sí, aditiva y mínima. B) Reutilizar `hub_023_crm_compat_existing` tal cual (más cambios en tablas de auth).
+- Recommendation: A.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-15 («Apruebo las tres A»): opción A. Implementado: migración aditiva `hub_025` (más `hub_026`–`hub_033` para las tablas sectoriales); no toca `role`/`membership`; requiere copia previa y confirmación expresa antes de aplicarla a la base compartida.
+
+## OQ-043 — Recuperación del CRM sectorial: autenticación
+- Context: `0010-sector-crm.md` sustituye Entra por Supabase Auth; `main` usa Auth.js + Entra (ADR-006).
+- Question: ¿Se mantiene Entra y se ignora esa parte de `0010-sector-crm.md`?
+- Options: A) Mantener Entra. B) Volver a Supabase Auth.
+- Recommendation: A.
+- Status: RESOLVED — Aprobado por el propietario 2026-12-15 («Apruebo las tres A»): opción A. Implementado: se mantiene Entra (Auth.js); se ignora la parte Supabase Auth de `0010-sector-crm.md`.

@@ -19,7 +19,7 @@ const testConfig: HubConfig = {
 };
 
 describe('resolveNavigation', () => {
-  it('Hotel / IT / Legal produce 3 distinct menus from one build', () => {
+  it('Hotel / IT / Real Estate produce 3 distinct menus from one build', () => {
     const hotel = resolveNavigation({
       activeModules: ['hotel', 'crm', 'finance', 'knowledge', 'ai_agents', 'automation'],
       userPermissions: ['*'],
@@ -30,8 +30,8 @@ describe('resolveNavigation', () => {
       userPermissions: ['*'],
       config: testConfig,
     });
-    const legal = resolveNavigation({
-      activeModules: ['legal', 'crm', 'documents', 'finance', 'knowledge', 'ai_agents'],
+    const realEstate = resolveNavigation({
+      activeModules: ['real_estate', 'crm', 'documents'],
       userPermissions: ['*'],
       config: testConfig,
     });
@@ -40,8 +40,8 @@ describe('resolveNavigation', () => {
       s.flatMap(sec => sec.items.map(i => i.href)).sort();
 
     expect(hrefs(hotel)).not.toEqual(hrefs(itsm));
-    expect(hrefs(itsm)).not.toEqual(hrefs(legal));
-    expect(hrefs(hotel)).not.toEqual(hrefs(legal));
+    expect(hrefs(itsm)).not.toEqual(hrefs(realEstate));
+    expect(hrefs(hotel)).not.toEqual(hrefs(realEstate));
   });
 
   it('hotel has hotel-specific nav, itsm has ticket nav', () => {
@@ -69,6 +69,32 @@ describe('resolveNavigation', () => {
     expect(hrefs).not.toContain('/itsm/assets');    // requires itsm.asset.manage
     expect(hrefs).not.toContain('/ai/agents');       // requires ai.agents.manage
     expect(hrefs).toContain('/ai/copilot');
+  });
+
+  it('exposes common CRM tasks only to CRM readers', () => {
+    const reader = resolveNavigation({ activeModules: ['crm'], userPermissions: ['crm.record.view'], config: testConfig });
+    const outsider = resolveNavigation({ activeModules: ['crm'], userPermissions: [], config: testConfig });
+    expect(reader.flatMap((section) => section.items.map((item) => item.href))).toContain('/crm/tasks');
+    expect(outsider.flatMap((section) => section.items.map((item) => item.href))).not.toContain('/crm/tasks');
+  });
+
+  it('shows sector screens only when their module and CRM permission are active', () => {
+    const hotelReader = resolveNavigation({ activeModules: ['hotel', 'crm'], userPermissions: ['crm.record.view'], config: testConfig });
+    const hotelOutsider = resolveNavigation({ activeModules: ['hotel'], userPermissions: [], config: testConfig });
+    const realEstateReader = resolveNavigation({ activeModules: ['real_estate', 'crm'], userPermissions: ['crm.record.view'], config: testConfig });
+    const hrefs = (sections: ReturnType<typeof resolveNavigation>) => sections.flatMap((section) => section.items.map((item) => item.href));
+    expect(hrefs(hotelReader)).toContain('/hotel/reservations');
+    expect(hrefs(hotelOutsider)).not.toContain('/hotel/reservations');
+    expect(hrefs(realEstateReader)).toContain('/real-estate/properties');
+    expect(hrefs(hotelReader)).not.toContain('/real-estate/properties');
+  });
+
+  it('requires both CRM view and asset management for MSP assets and maintenance', () => {
+    const hrefs = (permissions: string[]) => resolveNavigation({ activeModules: ['msp_crm'], userPermissions: permissions, config: testConfig })
+      .flatMap((section) => section.items.map((item) => item.href));
+    expect(hrefs(['crm.record.view'])).not.toContain('/crm/msp/assets');
+    expect(hrefs(['itsm.asset.manage'])).not.toContain('/crm/msp/maintenance');
+    expect(hrefs(['crm.record.view', 'itsm.asset.manage'])).toEqual(expect.arrayContaining(['/crm/msp/assets', '/crm/msp/maintenance']));
   });
 
   it('sections are ordered by nav.order position (home < modules < ai < insights < admin)', () => {

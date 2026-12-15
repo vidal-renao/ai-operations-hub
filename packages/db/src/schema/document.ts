@@ -1,4 +1,4 @@
-import { pgSchema, uuid, text, integer, timestamp, jsonb } from 'drizzle-orm/pg-core';
+import { pgSchema, uuid, text, integer, timestamp, jsonb, unique } from 'drizzle-orm/pg-core';
 import { organization } from './organization.js';
 
 const hubSchema = pgSchema('hub');
@@ -36,7 +36,9 @@ export const document = hubSchema.table('document', {
   createdBy:  text('created_by').notNull().default('unknown'),
   createdAt:  timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt:  timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-});
+}, (table) => ({
+  tenantIdentity: unique('document_id_tenant_unique').on(table.id, table.tenantId),
+}));
 
 export type KnowledgeSource    = typeof knowledgeSource.$inferSelect;
 export type NewKnowledgeSource = typeof knowledgeSource.$inferInsert;

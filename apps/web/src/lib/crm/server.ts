@@ -7,9 +7,11 @@
 import { notFound } from 'next/navigation';
 import { TRPCError } from '@trpc/server';
 import { hasPermission } from '@hub/core';
+import { getOrganizationBySlug } from '@hub/db';
 import { getSession } from '@/lib/auth';
 import { getLocale } from '@/lib/i18n';
 import { crmRouter } from '@/server/routers/crm';
+import type { TenantAccess } from '@/app/app/[tenantSlug]/authorize';
 import type { CrmLocale } from './format';
 
 export const VIEW_PERMISSION = 'crm.record.view';
@@ -19,9 +21,17 @@ export type CrmCaller = ReturnType<typeof crmRouter.createCaller>;
 
 export interface CrmAccess {
   caller: CrmCaller;
+  /** Identity and permissions the sector CRM data loaders need (activity, documents). */
+  session: TenantAccess;
   canView: boolean;
   canManage: boolean;
   locale: CrmLocale;
+}
+
+async function tenantIdOrNotFound(slug: string): Promise<string> {
+  const organization = await getOrganizationBySlug(slug);
+  if (!organization) notFound();
+  return organization.id;
 }
 
 export async function getCrmAccess(tenantSlug: string): Promise<CrmAccess> {
@@ -31,6 +41,7 @@ export async function getCrmAccess(tenantSlug: string): Promise<CrmAccess> {
   });
   return {
     caller,
+    session: { actorId: session.actorId, tenantSlug, tenantId: await tenantIdOrNotFound(tenantSlug), permissions: session.permissions },
     canView: hasPermission(session.permissions, VIEW_PERMISSION),
     canManage: hasPermission(session.permissions, MANAGE_PERMISSION),
     locale: await getLocale(),

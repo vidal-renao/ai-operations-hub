@@ -22,7 +22,8 @@ import {
 import type { CrmAccount, CrmContact, CrmDeal } from '../index.js';
 
 const DATABASE_URL = process.env['DATABASE_URL'];
-const describeDb = DATABASE_URL ? describe : describe.skip;
+const DATABASE_SERVICE_URL = process.env['DATABASE_SERVICE_URL'];
+const describeDb = DATABASE_URL && DATABASE_SERVICE_URL ? describe : describe.skip;
 
 describeDb('CRM cross-tenant isolation (NFR-CRM-01) — real database', () => {
   let sql: ReturnType<typeof postgres>;
@@ -33,11 +34,9 @@ describeDb('CRM cross-tenant isolation (NFR-CRM-01) — real database', () => {
   let dealA: CrmDeal;
   let accountB: CrmAccount;
 
-  // Seeds run through the repositories as the connection owner (BYPASSRLS), which is
-  // how the app writes. Reads that must respect RLS go through SET LOCAL ROLE below.
+  // Service creates and removes fixtures; repositories use the RLS runtime role.
   beforeAll(async () => {
-    // TLS follows the sslmode in DATABASE_URL; no certificate verification is forced here.
-    sql = postgres(DATABASE_URL as string, { max: 2, prepare: false });
+    sql = postgres(DATABASE_SERVICE_URL as string, { max: 2, prepare: false });
     const orgs = await sql<{ id: string }[]>`
       INSERT INTO hub.organization (name, slug, industry)
       VALUES ('itest A', ${`itest-a-${randomUUID()}`}, 'it'),

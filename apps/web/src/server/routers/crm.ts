@@ -7,7 +7,8 @@ import {
   CrmReferenceNotFoundError, buildCreateAuditPayload, buildUpdateAuditPayload,
 } from '@hub/db';
 import type { AuditFieldMap, CrmAuditEntity, CrmAccount, CrmContact, CrmDeal, HubDb } from '@hub/db';
-import { router, permissionProcedure } from '../trpc.js';
+import { router, strictPermissionProcedure, mergeRouters } from '../trpc.js';
+import { sectorCrmRouter } from './crm-sector.js';
 import {
   ListAccountsInput, GetByIdInput, CreateAccountInput, UpdateAccountInput,
   ListContactsInput, CreateContactInput, UpdateContactInput,
@@ -92,17 +93,17 @@ async function auditUpdate<E extends CrmAuditEntity>(
 
 // ── router ───────────────────────────────────────────────────────────────────
 
-export const crmRouter = router({
+const legacyCrmRouter = router({
 
   // accounts
-  listAccounts: permissionProcedure(VIEW)
+  listAccounts: strictPermissionProcedure(VIEW)
     .input(ListAccountsInput).output(AccountPageOutput)
     .query(async ({ input }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
       return withTenant(tenantId, (db) => listCrmAccounts(db, tenantId, { page: input.page, pageSize: input.pageSize }));
     }),
 
-  getAccount: permissionProcedure(VIEW)
+  getAccount: strictPermissionProcedure(VIEW)
     .input(GetByIdInput).output(AccountOutput)
     .query(async ({ input }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
@@ -113,7 +114,7 @@ export const crmRouter = router({
       });
     }),
 
-  createAccount: permissionProcedure(MANAGE)
+  createAccount: strictPermissionProcedure(MANAGE)
     .input(CreateAccountInput).output(AccountOutput)
     .mutation(async ({ input, ctx }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
@@ -124,7 +125,7 @@ export const crmRouter = router({
       });
     }),
 
-  updateAccount: permissionProcedure(MANAGE)
+  updateAccount: strictPermissionProcedure(MANAGE)
     .input(UpdateAccountInput).output(AccountOutput)
     .mutation(async ({ input, ctx }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
@@ -138,7 +139,7 @@ export const crmRouter = router({
     }),
 
   // contacts
-  listContacts: permissionProcedure(VIEW)
+  listContacts: strictPermissionProcedure(VIEW)
     .input(ListContactsInput).output(ContactPageOutput)
     .query(async ({ input }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
@@ -149,7 +150,7 @@ export const crmRouter = router({
       ));
     }),
 
-  getContact: permissionProcedure(VIEW)
+  getContact: strictPermissionProcedure(VIEW)
     .input(GetByIdInput).output(ContactOutput)
     .query(async ({ input }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
@@ -160,7 +161,7 @@ export const crmRouter = router({
       });
     }),
 
-  createContact: permissionProcedure(MANAGE)
+  createContact: strictPermissionProcedure(MANAGE)
     .input(CreateContactInput).output(ContactOutput)
     .mutation(async ({ input, ctx }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
@@ -171,7 +172,7 @@ export const crmRouter = router({
       }));
     }),
 
-  updateContact: permissionProcedure(MANAGE)
+  updateContact: strictPermissionProcedure(MANAGE)
     .input(UpdateContactInput).output(ContactOutput)
     .mutation(async ({ input, ctx }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
@@ -185,7 +186,7 @@ export const crmRouter = router({
     }),
 
   // deals
-  listDeals: permissionProcedure(VIEW)
+  listDeals: strictPermissionProcedure(VIEW)
     .input(ListDealsInput).output(DealPageOutput)
     .query(async ({ input }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
@@ -197,7 +198,7 @@ export const crmRouter = router({
       return { ...page, items: page.items.map((d) => DealOutput.parse(d)) };
     }),
 
-  getDeal: permissionProcedure(VIEW)
+  getDeal: strictPermissionProcedure(VIEW)
     .input(GetByIdInput).output(DealOutput)
     .query(async ({ input }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
@@ -208,7 +209,7 @@ export const crmRouter = router({
       });
     }),
 
-  createDeal: permissionProcedure(MANAGE)
+  createDeal: strictPermissionProcedure(MANAGE)
     .input(CreateDealInput).output(DealOutput)
     .mutation(async ({ input, ctx }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
@@ -219,7 +220,7 @@ export const crmRouter = router({
       }));
     }),
 
-  updateDeal: permissionProcedure(MANAGE)
+  updateDeal: strictPermissionProcedure(MANAGE)
     .input(UpdateDealInput).output(DealOutput)
     .mutation(async ({ input, ctx }) => {
       const tenantId = await resolveTenantId(input.tenantSlug);
@@ -233,4 +234,5 @@ export const crmRouter = router({
     }),
 });
 
+export const crmRouter = mergeRouters(legacyCrmRouter, sectorCrmRouter);
 export type CrmRouter = typeof crmRouter;

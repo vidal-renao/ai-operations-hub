@@ -96,8 +96,8 @@ export const CreateDealInput = TenantInput.extend({
   title:             z.string().trim().min(1).max(200),
   accountId:         Id,
   contactId:         Id.nullable().optional(),
-  stage:             DealStage.default('lead'),
-  amount:            Amount.default('0'),
+  stage:             DealStage,
+  amount:            Amount,
   currency:          Currency,
   expectedCloseDate: IsoDate.nullable().optional(),
 });

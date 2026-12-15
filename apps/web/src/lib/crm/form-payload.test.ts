@@ -60,17 +60,22 @@ describe('contactPayload', () => {
 });
 
 describe('dealPayload', () => {
-  const base = { title: 'Big deal', accountId: ACC, contactId: '', amount: '1500.50', currency: 'chf', expectedCloseDate: '' };
+  const base = { title: 'Big deal', accountId: ACC, contactId: '', stage: 'qualified', amount: '1500.50', currency: 'chf', expectedCloseDate: '' };
 
   it('normalizes currency to upper case, empty contact/date to null', () => {
     const r = createDealPayload(base, SLUG);
     expect(r.ok && r.data).toMatchObject({
-      tenantSlug: SLUG, title: 'Big deal', accountId: ACC, contactId: null,
+      tenantSlug: SLUG, title: 'Big deal', accountId: ACC, contactId: null, stage: 'qualified',
       amount: '1500.50', currency: 'CHF', expectedCloseDate: null,
     });
   });
 
-  it('never sends stage (pipeline stage control is task 4)', () => {
+  it('requires an explicit stage and amount on create (no inferred values)', () => {
+    expect(createDealPayload({ ...base, stage: '', amount: '' }, SLUG))
+      .toEqual({ ok: false, errors: { stage: 'required', amount: 'required' } });
+  });
+
+  it('never sends stage on update (stage changes through the stage-only control)', () => {
     const r = updateDealPayload({ ...base, contactId: CON, expectedCloseDate: '2026-03-05' }, SLUG, ID);
     expect(r.ok && r.data).toMatchObject({ id: ID, contactId: CON, expectedCloseDate: '2026-03-05' });
     expect(r.ok && Object.keys(r.data).includes('stage')).toBe(false);
@@ -94,7 +99,7 @@ describe('dealPayload', () => {
 describe('create vs update builders (no union, no cast needed by callers)', () => {
   const acc = { name: 'Acme', industry: '', website: '', phone: '', notes: '' };
   const con = { firstName: 'Ada', lastName: 'L', email: '', phone: '', jobTitle: '', accountId: '' };
-  const deal = { title: 'D', accountId: ACC, contactId: '', amount: '1', currency: 'CHF', expectedCloseDate: '' };
+  const deal = { title: 'D', accountId: ACC, contactId: '', stage: 'lead', amount: '1', currency: 'CHF', expectedCloseDate: '' };
 
   it('create payloads never carry an id', () => {
     const a = createAccountPayload(acc, SLUG);

@@ -2,6 +2,11 @@ import { and, count, desc, eq, ilike, or, sql, type SQL } from 'drizzle-orm';
 import type { HubDb } from '../client.js';
 import { crmAccount, crmContact, crmDeal } from '../schema/crm.js';
 import type { CrmAccount, CrmContact, CrmDeal, CrmDealStage } from '../schema/crm.js';
+export {
+  listCrmTasks, getCrmTask, createCrmTask, updateCrmTask,
+  listCrmAccountOptions, listCrmContactOptions, listCrmDealOptions,
+} from './crm-work.js';
+export type { CreateCrmTaskData, UpdateCrmTaskData, CrmTaskListFilters } from './crm-work.js';
 
 /**
  * CRM repositories (spec 0010 §8 task 2). Every function takes the transaction-scoped
