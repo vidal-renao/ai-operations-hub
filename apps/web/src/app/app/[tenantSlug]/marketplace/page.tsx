@@ -1,14 +1,40 @@
 import { notFound } from 'next/navigation';
-import { hubConfig } from '@hub/core';
+import { hubConfig, hasPermission } from '@hub/core';
 import { getOrganizationBySlug } from '@/lib/db';
+import { getSession } from '@/lib/auth';
+import { getPlatformText } from '@/lib/platform';
+import { NoAccess } from '@/components/page';
 import { toggleModuleAction } from './actions';
 
 interface MarketplacePageProps {
   params: Promise<{ tenantSlug: string }>;
+  searchParams: Promise<{ error?: string }>;
 }
 
-export default async function MarketplacePage({ params }: MarketplacePageProps) {
+export const dynamic = 'force-dynamic';
+
+const ERROR_TEXT: Record<string, string> = {
+  missing_dependencies: 'Cannot activate: required modules are not active',
+  required_by_active_module: 'Cannot deactivate: other active modules depend on it',
+  unknown_module: 'Unknown module',
+  not_found: 'Organisation not found',
+};
+
+function describeError(code: string): string {
+  const [reason = '', modules = ''] = code.split(':');
+  const base = ERROR_TEXT[reason] ?? 'The change was rejected';
+  return modules ? `${base} (${modules.split(',').join(', ')}).` : `${base}.`;
+}
+
+export default async function MarketplacePage({ params, searchParams }: MarketplacePageProps) {
   const { tenantSlug } = await params;
+  const { error } = await searchParams;
+  const session = await getSession({ tenantSlug });
+  if (!session.authenticated || !session.member) notFound();
+  if (!hasPermission(session.permissions, 'platform.marketplace.manage')) {
+    const { t } = await getPlatformText();
+    return <NoAccess title={t('common.no_access')} body={t('settings.forbidden')} />;
+  }
   const tenant = await getOrganizationBySlug(tenantSlug);
   if (!tenant) notFound();
 
@@ -29,6 +55,12 @@ export default async function MarketplacePage({ params }: MarketplacePageProps) 
         Activate or deactivate modules for <strong>{tenant.name}</strong>.
         Changes take effect immediately — no redeploy needed.
       </p>
+
+      {error ? (
+        <p role="alert" className="mb-4 rounded-lg border border-hub-slate-200 bg-white p-3 text-body text-ink">
+          {describeError(error)}
+        </p>
+      ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {modules.map(module => {
