@@ -1,6 +1,6 @@
 # Plan de cutover y rollback a `AUTH_MODE=entra` (T-1054, Fase D)
 
-**Estado: Proposed.** Redactado el 2026-12-13 y actualizado el 2026-12-14 con lo verificado en previews (ver §8). **No se ha ejecutado nada en producción** y **no se ejecuta sin confirmación explícita del CTO/propietario** (spec `0009-real-auth.md`, ADR-006, `docs/plans/T-1053-auth-plan.md` §Fase D).
+**Estado: ejecutado el 2026-12-15 por orden expresa del propietario; verificación parcial (ver `docs/qa/T-1054-cutover.md`); revisión de seguridad del CTO (P1) Pending.** Texto original: **Proposed.** Redactado el 2026-12-13 y actualizado el 2026-12-14 con lo verificado en previews (ver §8). **No se ha ejecutado nada en producción** y **no se ejecuta sin confirmación explícita del CTO/propietario** (spec `0009-real-auth.md`, ADR-006, `docs/plans/T-1053-auth-plan.md` §Fase D).
 Etiquetas: **Verified** (comprobado en el repo hoy) · **Proposed** · **Pending** · **Unknown**.
 
 Documentos relacionados: `docs/runbooks/entra-login-setup.md` (registro de Entra, preflight, checklist de login real) y `docs/CTO-GUIDE.md`.
