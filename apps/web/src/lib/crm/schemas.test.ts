@@ -8,12 +8,17 @@ const T = { tenantSlug: 'novatech-msp' };
 const UUID = '00000000-0000-4000-8000-000000000001';
 
 describe('CRM Zod schemas', () => {
-  const deal = { ...T, title: 'Deal', accountId: UUID, currency: 'chf', amount: '100.50' };
+  const deal = { ...T, title: 'Deal', accountId: UUID, stage: 'lead', currency: 'chf', amount: '100.50' };
 
   it('accepts a valid deal and normalizes currency to upper case', () => {
     const r = CreateDealInput.parse(deal);
     expect(r.currency).toBe('CHF');
-    expect(r.stage).toBe('lead');
+  });
+
+  it('requires an explicit stage and amount on creation (no inferred commercial values)', () => {
+    expect(CreateDealInput.safeParse({ ...deal, stage: undefined }).success).toBe(false);
+    expect(CreateDealInput.safeParse({ ...deal, amount: undefined }).success).toBe(false);
+    expect(CreateDealInput.safeParse({ ...deal, amount: '0' }).success).toBe(true);
   });
 
   it('rejects an invalid stage', () => {

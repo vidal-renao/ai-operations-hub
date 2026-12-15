@@ -4,6 +4,7 @@ import { TenantRowNotFoundError } from '@hub/db';
 import type { TrpcContext } from './context.js';
 
 const t = initTRPC.context<TrpcContext>().create();
+export const mergeRouters = t.mergeRouters;
 
 export const router    = t.router;
 export const middleware = t.middleware;
@@ -32,8 +33,8 @@ const mapTenantNotFound = middleware(async ({ ctx, next }) => {
  * Without `sessionFor` (demo mode, in-process callers that already hold a resolved session)
  * behaviour is unchanged.
  */
-export function permissionProcedure(required: string) {
-  return t.procedure.use(
+function permissionMiddleware(required: string) {
+  return (
     middleware(async ({ ctx, next, getRawInput }) => {
       let effective = ctx;
       if (ctx.sessionFor) {
@@ -57,6 +58,37 @@ export function permissionProcedure(required: string) {
         });
       }
       return next({ ctx: effective });
+    })
+  );
+}
+
+export function permissionProcedure(required: string) {
+  return t.procedure.use(permissionMiddleware(required)).use(mapTenantNotFound);
+}
+
+/**
+ * `permissionProcedure` plus two checks for in-process and demo callers, used by the CRM and sector
+ * routers (spec 0010-sector-crm, NFR-CRMSEC-01): an anonymous actor is rejected before any
+ * permission or data access, and the tenant named in the input must be the one the context was
+ * resolved for, so a forged `tenantSlug` cannot reach another tenant's rows. With `sessionFor`
+ * (HTTP in AUTH_MODE=entra) the tenant already comes from the session, so only the base checks run.
+ */
+export function strictPermissionProcedure(required: string) {
+  return t.procedure.use(
+    middleware(async ({ ctx, next, getRawInput }) => {
+      if (!ctx.actorId) {
+        throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Authentication required' });
+      }
+      const input: unknown = await getRawInput();
+      // An HTTP demo context carries no tenant header (the browser client does not send one), so an empty
+      // `ctx.tenantSlug` means "not bound to a tenant" and only a bound context is compared.
+      if (
+        !ctx.sessionFor && ctx.tenantSlug !== '' && input !== null && typeof input === 'object'
+        && 'tenantSlug' in input && input.tenantSlug !== ctx.tenantSlug
+      ) {
+        throw new TRPCError({ code: 'FORBIDDEN', message: 'Tenant access denied' });
+      }
+      return next({ ctx });
     }),
-  ).use(mapTenantNotFound);
+  ).use(permissionMiddleware(required)).use(mapTenantNotFound);
 }

@@ -1,5 +1,7 @@
-import { pgSchema, text, uuid, timestamp, jsonb } from 'drizzle-orm/pg-core';
+import { foreignKey, index, pgSchema, text, uuid, timestamp, jsonb, unique } from 'drizzle-orm/pg-core';
 import { organization } from './organization.js';
+import { crmAccount } from './crm.js';
+import { mspContract } from './msp-crm.js';
 
 const hubSchema = pgSchema('hub');
 
@@ -11,9 +13,18 @@ export const itsmAsset = hubSchema.table('itsm_asset', {
   serialNumber: text('serial_number'),
   status:       text('status').notNull().default('active'),
   assignedTo:   text('assigned_to'),
+  accountId:    uuid('account_id'),
   createdAt:    timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt:    timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-});
+}, (table) => ({
+  tenantIdentity: unique('itsm_asset_id_tenant_unique').on(table.id, table.tenantId),
+  customer: foreignKey({
+    name: 'itsm_asset_account_tenant_fk',
+    columns: [table.accountId, table.tenantId],
+    foreignColumns: [crmAccount.id, crmAccount.tenantId],
+  }).onDelete('restrict'),
+  tenantAccount: index('itsm_asset_tenant_account_idx').on(table.tenantId, table.accountId),
+}));
 
 export const itsmTicket = hubSchema.table('itsm_ticket', {
   id:           uuid('id').primaryKey().defaultRandom(),
@@ -25,10 +36,23 @@ export const itsmTicket = hubSchema.table('itsm_ticket', {
   priority:     text('priority').notNull().default('medium'),
   assigneeId:   text('assignee_id'),
   assetId:      uuid('asset_id').references(() => itsmAsset.id, { onDelete: 'set null' }),
+  contractId:   uuid('contract_id'),
   createdBy:    text('created_by').notNull().default('system'),
   createdAt:    timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt:    timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-});
+}, (table) => ({
+  contract: foreignKey({
+    name: 'itsm_ticket_contract_tenant_fk',
+    columns: [table.contractId, table.tenantId],
+    foreignColumns: [mspContract.id, mspContract.tenantId],
+  }).onDelete('restrict'),
+  assetTenant: foreignKey({
+    name: 'itsm_ticket_asset_tenant_fk',
+    columns: [table.assetId, table.tenantId],
+    foreignColumns: [itsmAsset.id, itsmAsset.tenantId],
+  }).onDelete('restrict'),
+  tenantContract: index('itsm_ticket_tenant_contract_idx').on(table.tenantId, table.contractId),
+}));
 
 export const itsmComment = hubSchema.table('itsm_comment', {
   id:        uuid('id').primaryKey().defaultRandom(),

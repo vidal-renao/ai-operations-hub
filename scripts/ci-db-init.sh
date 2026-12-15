@@ -26,7 +26,7 @@ echo "ci-db-init: baseline applied"
 
 # Migrations written in the repo but NOT yet applied to the live project, so absent from the
 # baseline snapshot. Remove an entry once the migration is live and the baseline is regenerated.
-for migration in supabase/migrations/hub_023_invitation.sql supabase/migrations/hub_024_org_setting.sql; do
+for migration in supabase/migrations/hub_023_invitation.sql supabase/migrations/hub_024_org_setting.sql supabase/migrations/hub_025_crm_sector_base.sql supabase/migrations/hub_026_crm_document_links.sql supabase/migrations/hub_027_it_msp_crm.sql supabase/migrations/hub_028_real_estate_crm.sql supabase/migrations/hub_029_hotel_crm.sql supabase/migrations/hub_030_msp_service.sql supabase/migrations/hub_031_crm_document_work_links.sql supabase/migrations/hub_032_hotel_web_booking.sql supabase/migrations/hub_033_sector_revoke_api_grants.sql; do
   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -1 -f "$migration"
   echo "ci-db-init: applied pending $migration"
 done

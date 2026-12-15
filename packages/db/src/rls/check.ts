@@ -27,7 +27,11 @@ const TENANT_TABLES = [
   'workflow', 'workflow_run',
   'ai_agent', 'ai_agent_run',
   'knowledge_source', 'document',
-  'crm_account', 'crm_contact', 'crm_deal',
+  'crm_account', 'crm_contact', 'crm_deal', 'crm_task', 'crm_document_link',
+  'msp_settings', 'msp_contract', 'msp_quote', 'msp_quote_line', 'msp_maintenance',
+  'real_estate_settings', 'real_estate_property', 'real_estate_prospect',
+  'real_estate_visit', 'real_estate_offer', 'real_estate_operation',
+  'hotel_settings', 'hotel_guest', 'hotel_room', 'hotel_reservation',
 ] as const;
 
 /**

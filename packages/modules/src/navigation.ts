@@ -31,6 +31,9 @@ export function resolveNavigation({ activeModules, userPermissions, config }: Na
       if (entry.requiredPermission !== null && !hasPermission(perms, entry.requiredPermission)) {
         continue;
       }
+      if (entry.requiredPermissions?.some((permission) => !hasPermission(perms, permission))) {
+        continue;
+      }
       const item: NavItem = { label: entry.label, href: entry.href, icon: entry.icon };
       const existing = bucketItems.get(entry.bucket);
       if (existing) {

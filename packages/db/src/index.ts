@@ -20,7 +20,7 @@ export type { TenantMember, TenantRole } from './queries/members.js';
 export { TenantRowNotFoundError } from './queries/errors.js';
 export { audit } from './audit.js';
 export type { AuditEntry } from './audit.js';
-export { getDashboardMetrics, getCrmPipelineMetrics } from './queries/dashboard.js';
+export { getDashboardMetrics, getCrmPipelineMetrics, getHotelDashboardMetrics } from './queries/dashboard.js';
 export type { DashboardMetrics, CrmPipelineMetrics } from './queries/dashboard.js';
 export { writeCostEntry, getDailyTokenUsage, upsertEmbedding, deleteEmbeddingsBeyond, retrieveContext } from './queries/ai.js';
 export { listDocuments, getDocument, createDocument, updateDocumentPipeline } from './queries/document.js';
@@ -40,13 +40,15 @@ export {
 export type { AgentRunStats } from './queries/agent.js';
 export {
   CrmReferenceNotFoundError, normalizeAmount,
-  listCrmAccounts, getCrmAccount, createCrmAccount, updateCrmAccount,
-  listCrmContacts, getCrmContact, createCrmContact, updateCrmContact,
-  listCrmDeals, getCrmDeal, createCrmDeal, updateCrmDeal,
+  listCrmAccounts, getCrmAccount, createCrmAccount, updateCrmAccount, listCrmAccountOptions,
+  listCrmContacts, getCrmContact, createCrmContact, updateCrmContact, listCrmContactOptions,
+  listCrmDeals, getCrmDeal, createCrmDeal, updateCrmDeal, listCrmDealOptions,
+  listCrmTasks, getCrmTask, createCrmTask, updateCrmTask,
 } from './queries/crm.js';
 export type {
   PageParams, Paged, Changed, ContactFilters, DealFilters,
   CrmAccountData, CrmContactData, CrmDealData,
+  CreateCrmTaskData, UpdateCrmTaskData, CrmTaskListFilters,
 } from './queries/crm.js';
 export { REDACTED, buildCreateAuditPayload, buildUpdateAuditPayload } from './crm-audit.js';
 export type { CrmAuditEntity, AuditFields, AuditFieldMap, AuditScalar } from './crm-audit.js';
@@ -86,3 +88,53 @@ export type { InvitationPolicy, SettingsDecision, SettingsDenyCode, UpdateInvita
 export { SettingsDeniedError, getInvitationPolicy, getOrgSettings, updateInvitationPolicy, updateOrgName } from './queries/org-settings.js';
 export type { OrgSettingsView, SettingsActor } from './queries/org-settings.js';
 export { orgSetting } from './schema/org-setting.js';
+export { listCrmActivity } from './queries/crm-activity.js';
+export type { CrmActivityEntity } from './queries/crm-activity.js';
+export {
+  listCrmLinkableDocuments, listCrmDocumentLinks, getCrmLinkableDocument, getCrmDocumentLink,
+  createCrmDocumentLink, deleteCrmDocumentLink,
+} from './queries/crm-document.js';
+export type { CrmDocumentTarget } from './queries/crm-document.js';
+export {
+  getMspSettings, getMspSettingsForUpdate, setMspCurrency,
+  listMspContracts, listMspContractOptions, getMspContract, createMspContract, updateMspContract,
+  listMspQuotes, getMspQuote, getMspQuoteForUpdate,
+  listMspQuoteLines, replaceMspQuoteLines, createMspQuote, updateMspQuote,
+} from './queries/msp-crm.js';
+export type { MspListFilters, MspContractFields, MspQuoteFields, MspQuoteLineFields } from './queries/msp-crm.js';
+export {
+  hotelDateIsValid, validateHotelReservationDates,
+  getHotelSettings, getHotelSettingsForUpdate, setHotelSettings, setHotelPublicBooking,
+  getHotelWebBooking, listAvailableHotelRooms, getHotelWebBookingVolume,
+  listHotelGuests, listHotelGuestOptions, getHotelGuest, createHotelGuest, updateHotelGuest,
+  listHotelRooms, listHotelRoomOptions, getHotelRoom, createHotelRoom, updateHotelRoom,
+  listHotelReservations, getHotelReservation, getHotelReservationForUpdate,
+  createHotelReservation, updateHotelReservation, hasHotelRoomConflict, getHotelRoomAvailability,
+} from './queries/hotel-crm.js';
+export type {
+  HotelListFilters, HotelGuestFields, HotelRoomFields,
+  HotelReservationDates, HotelReservationFields, HotelReservationListFilters, HotelGuestSummary,
+  HotelQuoteSnapshot,
+} from './queries/hotel-crm.js';
+export * from './queries/real-estate.js';
+export * from './queries/msp-service.js';
+
+export {
+  listCrmAccounts as listSectorCrmAccounts,
+  getCrmAccount as getSectorCrmAccount,
+  createCrmAccount as createSectorCrmAccount,
+  updateCrmAccount as updateSectorCrmAccount,
+  listCrmContacts as listSectorCrmContacts,
+  getCrmContact as getSectorCrmContact,
+  createCrmContact as createSectorCrmContact,
+  updateCrmContact as updateSectorCrmContact,
+  listCrmDeals as listSectorCrmDeals,
+  getCrmDeal as getSectorCrmDeal,
+  createCrmDeal as createSectorCrmDeal,
+  updateCrmDeal as updateSectorCrmDeal
+} from './queries/crm-sector.js';
+export type {
+  UpdateCrmAccountData as UpdateSectorCrmAccountData,
+  UpdateCrmContactData as UpdateSectorCrmContactData,
+  UpdateCrmDealData as UpdateSectorCrmDealData
+} from './queries/crm-sector.js';

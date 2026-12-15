@@ -343,18 +343,18 @@
 - Question: ¿Se adapta el código sectorial a `zod` 3 o se migra primero `main` a `zod` 4 como tarea propia?
 - Options: A) Adaptar a `zod` 3 (menor riesgo, sin migrar versiones). B) Migrar `main` a `zod` 4 antes. 
 - Recommendation: A.
-- Status: OPEN
+- Status: RESOLVED — Aprobado por el propietario 2026-12-15 («Apruebo las tres A»): opción A. Implementado: adaptado a `zod` 3 (sin migrar versiones).
 
 ## OQ-042 — Recuperación del CRM sectorial: evolución de `crm_contact` en la base compartida
 - Context: la rama añade `crm_contact.name` (con `UPDATE` de filas existentes), columnas nuevas y restricciones en `hub.role`/`hub.membership`.
 - Question: ¿Se aprueba una migración aditiva `hub_025` que mantenga `first_name`/`last_name` y añada solo lo necesario, sin tocar `role`/`membership`, aplicada a `focgfmhgfmhmcbywwsej` con copia previa?
 - Options: A) Sí, aditiva y mínima. B) Reutilizar `hub_023_crm_compat_existing` tal cual (más cambios en tablas de auth).
 - Recommendation: A.
-- Status: OPEN
+- Status: RESOLVED — Aprobado por el propietario 2026-12-15 («Apruebo las tres A»): opción A. Implementado: migración aditiva `hub_025` (más `hub_026`–`hub_033` para las tablas sectoriales); no toca `role`/`membership`; requiere copia previa y confirmación expresa antes de aplicarla a la base compartida.
 
 ## OQ-043 — Recuperación del CRM sectorial: autenticación
 - Context: `0010-sector-crm.md` sustituye Entra por Supabase Auth; `main` usa Auth.js + Entra (ADR-006).
 - Question: ¿Se mantiene Entra y se ignora esa parte de `0010-sector-crm.md`?
 - Options: A) Mantener Entra. B) Volver a Supabase Auth.
 - Recommendation: A.
-- Status: OPEN
+- Status: RESOLVED — Aprobado por el propietario 2026-12-15 («Apruebo las tres A»): opción A. Implementado: se mantiene Entra (Auth.js); se ignora la parte Supabase Auth de `0010-sector-crm.md`.

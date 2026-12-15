@@ -1,6 +1,5 @@
 /**
- * By-id lookups must be tenant-scoped even though the app role has BYPASSRLS
- * (so RLS alone would not stop tenant B reading or mutating tenant A's row by id).
+ * By-id lookups must be tenant-scoped with the RLS runtime role.
  * Runs only when DATABASE_URL is set (disposable database).
  */
 import { randomUUID } from 'node:crypto';
@@ -14,7 +13,8 @@ import {
 } from '../index.js';
 
 const DATABASE_URL = process.env['DATABASE_URL'];
-const describeDb = DATABASE_URL ? describe : describe.skip;
+const DATABASE_SERVICE_URL = process.env['DATABASE_SERVICE_URL'];
+const describeDb = DATABASE_URL && DATABASE_SERVICE_URL ? describe : describe.skip;
 
 describeDb('by-id lookups are tenant-scoped — real database', () => {
   let sql: ReturnType<typeof postgres>;
@@ -25,12 +25,7 @@ describeDb('by-id lookups are tenant-scoped — real database', () => {
   let workflowId: string;
 
   beforeAll(async () => {
-    sql = postgres(DATABASE_URL as string, { max: 2, prepare: false });
-    const [me] = await sql<{ rolbypassrls: boolean }[]>`
-      SELECT rolbypassrls FROM pg_roles WHERE rolname = current_user`;
-    if (!me?.rolbypassrls) {
-      throw new Error('DATABASE_URL must use a BYPASSRLS role (the app role); otherwise RLS masks missing filters');
-    }
+    sql = postgres(DATABASE_SERVICE_URL as string, { max: 2, prepare: false });
     const orgs = await sql<{ id: string }[]>`
       INSERT INTO hub.organization (name, slug, industry)
       VALUES ('byid A', ${`byid-a-${randomUUID()}`}, 'it'), ('byid B', ${`byid-b-${randomUUID()}`}, 'it')
