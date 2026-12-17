@@ -31,27 +31,36 @@ SPEC  →  PLAN  →  TASKS  →  IMPLEMENT  →  VERIFY  →  CHECK OFF
 
 Architecture-level decisions are recorded as ADRs in `specs/adr/` (e.g. ADR-001 = the queue pivot).
 
-## Section map — what is real vs scaffolding (as of 2026-12-11, HEAD 0195ec4)
+## Section map — what is real vs scaffolding (as of 2026-12-17, HEAD d55fa6b)
 
-The dynamic menu (`resolveNavigation`) is complete, but most destinations are not built yet. Know
-what exists before you touch it:
+The dynamic menu (`resolveNavigation`) is complete and the sector CRMs (hotel, IT/MSP, real estate) are
+real; several horizontal modules are still scaffolding. Know what exists before you touch it:
 
 | Area | Route | State |
 |---|---|---|
-| Access gate | `/gate` | ✅ real — demo-mode protection until SSO (T-0105) |
+| Access gate | `/gate` | ✅ real — still active in production **on top of** the Microsoft login (independent of `AUTH_MODE`); retiring it is T-1056 (no spec yet) |
 | Dashboard | `/app/[tenant]/dashboard` | ✅ real — live metrics (T-0906 [1c92964]) |
 | ITSM Tickets | `/app/[tenant]/itsm/tickets` (+`/new`, `/[id]`) | ✅ real — the reference module |
-| ITSM Assets | `/app/[tenant]/itsm/assets` | 🟡 read-only list (no create/edit yet) |
+| ITSM Assets | `/app/[tenant]/itsm/assets` | 🟡 read-only list (no create/edit yet; MSP customer assets below are editable) |
 | Copilot | `/app/[tenant]/ai/copilot` | ✅ real — streaming, grounded |
 | Workflows | `/app/[tenant]/ai/workflows` (+`/[id]`) | ✅ real — builder + runs (Postgres queue) |
 | AI Agents | `/app/[tenant]/ai/agents` (+`/new`, `/[agentId]`) | ✅ real — M6a |
-| Marketplace | `/app/[tenant]/marketplace` | ✅ real — activate/deactivate modules |
+| Marketplace | `/app/[tenant]/marketplace` | ✅ real — activate/deactivate modules. Since PR #15 (2026-12-17): needs session + membership + `platform.marketplace.manage`, dependencies are validated (`planModuleToggle`), and each change is audited as `iam.org.modules` in one transaction (`setOrganizationModules`). Error texts on this page are still hard-coded English |
 | Admin: Audit | `/app/[tenant]/admin/audit` | ✅ real — read-only, tenant-scoped |
-| Admin: Users & Roles | `/app/[tenant]/admin/users` | ✅ real — invite/revoke (no email: shows the `/login` link), change role, suspend/reactivate; role editor: create/edit/delete roles (no escalation, Owner protected, `stale_role`, `role_in_use`; ADR-008, spec 0012). `hub_023` applied to the shared Supabase 2026-12-12 (code not deployed); ADR-007 |
-| Admin: Settings | `/app/[tenant]/admin/settings` | ✅ real — rename the company and set the invitation policy (validity, max pending; needs `platform.admin` + `platform.users.manage`; `stale_settings`; ADR-009, spec 0015). Identifier/industry/plan/status/region/modules stay read-only. `hub_024` applied to the shared Supabase 2026-12-12 (code not deployed). Branding/security = future specs |
+| Admin: Users & Roles | `/app/[tenant]/admin/users` | ✅ real — invite/revoke (no email: shows the `/login` link), change role, suspend/reactivate; role editor: create/edit/delete roles (no escalation, Owner protected, `stale_role`, `role_in_use`; ADR-008, spec 0012). `hub_023` applied to the shared Supabase 2026-12-12; ADR-007 |
+| Admin: Settings | `/app/[tenant]/admin/settings` | ✅ real — rename the company and set the invitation policy (validity, max pending; needs `platform.admin` + `platform.users.manage`; `stale_settings`; ADR-009, spec 0015). Identifier/industry/plan/status/region/modules stay read-only. `hub_024` applied to the shared Supabase 2026-12-12. Branding/security = future specs |
 | Documents | `/app/[tenant]/documents` | ✅ real — M6b |
 | CRM | `/app/[tenant]/crm/{accounts,contacts,deals}` (+`/new`, `/[id]`) | ✅ real — spec 0010; stage change on deal detail; demo seed + E2E (`apps/web/e2e/crm.spec.ts`) |
-| Knowledge / Finance / Hotel / Legal / HR / ERP / Logistics / Projects / Procurement / Analytics | various | ❌ scaffold via catch-all ComingSoon — nav entries only, no real pages |
+| CRM tasks + documents | `/app/[tenant]/crm/tasks` (+`/new`, `/[id]`); document links on CRM records | ✅ real — `hub_025`, `hub_026`, `hub_031` |
+| Hotel | `/app/[tenant]/hotel/{reservations,rooms,guests}` (+`/new`, `/[id]`), `/hotel/settings` | ✅ real — reservations with overlap guard (DB triggers `hotel_guard_*`), pending-blocks setting; public booking `hub_032` (`/book/[hotelSlug]`, behind the gate, **not tested end to end**). Depends on `crm` |
+| IT / MSP CRM | `/app/[tenant]/crm/msp/{contracts,quotes,assets,maintenance}` (+`/new`, `/[id]`), `/crm/msp/settings` | ✅ real — `hub_027`, `hub_030`; customer-consistency triggers on `itsm_ticket/itsm_asset/msp_contract`. Depends on `itsm` + `crm` |
+| Real estate | `/app/[tenant]/real-estate/{properties,prospects,visits,offers,operations}` (+`/new`, `/[id]`), `/real-estate/settings` | ✅ real — `hub_028`. Depends on `crm` |
+| Knowledge / Finance / Legal / HR / ERP / Logistics / Projects / Procurement / Analytics | various | ❌ scaffold via catch-all ComingSoon — nav entries only, no real pages |
+
+Sector CRM recovery (PR #13, `hub_025`–`hub_033`, 17 `hub.*` tables, all FORCE RLS, no grants to `anon`/`authenticated`): see
+`docs/plans/sector-crm-recovery-plan.md` and `docs/qa/sector-crm-recovery.md`. Demo data in the **shared production DB** was
+created by hand on 2026-12-15 (all rows prefixed `[Demo]`; tenants `grand-vista-hotel`, `novatech-msp` and `demo-real-estate`);
+`pnpm db:seed` does **not** create `demo-real-estate`. Backup tables `hub.bak_20261215_*` still exist (delete only with the owner's go-ahead).
 
 **Rule for this wave (0006):** a nav entry a seeded tenant can see must never 404 — ship the page,
 ship a "coming soon" scaffold, or gate the entry out.
@@ -59,7 +68,7 @@ ship a "coming soon" scaffold, or gate the entry out.
 ## Shipped architecture (post ADR-001)
 
 - **Hosting:** Vercel (`ai-operations-hub-zeta.vercel.app`), root dir `apps/web`, Next.js 15 App Router (RSC + interactive islands).
-- **DB/Auth/Storage:** Supabase (Postgres 16 + pgvector). Auth is **not wired yet** — the app runs in demo-mode behind the access gate; real SSO is T-0105 / T-1053. Groundwork exists (spec 0009, ADR-006, `supabase/migrations/hub_012_real_auth.sql`, pinned `next-auth@5.0.0-beta.32`, Zod config in `apps/web/src/lib/auth-config.ts`) and, since 2026-12-11, the real flow exists behind `AUTH_MODE=entra` (Auth.js route `/api/auth/*`, `/login`, hashed `hub.session`, cross-tenant rejection) but production still runs `AUTH_MODE=demo` (the default): `getSession()` returns `['*']` / `demo-user` and the client-supplied `tenantSlug` is not enforced there (OQ-012/OQ-017) until Fase D. Open before cutover: OQ-020 (first-link trust).
+- **DB/Auth/Storage:** Supabase (Postgres 16 + pgvector). Auth: production has run **`AUTH_MODE=entra`** since 2026-12-15 (T-1054 cutover executed on the owner's express order; evidence in `docs/qa/T-1054-cutover.md`, runbook `docs/runbooks/cutover-entra.md`). Login needs a `hub.user` plus an active `hub.membership`; the access gate (`ACCESS_KEY`) is still required first. **Pending:** CTO security review (P1) of ADR-006, so T-1054 stays unchecked; the rest of the cutover checklist (logout, foreign tenant, `unknown_user`, logs) is not yet verified. Rollback = `AUTH_MODE=demo` + redeploy (this reopens full-owner access for anyone holding the gate key). `AUTH_MODE=demo` remains the default when the variable is unset (local/dev): `getSession()` returns `['*']` / `demo-user` and the client-supplied `tenantSlug` is not enforced there (OQ-012/OQ-017). Entra app registration, redirect URIs and secrets live in the owner's Entra tenant and Vercel env vars (never in the repo); the Entra client secret expires 2027-12-15. Groundwork: spec 0009, ADR-006, `supabase/migrations/hub_012_real_auth.sql`, pinned `next-auth@5.0.0-beta.32`, Zod config in `apps/web/src/lib/auth-config.ts`.
 - **Background jobs:** **Postgres queue + `pg_cron`**, NOT BullMQ/Redis/Railway. `hub.workflow_run.status` is the queue; `pg_cron` → `pg_net` POSTs to `/api/cron/workflow-runner` (HMAC-authed) every minute; retry/backoff, circuit breaker, zombie reaper, `/api/health/cron`. Full rationale in `specs/adr/ADR-001-postgres-queue-pg-cron.md`. (Older spec text mentioning BullMQ/Railway/S3/AWS-ECS is superseded by ADR-001.)
 - **AI:** provider-agnostic gateway `@hub/ai` → Anthropic (`claude-haiku-4-5` default). Every call is cost-tagged in `ai_cost_ledger`, rate-limited per tenant, and audited.
 - **Connection:** Supabase pooler port 6543 (transaction mode) → all `postgres.js` clients set `prepare: false`.
@@ -68,7 +77,7 @@ ship a "coming soon" scaffold, or gate the entry out.
 
 - **Security headers everywhere.** `apps/web/src/lib/security-headers.ts` defines the baseline set (CSP, HSTS, `X-Frame-Options: DENY`, nosniff, Referrer-Policy, Permissions-Policy); `next.config.ts` applies it to `/:path*` so error/404 pages carry it too. Changing a header? Update the pinned contract test (`security-headers.test.ts`). CSP `connect-src` must list any new browser-reachable host (Anthropic is server-side only — never add it there).
 - **No naked failures.** The App Router has `global-error.tsx` (root), `app/[tenantSlug]/error.tsx` (recoverable, shows the `digest` as a trace id, **never a stack trace**), a branded `not-found.tsx`, and `loading.tsx` skeletons. A new data-fetching route should ship its own `loading.tsx`; never let a raw Next error screen reach a tenant.
-- **One auth seam.** `getSession()` in `apps/web/src/lib/auth.ts` is **async** and driven by `AUTH_MODE` (default `demo`): `demo` produces the demo owner `['*']` (only in `auth-session.ts` → `demoSession`); `entra` resolves Auth.js cookie → `hub.session` (token **hash**) → `hub.membership` of the requested tenant → role permissions, deny-by-default. In `entra` mode `permissionProcedure` resolves the session for the `tenantSlug` in the input (`ctx.sessionFor`) and rejects non-members with `FORBIDDEN` before any handler runs; the Copilot stream route does the same. Do not reconstruct permissions inline. Switching production to `entra` is Fase D (T-1054) and needs explicit CTO confirmation.
+- **One auth seam.** `getSession()` in `apps/web/src/lib/auth.ts` is **async** and driven by `AUTH_MODE` (default `demo`): `demo` produces the demo owner `['*']` (only in `auth-session.ts` → `demoSession`); `entra` resolves Auth.js cookie → `hub.session` (token **hash**) → `hub.membership` of the requested tenant → role permissions, deny-by-default. In `entra` mode `permissionProcedure` resolves the session for the `tenantSlug` in the input (`ctx.sessionFor`) and rejects non-members with `FORBIDDEN` before any handler runs; the Copilot stream route does the same. Do not reconstruct permissions inline. Production is already on `entra` (see above); any rollback or change of `AUTH_MODE` needs the owner's express order.
 - **Structured logs.** Server errors log one-line JSON via `apps/web/src/lib/log.ts` (`newTraceId`, bounded error serialization). The tRPC handler logs `INTERNAL_SERVER_ERROR` only; the id a user sees equals the id in the logs. Never log PII/record content — ids, statuses, durations only.
 
 ## Database layout — shared Supabase project (do not get this wrong)
@@ -96,7 +105,7 @@ with other, unrelated apps** (Ticket System, …) that own `public` and other sc
 ```
 specs/            SDD contract (0000 overview → 0010 CRM) + adr/ + OPEN-QUESTIONS.md
 docs/plans/       technical plans (e.g. T-1053 auth plan)
-supabase/         migrations/ (hub_012, hub_020–023) + baseline/hub_structure.sql (used by CI and local throwaway DBs)
+supabase/         migrations/ (hub_012, hub_020–033) + baseline/hub_structure.sql (used by CI and local throwaway DBs)
 scripts/          ci-db-init.sh (refuses non-local hosts)
 config/           module.registry.json · industry.templates.json · nav.order.json · rbac.json (Zod-validated)
 design/           tokens.json (design system source of truth)
