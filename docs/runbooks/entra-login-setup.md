@@ -69,3 +69,7 @@ Run on **local or a preview**, with a throwaway DB or an approved one — not pr
 - Cutover to `AUTH_MODE=entra` in production (T-1054) with rollback = set `AUTH_MODE=demo` and redeploy.
 - Pre-binding via invitation: only the optional `expected_entra_tid` exists (OQ-023 A, ADR-007); `oid` is not pre-bound. Identity key is still Auth.js `sub`. Accepting an invitation with a real Entra login is **not tested** (**Pending**).
 - Validation on PG17 and CI (**Unknown**).
+
+## 6. Preview estable para probar el login real (2026-12-14)
+
+Producción corre en `AUTH_MODE=demo` hasta el cutover (T-1054), así que el login real solo se prueba en una preview. La variable `AUTH_URL` del ámbito Preview y la URI de retorno registrada en Entra apuntan al alias de la rama `claude/vigilant-franklin-k63kuv` (`ai-operations-hub-git-claude-vigil-6f97c9-vidal-renaos-projects.vercel.app`). Por eso esa rama debe existir y tener un despliegue propio; no la borres mientras se use este flujo. Si hay que probar desde otra rama, la `AUTH_URL` de esa preview y su URI de retorno tienen que coincidir (pendiente: `AUTH_URL` por rama). **Unknown:** el valor actual de `AUTH_URL` (la API de Vercel devuelve 403 al listar variables).
